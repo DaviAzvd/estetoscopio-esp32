@@ -1,4 +1,4 @@
-/*  ESP32-C3 Super Mini — firmware de ausculta (v2)
+/*  ESP32-C3 Super Mini — firmware de ausculta (v3, ADS1115)
  *  Função: amostrar o ADC a FS Hz e enviar os valores crus. Só isso.
  *  Todo o processamento (filtros, RMS, frequência, espectrograma) é feito no app.
  *
@@ -21,17 +21,44 @@
  */
 #include <NimBLEDevice.h>
 #include <SPI.h>
+#include <Wire.h>
 
 // ======================= CONFIGURAÇÃO =======================================
-#define FS           4000       // Hz. Com o passa-baixas analógico de 1 kHz (4ª ordem), use >= 3000 (ideal 4000)
-#define N_PER_PKT    120        // 2 + 120*2 = 242 bytes <= MTU 247 - 3
 #define LED_PIN      8          // LED onboard do Super Mini (ativo em nível baixo)
 #define USB_STREAM   1          // 1 = também envia pela serial USB
 
 // Fonte das amostras: escolha UMA
-#define ADC_INTERNO  0          // ADC do próprio ESP32-C3 (12 bits)
+#define ADC_INTERNO  0          // ADC do próprio ESP32-C3 (12 bits, até 4 kHz ou mais)
 #define ADC_MCP320X  1          // MCP3202 / MCP3204 / MCP3208 por SPI (12 bits)
-#define ADC_FONTE    ADC_INTERNO
+#define ADC_ADS1115  2          // ADS1115 por I2C (16 bits, no máximo 860 amostras/s)
+#define ADC_FONTE    ADC_ADS1115
+
+#if ADC_FONTE == ADC_ADS1115
+  /* ADS1115 em conversão contínua a 860 amostras/s (o máximo do chip). O pino ALERT/RDY avisa cada conversão
+     pronta, então quem marca o tempo é o próprio ADC. A taxa real pode desviar até ±10 % de 860 (datasheet);
+     o app mede a taxa verdadeira e se corrige sozinho.
+     Com 860 amostras/s o app enxerga até ~390 Hz. Para não haver aliasing, o passa-baixas analógico deve
+     cortar em ~350 Hz (multiplique por ~3 os capacitores do filtro de 1 kHz).                                  */
+  #define FS         860        // nominal
+  #define N_PER_PKT  43         // 20 pacotes por segundo
+  #define ADS_ADDR   0x48       // pino ADDR em GND
+  #define ADS_SDA    5
+  #define ADS_SCL    6
+  #define ADS_RDY    7          // ligue o pino ALERT/RDY do ADS1115 aqui (obrigatório)
+  #define ADS_DIFF   0          // 0: AIN0 em relação ao GND (sinal polarizado em VDD/2)   1: diferencial AIN0 - AIN1
+  #if ADS_DIFF
+    #define ADS_CFG  0x04E0     // AIN0-AIN1, ±2,048 V, contínuo, 860 SPS, RDY habilitado
+    #define ADC_BITS 16
+    #define ADC_SIGNED 1
+  #else
+    #define ADS_CFG  0x42E0     // AIN0-GND, ±4,096 V, contínuo, 860 SPS, RDY habilitado
+    #define ADC_BITS 15         // em modo simples só existe a metade positiva: 0..32767
+    #define ADC_SIGNED 0
+  #endif
+#else
+  #define FS         4000       // Hz. Com o passa-baixas analógico de 1 kHz (4ª ordem), use >= 3000 (ideal 4000)
+  #define N_PER_PKT  120        // 2 + 120*2 = 242 bytes <= MTU 247 - 3
+#endif
 
 #if ADC_FONTE == ADC_INTERNO
   #define ADC_PIN    0          // GPIO0 = ADC1_CH0 (use só ADC1: GPIO0..4; ADC2 não funciona com o rádio ligado)
@@ -45,18 +72,36 @@
   #define PIN_CS     7
   #define ADC_BITS   12
 #endif
-#define ADC_SIGNED   0          // 1 somente se readSample() devolver int16 com sinal (ex.: ADC diferencial)
+#ifndef ADC_SIGNED
+  #define ADC_SIGNED 0          // 1 somente se readSample() devolver int16 com sinal (ex.: ADC diferencial)
+#endif
 // ============================================================================
 
 static NimBLECharacteristic* chData = nullptr;
 static volatile bool connected = false;
 static uint16_t seq = 0;
 static const uint8_t INFO[8] = { (uint8_t)(FS & 0xFF), (uint8_t)((FS >> 8) & 0xFF), (uint8_t)((FS >> 16) & 0xFF), 0,
-                                 ADC_BITS, ADC_SIGNED, N_PER_PKT, 2 };
+                                 ADC_BITS, ADC_SIGNED, N_PER_PKT, 3 };
 
 // Lê uma amostra crua. Para usar outro ADC, basta reescrever esta função (e ajustar ADC_BITS / ADC_SIGNED).
+#if ADC_FONTE == ADC_ADS1115
+static volatile uint32_t adsReady = 0;
+static void IRAM_ATTR adsIsr() { adsReady++; }
+static void adsWrite(uint8_t reg, uint16_t v) {
+  Wire.beginTransmission(ADS_ADDR); Wire.write(reg); Wire.write(v >> 8); Wire.write(v & 0xFF); Wire.endTransmission();
+}
+#endif
+
 static inline uint16_t readSample() {
-#if ADC_FONTE == ADC_INTERNO
+#if ADC_FONTE == ADC_ADS1115
+  Wire.requestFrom(ADS_ADDR, 2);                 // o ponteiro já está no registrador de conversão
+  int16_t v = (int16_t)((Wire.read() << 8) | Wire.read());
+  #if ADS_DIFF
+    return (uint16_t)v;                          // int16 com sinal
+  #else
+    return v < 0 ? 0 : (uint16_t)v;              // 0..32767
+  #endif
+#elif ADC_FONTE == ADC_INTERNO
   return analogRead(ADC_PIN);
 #elif ADC_FONTE == ADC_MCP320X
   uint8_t tx[3], rx[3];
@@ -101,7 +146,15 @@ void setup() {
   Serial.begin(921600);                      // USB CDC: a taxa é ignorada
   Serial.setTxTimeoutMs(0);                  // nunca bloquear se o PC não estiver lendo
 #endif
-#if ADC_FONTE == ADC_INTERNO
+#if ADC_FONTE == ADC_ADS1115
+  Wire.begin(ADS_SDA, ADS_SCL, 400000);
+  adsWrite(0x02, 0x0000);                    // Lo_thresh: bit mais alto 0  } juntos fazem o pino ALERT/RDY
+  adsWrite(0x03, 0x8000);                    // Hi_thresh: bit mais alto 1  } pulsar a cada conversão pronta
+  adsWrite(0x01, ADS_CFG);
+  Wire.beginTransmission(ADS_ADDR); Wire.write(0x00); Wire.endTransmission();   // aponta para o registrador de conversão
+  pinMode(ADS_RDY, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(ADS_RDY), adsIsr, FALLING);
+#elif ADC_FONTE == ADC_INTERNO
   analogReadResolution(12);
   analogSetAttenuation(ADC_11db);            // faixa ~0–2,5 V; polarize o sinal em ~1,25 V
 #elif ADC_FONTE == ADC_MCP320X
@@ -130,11 +183,15 @@ void setup() {
 void loop() {
   static uint8_t pkt[2 + 2 * N_PER_PKT];
   static uint16_t n = 0, sinceInfo = 0;
+#if ADC_FONTE == ADC_ADS1115
+  if (adsReady == 0) { delayMicroseconds(50); return; }   // espera o ADC avisar que há conversão nova
+  noInterrupts(); adsReady = 0; interrupts();              // se mais de uma ficou pendente, só a última existe no ADC
+#else
   static uint32_t tNext = micros();
   const uint32_t period = 1000000UL / FS;
-
   while ((int32_t)(micros() - tNext) < 0) {}   // período fixo; jitter de poucos µs
   tNext += period;
+#endif
   uint16_t v = readSample();
   pkt[2 + 2 * n] = v & 0xFF; pkt[3 + 2 * n] = v >> 8;
   if (++n == N_PER_PKT) {

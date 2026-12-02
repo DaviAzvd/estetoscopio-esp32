@@ -59,6 +59,11 @@
   details p,footer{font-size:13px;color:var(--mut)}
   select{font:inherit;padding:10px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;min-height:48px}
   footer{margin-top:28px;border-top:1px solid var(--rule);padding-top:10px}
+  .pos{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .pos label{font-weight:700;font-size:14px;flex:0 0 auto}
+  .pos select{flex:1;min-width:0}
+  #posTxt{font-size:14px;color:var(--mut);margin-top:6px}
+  #warn{font-weight:400}
 </style>
 </head>
 <body>
@@ -73,6 +78,8 @@
     <button id="bAud" aria-pressed="false">Ouvir</button>
     <button id="bRec" aria-pressed="false">Gravar</button>
   </div>
+  <div class="pos"><label for="selPos">Posição do microfone</label><select id="selPos"></select></div>
+  <div id="posTxt"></div>
 
   <figure>
     <div class="fh"><div><h2>Som ao longo do tempo</h2><div class="sub" id="waveSub"></div></div><div id="rate" title="Frequência estimada"></div></div>
@@ -120,6 +127,19 @@ let mode=1;                                              // 1 = coração, 0 = p
    Pulmão 100–1000 Hz: CORSA pede passa-altas >= 60 Hz e >= 18 dB/oitava para tirar coração e músculo. */
 const MODES={1:{hp:25,lp:400,sec:10,fmax:500,win:0.064,major:1,unit:'bpm',name:'Coração'},
              0:{hp:100,lp:1000,sec:30,fmax:1000,win:0.032,major:5,unit:'rpm',name:'Pulmão'}};
+/* Posições de ausculta. O modo define o filtro; a posição orienta onde apoiar o microfone e identifica a gravação.
+   Um campo hp na posição sobrepõe o passa-altas do modo (não usado: subir para 150 Hz na frente esquerda não melhorou as leituras nos testes). */
+const SITES={
+ 1:[{id:'mit',n:'Mitral (ponta do coração)',t:'5º espaço entre costelas, lado esquerdo, na linha que desce do meio da clavícula. Aqui a 1ª bulha é a mais forte.'},
+    {id:'tri',n:'Tricúspide',t:'4º espaço entre costelas, encostado na borda esquerda do esterno.'},
+    {id:'pul',n:'Pulmonar',t:'2º espaço entre costelas, à esquerda do esterno.'},
+    {id:'aor',n:'Aórtico',t:'2º espaço entre costelas, à direita do esterno. Aqui a 2ª bulha é a mais forte.'}],
+ 0:[{id:'ad',n:'Frente, lado direito',t:'Abaixo da clavícula direita, entre a 2ª e a 3ª costela. Respirar pela boca, um pouco mais fundo que o normal.'},
+    {id:'ae',n:'Frente, lado esquerdo',t:'Abaixo da clavícula esquerda. É a posição mais próxima do coração: as bulhas aparecem ao fundo.'},
+    {id:'pd',n:'Costas, base direita',t:'Três dedos abaixo da ponta da escápula direita, paciente inclinado à frente com os braços cruzados.'},
+    {id:'pe',n:'Costas, base esquerda',t:'Três dedos abaixo da ponta da escápula esquerda, paciente inclinado à frente com os braços cruzados.'}]};
+let site=SITES[1][0];
+const hpEff=()=>site.hp||MODES[mode].hp;
 const ENV_HZ=50, ENV_N=ENV_HZ*40, DR=60;
 
 /* ---------- filtros ---------- */
@@ -142,7 +162,7 @@ const hist=[];
 
 function rebuild(){
   const M=MODES[mode], fl=lpEff();
-  chain=[new Biquad('hp',M.hp,FS,Q4[0]),new Biquad('hp',M.hp,FS,Q4[1]),new Biquad('lp',fl,FS,Q4[0]),new Biquad('lp',fl,FS,Q4[1])];
+  chain=[new Biquad('hp',hpEff(),FS,Q4[0]),new Biquad('hp',hpEff(),FS,Q4[1]),new Biquad('lp',fl,FS,Q4[0]),new Biquad('lp',fl,FS,Q4[1])];
   dcBlk=new Biquad('hp',5,FS);
   DISP=Math.min(1000,FS); WAVE_N=M.sec*DISP; wave=new Float32Array(WAVE_N); wi=0; dispAcc=0;
   WIN=Math.max(32,Math.min(1024,2**Math.round(Math.log2(M.win*FS)))); NFFT=Math.max(512,WIN); HOP=WIN/2;
@@ -151,7 +171,7 @@ function rebuild(){
   hann=Float32Array.from({length:WIN},(_,i)=>0.5-0.5*Math.cos(2*Math.PI*i/WIN)); winGain=hann.reduce((a,b)=>a+b,0)/2;
   fbuf=new Float32Array(WIN); re=new Float32Array(NFFT); im=new Float32Array(NFFT);
   env.fill(0); ei=0; envCnt=0; envAcc=0; sq=0; sqN=0; envTick=0; hist.length=0; rateNow=null; aChunk=[];
-  lastSeq=null; lost=0; pkts=0; samples=0; clip=0; t0=performance.now();
+  lastSeq=null; lost=0; pkts=0; samples=0; clip=0; t0=performance.now(); if(typeof fit!=='undefined') fit.length=0;
   $('waveSub').textContent=mode?'Cada quadrado grande vale 1 s. Para conferir: conte os batimentos (pares de pulsos) em 10 s e multiplique por 6.'
                                :'Cada quadrado grande vale 5 s. Para conferir: conte as respirações em 30 s e multiplique por 2.';
   showRate(); methods();
@@ -194,15 +214,15 @@ function wavBlob(raw,fs,bits){ const n=raw.length, buf=new ArrayBuffer(44+2*n), 
   return new Blob([buf],{type:'audio/wav'}); }
 function stopRec(){ if(!rec) return; const r=rec; rec=null; $('bRec').setAttribute('aria-pressed',false); $('bRec').textContent='Gravar';
   if(r.raw.length<FS/2) return; const d=new Date(), pad=v=>String(v).padStart(2,'0');
-  const item={url:URL.createObjectURL(wavBlob(r.raw,r.fs,r.bits)),name:`ausculta_${r.mode?'coracao':'pulmao'}_${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}h${pad(d.getMinutes())}m${pad(d.getSeconds())}_${r.fs}Hz.wav`,
-    txt:`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}, ${MODES[r.mode].name.toLowerCase()}, ${(r.raw.length/r.fs).toFixed(0)} s${rateNow?', '+rateNow+' '+MODES[r.mode].unit:''}`};
+  const item={url:URL.createObjectURL(wavBlob(r.raw,r.fs,r.bits)),name:`ausculta_${r.mode?'coracao':'pulmao'}_${r.site.id}_${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}h${pad(d.getMinutes())}m${pad(d.getSeconds())}_${r.fs}Hz.wav`,
+    txt:`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}, ${MODES[r.mode].name.toLowerCase()}, ${r.site.n.toLowerCase()}, ${(r.raw.length/r.fs).toFixed(0)} s${rateNow?', '+rateNow+' '+MODES[r.mode].unit:''}`};
   recs.push(item); const li=document.createElement('li'), sp=document.createElement('span'), bp=document.createElement('button'), a=document.createElement('a'), bd=document.createElement('button');
   sp.textContent=item.txt; bp.textContent='Tocar'; bd.textContent='Baixar'; a.href=item.url; a.download=item.name; a.tabIndex=-1; a.appendChild(bd);
   bp.onclick=()=>{ if(player){ player.pause(); } player=new Audio(item.url); player.play(); };
   li.append(sp,bp,a); $('recs').prepend(li); }
 let player=null;
 $('bRec').onclick=()=>{ if(rec){ stopRec(); return; } if(!live()){ help('Conecte o estetoscópio antes de gravar.',true); return; }
-  rec={raw:[],fs:FS,bits:BITS,mode,t0:performance.now()}; $('bRec').setAttribute('aria-pressed',true); };
+  rec={raw:[],fs:FS,bits:BITS,mode,site,t0:performance.now()}; $('bRec').setAttribute('aria-pressed',true); };
 
 /* ---------- processamento de cada pacote ---------- */
 function onPacket(dv){
@@ -222,27 +242,37 @@ function onPacket(dv){
   }
 }
 /* ---------- o extra: frequência cardíaca ou respiratória ----------
-   Autocorrelação do envelope RMS (50 valores/s). Fica com o menor atraso cujo pico chega a 85 % do maior
-   (um sinal periódico repete o pico em 2T, 3T…) e mostra a mediana das 5 últimas estimativas.           */
-function acPeak(x,lmin,lmax){
-  const W=x.length; let m=0; for(let i=0;i<W;i++) m+=x[i]; m/=W; let r0=0; for(let i=0;i<W;i++){ x[i]-=m; r0+=x[i]*x[i]; } if(r0<=0) return null;
-  const r=new Float32Array(lmax+2);
-  for(let l=lmin-1;l<=lmax+1;l++){ let s=0; for(let i=0;i<W-l;i++) s+=x[i]*x[i+l]; r[l]=s/(W-l)/(r0/W); }
-  const isPk=l=>r[l]>=r[l-1]&&r[l]>=r[l+1]; let best=0, bl=0;
+   Os dois métodos partem do logaritmo do envelope RMS (50 valores/s): o log impede que um estalo ou batida isolada
+   domine a conta. Parâmetros ajustados e conferidos com gravações reais (ver README, "Validação").
+   Coração: autocorrelação, atrasos de 0,4 a 1,5 s (40–150 bpm); fica com o menor atraso cujo pico chega a 70 % do maior.
+   Pulmão: frequência do maior pico do espectro do envelope entre 0,15 e 1 Hz (9–60 rpm), em janela de 12 a 30 s. */
+function acf(x,lmin,lmax){ const W=x.length; let m=0; for(let i=0;i<W;i++) m+=x[i]; m/=W; let r0=0; for(let i=0;i<W;i++){ x[i]-=m; r0+=x[i]*x[i]; }
+  const r=new Float32Array(lmax+2); if(r0<=0) return r; for(let l=Math.max(1,lmin-1);l<=lmax+1;l++){ let s=0; for(let i=0;i<W-l;i++) s+=x[i]*x[i+l]; r[l]=s/(W-l)/(r0/W); } return r; }
+function acPeak(x,lmin,lmax,rel){
+  const r=acf(x,lmin,lmax), isPk=l=>r[l]>0&&r[l]>=r[l-1]&&r[l]>=r[l+1]; let best=0, bl=0;
   for(let l=lmin;l<=lmax;l++) if(r[l]>best&&isPk(l)){ best=r[l]; bl=l; }
   if(!bl) return null;
-  for(let l=lmin;l<bl;l++) if(r[l]>=0.85*best&&isPk(l)){ bl=l; best=r[l]; break; }
+  if(rel<1) for(let l=lmin;l<bl;l++) if(r[l]>=rel*best&&isPk(l)){ bl=l; best=r[l]; break; }
   const den=r[bl-1]-2*r[bl]+r[bl+1], off=den<0?0.5*(r[bl-1]-r[bl+1])/den:0;
   return {lag:bl+off,r:best};
 }
+function logEnv(n,D){                                      // últimos n valores do envelope, média de D em D, em log
+  const W=Math.floor(n/D), x=new Float32Array(W); for(let i=0;i<W;i++){ let s=0; for(let j=0;j<D;j++) s+=env[(ei-W*D+i*D+j+2*ENV_N)%ENV_N]; x[i]=s/D; }
+  const med=[...x].sort((a,b)=>a-b)[W>>1], fl=0.05*med+1e-9; for(let i=0;i<W;i++) x[i]=Math.log(x[i]+fl); return x; }
+const RN=8192, rre=new Float32Array(RN), rim=new Float32Array(RN);
 function estimate(){
-  let p, perMin;
-  if(mode){ const W=10*ENV_HZ; if(envCnt<W) return; const x=new Float32Array(W); for(let i=0;i<W;i++) x[i]=env[(ei-W+i+ENV_N)%ENV_N];
-    p=acPeak(x,20,75); perMin=p&&60*ENV_HZ/p.lag; }                           // 0,4–1,5 s: 40–150 bpm
-  else { const have=Math.min(envCnt,30*ENV_HZ); if(have<12*ENV_HZ) return; const D=5, W=Math.floor(have/D), x=new Float32Array(W);
-    for(let i=0;i<W;i++){ let s=0; for(let j=0;j<D;j++) s+=env[(ei-W*D+i*D+j+2*ENV_N)%ENV_N]; x[i]=s/D; }
-    p=acPeak(x,15,Math.min(100,Math.floor(W/2))); perMin=p&&600/p.lag; }      // 1,5–10 s: 6–40 rpm
-  if(!p||p.r<0.15){ if(hist.length) hist.shift(); if(!hist.length) rateNow=null; showRate(); return; }
+  let perMin=null;
+  if(mode){ const W=10*ENV_HZ; if(envCnt<W) return;
+    const p=acPeak(logEnv(W,1),20,75,0.7); if(p&&p.r>=0.15) perMin=60*ENV_HZ/p.lag; }
+  else { const have=Math.min(envCnt,30*ENV_HZ); if(have<12*ENV_HZ) return;
+    const x=logEnv(have,1), W=x.length;
+    let sx=0, sy=0, sxx=0, sxy=0; for(let i=0;i<W;i++){ sx+=i; sy+=x[i]; sxx+=i*i; sxy+=i*x[i]; }      // tira a tendência (reta de mínimos quadrados)
+    const b=(W*sxy-sx*sy)/(W*sxx-sx*sx), a=(sy-b*sx)/W;
+    rre.fill(0); rim.fill(0); for(let i=0;i<W;i++) rre[i]=(x[i]-a-b*i)*(0.5-0.5*Math.cos(2*Math.PI*i/W)); fft(rre,rim);
+    const df=ENV_HZ/RN, k0=Math.ceil(0.15/df), k1=Math.floor(1/df), P=k=>rre[k]*rre[k]+rim[k]*rim[k]; let kb=k0, pb=0, tot=0;
+    for(let k=k0;k<=k1;k++){ const p=P(k); tot+=p; if(p>pb){ pb=p; kb=k; } }
+    if(pb>2*tot/(k1-k0+1)){ const l=P(kb-1), r=P(kb+1), den=l-2*pb+r; perMin=60*df*(kb+(den<0?0.5*(l-r)/den:0)); } }
+  if(perMin===null){ if(hist.length) hist.shift(); if(!hist.length) rateNow=null; showRate(); return; }
   hist.push(perMin); if(hist.length>5) hist.shift();
   rateNow=Math.round([...hist].sort((a,b)=>a-b)[hist.length>>1]); showRate();
 }
@@ -281,14 +311,26 @@ function drawSpec(){
     g.strokeStyle='#000'; g.lineWidth=d; g.strokeRect(x+0.5,y+0.5,w-1,h-1); timeAxis(p,false);
     $('dbLo').textContent=`${lo} dB (claro)`; $('dbHi').textContent=`${top} dB re fundo de escala (escuro)`; }).catch(()=>{ busy=false; });
 }
+/* Taxa de amostragem real. O oscilador do ADS1115 pode desviar até ±10 % do nominal, e todo valor em Hz, bpm ou rpm
+   depende da taxa verdadeira. O app ajusta uma reta (mínimos quadrados) ao número de amostras recebidas em função do
+   tempo; a inclinação é a taxa real. Se ela diferir mais de 1,5 % da configurada, o app passa a usar a medida.   */
+const fit=[]; let fsMeas=null;
+function trackRate(now){
+  if(!(ble||usb)){ fit.length=0; fsMeas=null; return; }
+  fit.push([now/1000,samples]); if(fit.length>30) fit.shift(); if(fit.length<10) return;
+  let sx=0, sy=0; for(const [x,y] of fit){ sx+=x; sy+=y; } const mx=sx/fit.length, my=sy/fit.length; let num=0, den=0;
+  for(const [x,y] of fit){ num+=(x-mx)*(y-my); den+=(x-mx)**2; } fsMeas=num/den;
+  if(fit.length>=15&&Math.abs(fsMeas-FS)/FS>0.015&&fsMeas>200){ const f=Math.round(fsMeas); fit.length=0; applyConfig(f,BITS,SIGNED); help(`Taxa real medida: ${f} amostras/s. O app passou a usá-la.`); }
+}
 let frame=0, lastM=0;
-function loop(){ drawWave(); if(frame++%3===0) drawSpec(); const now=performance.now(); if(now-lastM>1000){ lastM=now; methods(); if(rec) $('bRec').textContent='Parar '+Math.floor((now-rec.t0)/1000)+' s'; } requestAnimationFrame(loop); }
+function loop(){ drawWave(); if(frame++%3===0) drawSpec(); const now=performance.now(); if(now-lastM>1000){ lastM=now; trackRate(now); methods(); if(rec) $('bRec').textContent='Parar '+Math.floor((now-rec.t0)/1000)+' s'; } requestAnimationFrame(loop); }
 // Linha de método: tudo o que é preciso para reproduzir os dois gráficos
 function methods(){
   const M=MODES[mode], el=(performance.now()-t0)/1000, sps=samples/el, on=live()&&el>3, n=v=>v.toLocaleString('pt-BR');
-  $('meth').textContent=`Método: ${n(FS)} amostras/s, ${BITS} bits; filtro Butterworth de 4ª ordem, ${M.hp} a ${Math.round(lpEff())} Hz; espectrograma com janela de Hann de ${(1000*WIN/FS).toFixed(0)} ms e 50 % de sobreposição.`
+  $('meth').textContent=`Método: ${n(FS)} amostras/s, ${BITS} bits; filtro Butterworth de 4ª ordem, ${hpEff()} a ${Math.round(lpEff())} Hz; espectrograma com janela de Hann de ${(1000*WIN/FS).toFixed(0)} ms e 50 % de sobreposição.`
     +(on?` Recebido: ${n(Math.round(sps))} amostras/s, ${(100*lost/Math.max(1,pkts+lost)).toLocaleString('pt-BR',{maximumFractionDigits:1})} % de pacotes perdidos.`:'');
-  const w=[]; if(on&&Math.abs(sps-FS)/FS>0.05) w.push(`A taxa recebida (${n(Math.round(sps))}/s) não bate com a configurada (${n(FS)}/s): os valores em Hz e por minuto estão errados até corrigir.`);
+  const w=[]; if(playT&&on&&Math.abs(sps-FS)/FS>0.05) w.push(`A taxa recebida (${n(Math.round(sps))}/s) não bate com a configurada (${n(FS)}/s).`);
+  if(FS<2*MODES[mode].lp/0.9) w.push(`Com ${n(FS)} amostras/s o app enxerga até ${Math.round(lpEff())} Hz; o que estiver acima disso não é captado.`);
   if(performance.now()-clipAt<3000&&clip) w.push('Sinal saturando o ADC: reduza o ganho ou a pressão do microfone.');
   if(on&&lost/(pkts+lost)>0.02) w.push('Perda de pacotes acima de 2 %: aproxime o celular do aparelho.');
   $('warn').hidden=!w.length; $('warn').textContent=w.join(' ');
@@ -300,7 +342,10 @@ const live=()=>ble||usb||!!playT;
 function help(t,err){ $('help').textContent=t; $('help').className=err?'err':''; }
 function state(t,on){ $('state').textContent=t; $('state').className=on?'on':''; }
 async function keepAwake(on){ try{ if(on&&!wake) wake=await navigator.wakeLock?.request('screen'); if(!on&&wake){ wake.release(); wake=null; } }catch(e){} }
-function setMode(m){ if(rec) stopRec(); mode=m; $('bHr').setAttribute('aria-pressed',m===1); $('bResp').setAttribute('aria-pressed',m===0); rebuild(); if(playKind==='ex') example(); }
+function fillSites(){ const s=$('selPos'); s.innerHTML=''; for(const p of SITES[mode]) s.add(new Option(p.n,p.id)); s.value=site.id; $('posTxt').textContent=site.t; }
+function setSite(id){ if(rec) stopRec(); site=SITES[mode].find(p=>p.id===id)||SITES[mode][0]; $('posTxt').textContent=site.t; rebuild(); }
+function setMode(m){ if(rec) stopRec(); mode=m; site=SITES[m][0]; $('bHr').setAttribute('aria-pressed',m===1); $('bResp').setAttribute('aria-pressed',m===0); fillSites(); rebuild(); if(playKind==='ex') example(); }
+$('selPos').onchange=e=>setSite(e.target.value);
 $('bHr').onclick=()=>setMode(1); $('bResp').onclick=()=>setMode(0);
 function applyConfig(fs,bits,signed){ if(rec) stopRec(); FS=fs; BITS=bits; SIGNED=!!signed; MID=2**(bits-1);
   for(const [id,v,l] of [['selFs',fs,`${fs} amostras/s`],['selBits',bits,`ADC de ${bits} bits`]]){ const s=$(id); if(![...s.options].some(o=>+o.value===v)) s.add(new Option(l,v)); s.value=v; } rebuild(); }
@@ -400,7 +445,7 @@ else if(!navigator.bluetooth){
 $('bConn').textContent=connLabel; $('bConn').disabled=!connect; help(firstHelp,!connect);
 $('bConn').onclick=()=>(ble||usb)?disconnect():connect();
 if(window.SIM_DATA) $('credit').textContent=' Gravações de exemplo: '+Object.values(window.SIM_DATA).map(e=>e.credit).join('; ')+'.';
-rebuild(); requestAnimationFrame(loop);
+fillSites(); rebuild(); requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

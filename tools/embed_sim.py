@@ -2,7 +2,7 @@
 """Gera sim-data.js a partir das duas gravações de teste (WAV PCM 16 bits, mono).
 
 Uso (na raiz do repositório):
-    python tools/embed_sim.py sim/lung_normal_21rpm.wav sim/heart_normal_61bpm.wav
+    python tools/embed_sim.py sim/lung_normal_20rpm.wav sim/heart_normal_61bpm.wav
 
 O arquivo gerado embute os sons em base64; o app os usa no botão "Som de teste"
 mesmo offline ou aberto direto do disco (file://). Só biblioteca padrão.
@@ -11,12 +11,12 @@ import base64, json, sys, wave, pathlib
 
 META = {
     "lung": {
-        "desc": "gravação real, pulmão saudável, ~21 rpm (ICBHI 2017, registro 152_1b1_Al_sc_Meditron)",
-        "credit": "pulmão, ICBHI 2017 Respiratory Sound Database, sujeito 152 (Rocha et al., Physiol. Meas. 40, 2019)",
+        "desc": "gravação real de pulmão saudável, frente esquerda, cerca de 20 respirações por minuto",
+        "credit": "pulmão, ICBHI 2017 Respiratory Sound Database, registro 152_1b1_Al_sc_Meditron (Rocha et al., Physiol. Meas. 40, 2019)",
     },
     "heart": {
-        "desc": "gravação real, coração normal, ~61 bpm (PhysioNet/CinC 2016, registro a0007)",
-        "credit": "coração, PhysioNet/CinC Challenge 2016, registro a0007 (Liu et al., Physiol. Meas. 37, 2016)",
+        "desc": "gravação real de coração normal, cerca de 61 batimentos por minuto",
+        "credit": "coração, PASCAL Classifying Heart Sounds Challenge, conjunto B, registro normal__150_1306776340746_C (Bentley et al., 2011)",
     },
 }
 
