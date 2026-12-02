@@ -12,7 +12,7 @@ Estetoscópio digital experimental: um ESP32-C3 Super Mini amostra o sinal de um
    - *Frequências ao longo do tempo*: espectrograma em tons de cinza, em dB relativos ao fundo de escala.
 3. **Um extra:** frequência cardíaca (bpm) ou respiratória (rpm).
 
-Antes de ouvir, escolhe-se **o que** ouvir (coração ou pulmão) e **onde** está o microfone. O modo define o filtro (coração 25–400 Hz, pulmão 100–1000 Hz, limitado ao que a taxa de amostragem permite); a posição mostra onde apoiar o microfone e identifica a gravação.
+Antes de ouvir, escolhe-se **o que** ouvir. Cada modo tem um filtro (coração 25–400 Hz, pulmão 100–1000 Hz, limitado ao que a taxa de amostragem permite) e **uma única posição** do microfone, mostrada na tela: foco mitral para o coração e frente direita para o pulmão.
 
 Tudo é conferível sem confiar no app:
 
@@ -81,7 +81,20 @@ Cada gravação passou por um modelo da cadeia do aparelho (passa-altas de 20 Hz
 - Antes deste ajuste, o método antigo (calibrado só com sinais sintéticos) acertava 8 de 25 nas respirações reais.
 - As 6 respirações com erro maior são quase todas de bebês e crianças pequenas, com respiração rápida e irregular.
 - Outras 32 gravações cardíacas ficaram de fora porque os dois métodos de referência não concordaram (a maioria é marcada como ruidosa na base); para elas não há valor verdadeiro confiável.
-- Subir o passa-altas para 150 Hz na frente esquerda, para tirar as bulhas, não melhorou as leituras; por isso a posição não altera o filtro.
+- Subir o passa-altas para 150 Hz na frente esquerda, para tirar as bulhas, não melhorou as leituras.
+
+Erro da frequência respiratória por posição (mesmas 25 gravações):
+
+| Posição | Gravações | Erro ≤ 10 % | Erro mediano | Erro máximo |
+|---|---|---|---|---|
+| Frente direita | 7 | 7 | 3,0 % | 9,6 % |
+| Frente esquerda | 10 | 7 | 3,9 % | 64,5 % |
+| Costas direita | 2 | 2 | 5,6 % | 7,8 % |
+| Costas esquerda | 2 | 1 | 16,1 % | 29,8 % |
+| Lateral direita | 1 | 1 | 1,2 % | 1,2 % |
+| Lateral esquerda | 3 | 1 | 15,1 % | 34,8 % |
+
+A frente direita foi a única posição com mais de duas gravações em que todas ficaram dentro de 10 %; por isso é a posição do modo pulmão. As amostras por posição são pequenas e vêm de outro estetoscópio, então isto é um indício, não uma prova. Para o coração a base não informa a posição de cada gravação; o foco mitral foi escolhido por ser onde a 1ª bulha é mais intensa, não por medida de precisão.
 - Nada disto substitui o teste com o aparelho montado.
 
 ## Divisão de responsabilidades

@@ -64,6 +64,8 @@
   .pos select{flex:1;min-width:0}
   #posTxt{font-size:14px;color:var(--mut);margin-top:6px}
   #warn{font-weight:400}
+  .pos .pl{font-weight:700;font-size:14px}
+  .pos{font-size:14px;margin-top:12px}
 </style>
 </head>
 <body>
@@ -78,7 +80,7 @@
     <button id="bAud" aria-pressed="false">Ouvir</button>
     <button id="bRec" aria-pressed="false">Gravar</button>
   </div>
-  <div class="pos"><label for="selPos">Posição do microfone</label><select id="selPos"></select></div>
+  <div class="pos"><span class="pl">Posição do microfone:</span> <span id="posName"></span></div>
   <div id="posTxt"></div>
 
   <figure>
@@ -127,17 +129,10 @@ let mode=1;                                              // 1 = coração, 0 = p
    Pulmão 100–1000 Hz: CORSA pede passa-altas >= 60 Hz e >= 18 dB/oitava para tirar coração e músculo. */
 const MODES={1:{hp:25,lp:400,sec:10,fmax:500,win:0.064,major:1,unit:'bpm',name:'Coração'},
              0:{hp:100,lp:1000,sec:30,fmax:1000,win:0.032,major:5,unit:'rpm',name:'Pulmão'}};
-/* Posições de ausculta. O modo define o filtro; a posição orienta onde apoiar o microfone e identifica a gravação.
-   Um campo hp na posição sobrepõe o passa-altas do modo (não usado: subir para 150 Hz na frente esquerda não melhorou as leituras nos testes). */
+/* Uma posição de ausculta por modo. O modo define o filtro; a posição diz onde apoiar o microfone e identifica a gravação. */
 const SITES={
- 1:[{id:'mit',n:'Mitral (ponta do coração)',t:'5º espaço entre costelas, lado esquerdo, na linha que desce do meio da clavícula. Aqui a 1ª bulha é a mais forte.'},
-    {id:'tri',n:'Tricúspide',t:'4º espaço entre costelas, encostado na borda esquerda do esterno.'},
-    {id:'pul',n:'Pulmonar',t:'2º espaço entre costelas, à esquerda do esterno.'},
-    {id:'aor',n:'Aórtico',t:'2º espaço entre costelas, à direita do esterno. Aqui a 2ª bulha é a mais forte.'}],
- 0:[{id:'ad',n:'Frente, lado direito',t:'Abaixo da clavícula direita, entre a 2ª e a 3ª costela. Respirar pela boca, um pouco mais fundo que o normal.'},
-    {id:'ae',n:'Frente, lado esquerdo',t:'Abaixo da clavícula esquerda. É a posição mais próxima do coração: as bulhas aparecem ao fundo.'},
-    {id:'pd',n:'Costas, base direita',t:'Três dedos abaixo da ponta da escápula direita, paciente inclinado à frente com os braços cruzados.'},
-    {id:'pe',n:'Costas, base esquerda',t:'Três dedos abaixo da ponta da escápula esquerda, paciente inclinado à frente com os braços cruzados.'}]};
+ 1:[{id:'mitral',n:'Foco mitral (ponta do coração)',t:'Apoie o microfone no 5º espaço entre costelas, lado esquerdo, na linha que desce do meio da clavícula.'}],
+ 0:[{id:'frente-direita',n:'Frente, lado direito',t:'Apoie o microfone abaixo da clavícula direita, entre a 2ª e a 3ª costela. Respire pela boca, um pouco mais fundo que o normal.'}]};
 let site=SITES[1][0];
 const hpEff=()=>site.hp||MODES[mode].hp;
 const ENV_HZ=50, ENV_N=ENV_HZ*40, DR=60;
@@ -342,10 +337,8 @@ const live=()=>ble||usb||!!playT;
 function help(t,err){ $('help').textContent=t; $('help').className=err?'err':''; }
 function state(t,on){ $('state').textContent=t; $('state').className=on?'on':''; }
 async function keepAwake(on){ try{ if(on&&!wake) wake=await navigator.wakeLock?.request('screen'); if(!on&&wake){ wake.release(); wake=null; } }catch(e){} }
-function fillSites(){ const s=$('selPos'); s.innerHTML=''; for(const p of SITES[mode]) s.add(new Option(p.n,p.id)); s.value=site.id; $('posTxt').textContent=site.t; }
-function setSite(id){ if(rec) stopRec(); site=SITES[mode].find(p=>p.id===id)||SITES[mode][0]; $('posTxt').textContent=site.t; rebuild(); }
+function fillSites(){ $('posName').textContent=site.n; $('posTxt').textContent=site.t; }
 function setMode(m){ if(rec) stopRec(); mode=m; site=SITES[m][0]; $('bHr').setAttribute('aria-pressed',m===1); $('bResp').setAttribute('aria-pressed',m===0); fillSites(); rebuild(); if(playKind==='ex') example(); }
-$('selPos').onchange=e=>setSite(e.target.value);
 $('bHr').onclick=()=>setMode(1); $('bResp').onclick=()=>setMode(0);
 function applyConfig(fs,bits,signed){ if(rec) stopRec(); FS=fs; BITS=bits; SIGNED=!!signed; MID=2**(bits-1);
   for(const [id,v,l] of [['selFs',fs,`${fs} amostras/s`],['selBits',bits,`ADC de ${bits} bits`]]){ const s=$(id); if(![...s.options].some(o=>+o.value===v)) s.add(new Option(l,v)); s.value=v; } rebuild(); }
