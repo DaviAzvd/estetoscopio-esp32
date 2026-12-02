@@ -12,11 +12,11 @@ import base64, json, sys, wave, pathlib
 META = {
     "lung": {
         "desc": "gravação real, pulmão saudável, ~21 rpm (ICBHI 2017, registro 152_1b1_Al_sc_Meditron)",
-        "credit": "pulmão — ICBHI 2017 Respiratory Sound Database, sujeito 152 (Rocha et al., Physiol. Meas. 40, 2019)",
+        "credit": "pulmão, ICBHI 2017 Respiratory Sound Database, sujeito 152 (Rocha et al., Physiol. Meas. 40, 2019)",
     },
     "heart": {
         "desc": "gravação real, coração normal, ~61 bpm (PhysioNet/CinC 2016, registro a0007)",
-        "credit": "coração — PhysioNet/CinC Challenge 2016, registro a0007 (Liu et al., Physiol. Meas. 37, 2016)",
+        "credit": "coração, PhysioNet/CinC Challenge 2016, registro a0007 (Liu et al., Physiol. Meas. 37, 2016)",
     },
 }
 
