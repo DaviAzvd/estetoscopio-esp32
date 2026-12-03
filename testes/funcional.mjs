@@ -6,7 +6,7 @@ ph.on('pageerror',e=>errs.push('PAGE '+e.message)); ph.on('console',m=>{ if(m.ty
 await ph.goto('http://localhost:8765/index.html'); await ph.waitForTimeout(500); await ph.screenshot({path:'f_idle.png',fullPage:true});
 const T=id=>ph.evaluate(i=>document.getElementById(i).textContent,id);
 console.log('1 inicial:',await ph.evaluate(()=>({FS,BITS,MID,btn:bConn.textContent,dis:bConn.disabled})), '|', await T('help'));
-await ph.evaluate(()=>document.querySelector('details').open=true);
+await ph.evaluate(()=>document.querySelector('details:not(.meth)').open=true);
 await ph.click('#bCal'); await ph.click('#bAud'); await ph.waitForTimeout(13000);
 console.log('2 autoteste @860:',await T('rate'),'| pico Hz',await ph.evaluate(()=>{ const a=new Float64Array(KD); for(let c=0;c<COLS;c++) for(let k=0;k<KD;k++) a[k]+=10**(spec[c*KD+k]/10); let m=3; for(let k=3;k<KD;k++) if(a[k]>a[m]) m=k; return +(m*FS/NFFT).toFixed(1); }));
 console.log('3 áudio @860:',await ph.evaluate(()=>({ctx:actx&&actx.state,taxaBuffer:FS*aUp,fila:+(aNext-actx.currentTime).toFixed(2),pressed:bAud.getAttribute('aria-pressed')})),'| help:',(await T('help')).slice(0,50));
@@ -14,7 +14,7 @@ await ph.click('#bRec'); await ph.waitForTimeout(3500); await ph.click('#bRec');
 await ph.click('#recs button'); await ph.waitForTimeout(800); console.log('5 tocar gravação:',await ph.evaluate(()=>player&&player.state), '| download:',await ph.evaluate(()=>document.querySelector('#recs a').download));
 const wavOk=await ph.evaluate(async()=>{ const ab=await (await fetch(document.querySelector('#recs a').href)).arrayBuffer(); const w=parseWav(ab); return {fs:w.fs,seg:+(w.data.length/w.fs).toFixed(1),pico:+Math.max(...w.data.map(Math.abs)).toFixed(2)}; }); console.log('6 WAV relido:',wavOk);
 await ph.click('#bResp'); await ph.waitForTimeout(400); console.log('7 modo pulmão:',await T('posName'),'|',(await T('warn')).slice(0,70),'|',(await T('meth')).slice(0,95));
-await ph.click('#bHr'); await ph.evaluate(()=>stopPlay()); await ph.evaluate(()=>document.querySelector('details').open=false);
+await ph.click('#bHr'); await ph.evaluate(()=>stopPlay()); await ph.evaluate(()=>document.querySelector('details:not(.meth)').open=false);
 // USB: INFO + DATA com lixo, quadro partido e pacote perdido
 console.log('8 parser USB:',await ph.evaluate(()=>{ const fr=(t,pl)=>{ let x=0; for(const v of pl) x^=v; return [0xA5,t,pl.length,...pl,x]; };
   const info=new Uint8Array(8); new DataView(info.buffer).setUint32(0,860,true); info[4]=16; info[5]=1; info[6]=43;

@@ -43,24 +43,44 @@
   <div class="pos"><b>Posição do microfone:</b> <span id="posName"></span></div>
   <div id="posTxt"></div>
 
-  <!-- 3. Primeira vista: amplitude ao longo do tempo, com a frequência estimada ao lado -->
+  <!-- 3. A frequência: número grande, faixa esperada da literatura e evolução no tempo -->
+  <section id="rateBox">
+    <div id="rate" title="Frequência estimada"></div>
+    <div class="sub" id="rateRef"></div>
+  </section>
+  <figure>
+    <div class="fh">
+      <div>
+        <h2>Frequência ao longo do tempo</h2>
+        <div class="sub">Um ponto por segundo. Faixa verde: intervalo esperado.</div>
+      </div>
+    </div>
+    <canvas id="trend" role="img" aria-label="Frequência estimada ao longo do tempo"></canvas>
+  </figure>
+
+  <!-- 4. O som: amplitude ao longo do tempo -->
   <figure>
     <div class="fh">
       <div>
         <h2>Som ao longo do tempo</h2>
         <div class="sub" id="waveSub"></div>
       </div>
-      <div id="rate" title="Frequência estimada"></div>
+      <div class="seg speed" role="group" aria-label="Velocidade do traçado">
+        <button id="bV1" aria-pressed="true">Normal</button>
+        <button id="bV2" aria-pressed="false">Lento</button>
+        <button id="bV4" aria-pressed="false">Muito lento</button>
+      </div>
     </div>
     <canvas id="wave" role="img" aria-label="Forma de onda do som filtrado"></canvas>
   </figure>
 
-  <!-- 4. Segunda vista: o mesmo trecho, decomposto em frequências -->
+  <!-- 5. O mesmo trecho, decomposto em frequências -->
   <figure>
     <div class="fh">
       <div>
         <h2>Frequências ao longo do tempo</h2>
-        <div class="sub">Mesmo trecho e mesmo eixo de tempo do gráfico acima. Mais escuro = mais intenso.</div>
+        <div class="sub">Mesmo eixo de tempo do gráfico acima. Mais escuro = mais intenso.</div>
+        <div class="sub" id="specRef"></div>
       </div>
     </div>
     <canvas id="spec" role="img" aria-label="Espectrograma do som"></canvas>
@@ -69,7 +89,10 @@
 
   <!-- 5. Avisos (só quando há algo a corrigir) e linha de método -->
   <div id="warn" hidden></div>
-  <div id="meth"></div>
+  <details class="meth">
+    <summary>Método e parâmetros</summary>
+    <div id="meth"></div>
+  </details>
 
   <h3>Gravações</h3>
   <ul id="recs"></ul>
@@ -91,6 +114,10 @@
     Projeto acadêmico de Engenharia Elétrica da UFMG. Não é dispositivo médico e não serve para diagnóstico.
     Filtros e parâmetros seguem as diretrizes CORSA da European Respiratory Society (Eur Respir Rev 2000;10:77)
     e o código de referência de Springer et al. (IEEE Trans Biomed Eng 2016;63:822).
+    Faixas de referência: frequência cardíaca de 60 a 100 bpm (American Heart Association) e respiratória de 12 a 20
+    por minuto (StatPearls, NBK537306), em adultos em repouso; bulhas B1 e B2 com a maior parte da energia abaixo de
+    150 Hz (Arnott et al., J Biomed Eng 1984;6:121); som pulmonar normal de 100 a 1000 Hz, com queda de energia em
+    200 Hz (Bohadana et al., N Engl J Med 2014;370:744).
   </footer>
 </main>
 <script src="app.js"></script>

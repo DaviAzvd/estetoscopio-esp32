@@ -30,7 +30,9 @@ O circuito analógico (microfone, amplificador, filtros passa-altas e passa-baix
 
 1. **O som.** Ouvir ao vivo (com fones) e gravar em WAV o sinal cru.
 2. **Duas vistas do mesmo trecho, com o mesmo eixo de tempo:** forma de onda sobre papel quadriculado e espectrograma em tons de cinza.
-3. **Um valor calculado:** frequência cardíaca (bpm) ou respiratória (rpm).
+3. **A frequência em destaque:** frequência cardíaca (bpm) ou respiratória (rpm) em número grande e em gráfico ao longo do tempo, com a faixa esperada em adultos em repouso (60 a 100 bpm; 12 a 20 respirações por minuto).
+4. **Linhas de referência no espectrograma:** 150 Hz no coração; 100 e 200 Hz no pulmão.
+5. **Velocidade do traçado:** normal, lenta ou muito lenta.
 
 Escolhe-se o que ouvir; cada modo tem seu filtro e uma única posição do microfone.
 
@@ -80,7 +82,7 @@ No Android, "Adicionar à tela inicial" instala o aplicativo, que passa a abrir 
 |---|---|---|
 | Taxa | 3300 amostras/s | 860 amostras/s |
 | Bits em modo simples | 11 | 15 |
-| Banda medida | até 1000 Hz | até 387 Hz; daí a 1000 Hz o espectrograma mostra uma estimativa, hachurada |
+| Banda medida | até 1000 Hz | até 387 Hz |
 | Passa-baixas analógico (993 Hz na placa) | serve como está | recomenda-se baixar para ~340 Hz: R31, R32, R41 e R42 de 1,6 kΩ para 4,7 kΩ |
 
 ## Resultados dos testes (simulação com gravações públicas)
@@ -96,7 +98,7 @@ Na leitura da frequência os dois conversores empatam: a diferença é de uma gr
 
 Referências: no pulmão, ciclos anotados por especialistas na base ICBHI (pessoas saudáveis, todas crianças ou adolescentes). No coração, a base PASCAL não traz a frequência; ela foi calculada aqui por dois métodos, e só as 35 gravações (de 65) em que eles concordaram entram na conta, o que favorece o resultado.
 
-**Estimativa acima de 387 Hz** (ADS1115, pulmão): o nível do espectro medido de 150 a 380 Hz é prolongado até 1000 Hz por uma reta de mínimos quadrados (dB contra log da frequência). Contra o conteúdo verdadeiro das 25 gravações, o erro absoluto mediano foi de 1,1 dB (400–550 Hz), 2,3 dB (550–750 Hz) e 3,7 dB (750–1000 Hz). É uma estimativa do fundo da respiração: um som que só exista acima de 387 Hz não aparece.
+**Estimativa acima de 387 Hz (estudo, fora do aplicativo desde 03/12/2026).** O aplicativo mostra apenas a faixa medida. No estudo, feito com a versão anterior, o nível do espectro medido de 150 a 380 Hz é prolongado até 1000 Hz por uma reta de mínimos quadrados (dB contra log da frequência). Contra o conteúdo verdadeiro das 25 gravações, o erro absoluto mediano foi de 1,1 dB (400–550 Hz), 2,3 dB (550–750 Hz) e 3,7 dB (750–1000 Hz). É uma estimativa do fundo da respiração: um som que só exista acima de 387 Hz não aparece.
 
 Gravações passadas por um modelo do circuito; as duas primeiras linhas a 860 amostras por segundo (ADS1115). Método, tabelas completas, testes funcionais e o que falta testar: ver o relatório técnico.
 

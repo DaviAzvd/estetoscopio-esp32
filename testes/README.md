@@ -11,7 +11,7 @@ Os testes rodam o aplicativo real em um Chrome automatizado (Playwright) e entre
 | `taxa_real.mjs` | Conversor simulado fora da taxa nominal: o aplicativo deve medir e corrigir. |
 | `perda_de_pacotes.mjs` | 10 % de perda: a taxa medida não pode mudar. |
 | `ads1015.mjs` | ADS1015 simulado pelo USB: configuração de 3300 amostras/s e 11 bits, áudio e aviso de conversões não lidas. |
-| `projecao.mjs`, `projecao.json` | Compara a banda de 387 a 1000 Hz estimada pelo app (a 860 amostras/s) com a medida na mesma gravação a 4000 amostras/s. |
+| `projecao.mjs`, `projecao.json` | Estudo feito com a versão anterior do app (commit `fd53ca3`): compara a banda de 387 a 1000 Hz estimada com a medida a 4000 amostras/s. A estimativa foi retirada do app em 03/12/2026; o programa não roda na versão atual. |
 | `resultados.json` | Resultado da última execução de `gravacoes_reais.mjs`. |
 | `resumo.py`, `resumo_por_conversor.json` | Acertos, erro mediano, pior erro e intervalo de confiança por conversor e por nível de sinal, a partir de `resultados.json`. |
 | `banda_e_aliasing.json` | Por gravação: fração da energia abaixo de 387 Hz e erro de aliasing a 860 amostras/s. Saída de `simular_cadeia.py`. |

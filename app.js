@@ -105,6 +105,30 @@ let adcInfo = null; // { fs, bits } informados pelo aparelho; null sem aparelho 
 
 let mode = 1; // 1 = coração, 0 = pulmão
 
+/* Velocidade do traçado: 1 = normal, 2 = lenta, 4 = muito lenta. A janela de tempo dos
+   gráficos é multiplicada por este fator; mais tempo na tela = traçado andando mais devagar.
+   Não altera filtros, áudio nem o cálculo da frequência.                                  */
+let slow = 1;
+const winSec = () => MODES[mode].sec * slow; // segundos mostrados nos gráficos de som
+const majorSec = () => MODES[mode].major * slow; // segundos por divisão do eixo de tempo
+
+/* Faixas de referência da literatura, desenhadas como linhas fixas nos gráficos. São
+   valores de adultos em repouso e de sons normais; servem de comparação, não de diagnóstico.
+     Frequência cardíaca: 60 a 100 bpm (American Heart Association).
+     Frequência respiratória: 12 a 20 respirações por minuto (StatPearls, NBK537306).
+     Bulhas B1 e B2: a maior parte da energia fica abaixo de 150 Hz
+       (Arnott, Pfeiffer e Tavel, J Biomed Eng 1984;6:121).
+     Som pulmonar normal (vesicular): 100 a 1000 Hz, com queda de energia em 200 Hz
+       (Bohadana, Izbicki e Kraman, N Engl J Med 2014;370:744).                            */
+const REF = {
+  1: { lo: 60, hi: 100, yMin: 40, yMax: 160, yStep: 20, hz: [150],
+       rate: "Esperado em adulto em repouso: 60 a 100 bpm",
+       sound: "Linha tracejada: 150 Hz. As bulhas B1 e B2 concentram a energia abaixo dela." },
+  0: { lo: 12, hi: 20, yMin: 0, yMax: 60, yStep: 10, hz: [100, 200, 1000],
+       rate: "Esperado em adulto em repouso: 12 a 20 respirações por minuto",
+       sound: "Linhas tracejadas: 100 e 200 Hz. O som pulmonar normal começa em 100 Hz e perde energia a partir de 200 Hz." },
+};
+
 /* Origem do sinal */
 let dev = null; // dispositivo Bluetooth
 let ble = false; // recebendo por Bluetooth
@@ -182,7 +206,7 @@ function rebuild() {
   dcBlk = new Biquad("hp", 5, FS, 0.7071);
 
   DISP = Math.min(1000, FS);
-  WAVE_N = M.sec * DISP;
+  WAVE_N = winSec() * DISP;
   wave = new Float32Array(WAVE_N);
   wi = 0;
   dispAcc = 0;
@@ -195,23 +219,9 @@ function rebuild() {
   KD = Math.min(NFFT / 2, Math.floor(Math.min(M.fmax, FS / 2) / df));
   KM = KD;
   ext = null;
-  /* Se a taxa de amostragem não cobre a banda do modo (pulmão com o ADS1115: mede até
-     387 Hz, o modo vai até 1000 Hz), o espectrograma mostra a banda inteira: até KM são
-     faixas medidas; de KM até KD, uma projeção calculada em pushSpec.                   */
-  if (lpEff() < 0.95 * M.lp) {
-    KM = Math.floor(lpEff() / df);
-    KD = Math.floor(M.fmax / df);
-    const k0 = Math.ceil(150 / df);
-    const k1 = Math.min(KM - 1, Math.floor(380 / df));
-    const X = Float32Array.from({ length: KD }, (_, k) => Math.log2(Math.max(1, k) * df));
-    let xMean = 0;
-    for (let k = k0; k <= k1; k++) xMean += X[k];
-    xMean /= k1 - k0 + 1;
-    let sxx = 0;
-    for (let k = k0; k <= k1; k++) sxx += (X[k] - xMean) ** 2;
-    ext = { k0, k1, X, xMean, sxx, y: 0, b: 0, started: false, alpha: 1 - Math.exp(-HOP / FS / 1.0) };
-  }
-  COLS = Math.ceil((M.sec * FS) / HOP);
+  /* O espectrograma mostra só o que foi medido, até metade da taxa de amostragem. A
+     projeção da banda não medida (projectBand) fica desativada: ext permanece null.      */
+  COLS = Math.ceil((winSec() * FS) / HOP);
   spec = new Float32Array(COLS * KD).fill(-200);
   sc = 0;
   ffill = 0;
@@ -233,7 +243,10 @@ function rebuild() {
   fit.length = 0;
   audioReset();
 
-  $("waveSub").textContent = M.check;
+  trend.length = 0;
+  $("waveSub").textContent = `Cada divisão vale ${fmt(majorSec())} s.`;
+  $("rateRef").textContent = REF[mode].rate;
+  $("specRef").textContent = REF[mode].sound;
   showRate();
   methods();
 }
@@ -531,9 +544,14 @@ function breathsPerMin() {
   return 60 * df * (kb + (den < 0 ? (0.5 * (l - r)) / den : 0));
 }
 
+/* Histórico para o gráfico "Frequência ao longo do tempo": um ponto por segundo, com o
+   mesmo valor mostrado no número grande (mediana das 5 últimas estimativas).             */
+const trend = [];
+
 function estimate() {
   const v = mode ? heartPerMin() : breathsPerMin();
   if (v === undefined) return;
+
   if (v === null) {
     // Sem periodicidade clara: esvazia aos poucos em vez de manter um número velho na tela
     hist.shift();
@@ -543,6 +561,8 @@ function estimate() {
     if (hist.length > 5) hist.shift();
     rateNow = Math.round([...hist].sort((a, b) => a - b)[hist.length >> 1]);
   }
+  trend.push({ t: performance.now(), v: rateNow });
+  if (trend.length > 1500) trend.shift();
   showRate();
 }
 
@@ -769,6 +789,7 @@ function stopRec() {
 const PAD = { l: 46, r: 6, t: 6, b: 20 }; // margens em pixels CSS
 const GRID_STRONG = "rgba(47,143,107,.55)";
 const GRID_WEAK = "rgba(47,143,107,.2)";
+const REF_COLOR = "#0b6b3a"; // linhas e faixas de referência da literatura
 
 function plot(canvas) {
   const box = canvas.getBoundingClientRect();
@@ -806,14 +827,13 @@ function line(p, x1, y1, x2, y2, color, width) {
 /* Eixo de tempo: "agora" à direita, passado à esquerda. */
 function timeAxis(p, withGrid) {
   const { d, x, y, w, h } = p;
-  const T = MODES[mode].sec;
-  const major = MODES[mode].major;
-  const minor = major / 5;
+  const T = winSec();
+  const major = majorSec();
   if (withGrid) {
-    for (let i = 0; i <= T / minor + 1e-6; i++) {
-      const X = Math.round(x + ((i * minor) / T) * w) + 0.5;
-      const strong = i % 5 === 0;
-      line(p, X, y, X, y + h, strong ? GRID_STRONG : GRID_WEAK, strong ? d : Math.max(1, d * 0.6));
+    // Só as divisões principais: o traço fica mais limpo e a contagem continua possível
+    for (let i = 0; i <= T / major + 1e-6; i++) {
+      const X = Math.round(x + ((i * major) / T) * w) + 0.5;
+      line(p, X, y, X, y + h, GRID_WEAK, Math.max(1, d * 0.6));
     }
   }
   const step = mode && w / d < 420 ? 2 * major : major; // em telas estreitas, menos rótulos
@@ -838,12 +858,11 @@ function drawWave() {
   const scale = SCALES.find((s) => s * MID >= peak * 1.05) || 1;
   const top = scale * MID;
 
-  for (let i = 0; i <= 8; i++) {
-    const Y = Math.round(y + (i * h) / 8) + 0.5;
-    const strong = i % 2 === 0;
-    line(p, x, Y, x + w, Y, strong ? GRID_STRONG : GRID_WEAK, strong ? d : Math.max(1, d * 0.6));
-  }
   timeAxis(p, true);
+  line(p, x, Math.round(y + h / 2) + 0.5, x + w, Math.round(y + h / 2) + 0.5, GRID_STRONG, Math.max(1, d * 0.6));
+  g.strokeStyle = "#000";
+  g.lineWidth = d;
+  g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
   const pct = fmt(scale * 100, 1) + " %";
   label(p, "+" + pct, x - 5 * d, y + 2 * d, "right", "top");
   label(p, "0", x - 5 * d, y + h / 2, "right", "middle");
@@ -869,6 +888,66 @@ function drawWave() {
     g.lineTo(X, y + h / 2 - ((lo / top) * h) / 2 + 0.6);
   }
   g.stroke();
+}
+
+/* Frequência ao longo do tempo. Eixo vertical fixo por modo, para que a posição do traço
+   tenha sempre o mesmo significado. A faixa verde é o intervalo esperado da literatura. */
+function drawTrend() {
+  const p = plot($("trend"));
+  const { g, d, x, y, w, h } = p;
+  const R = REF[mode];
+  const T = 6 * MODES[mode].sec; // 60 s no coração e 180 s no pulmão, em qualquer velocidade
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, p.W, p.H);
+  const Yof = (v) => y + h - ((v - R.yMin) / (R.yMax - R.yMin)) * h;
+
+  // Faixa esperada
+  g.fillStyle = "rgba(11,107,58,.10)";
+  g.fillRect(x, Yof(R.hi), w, Yof(R.lo) - Yof(R.hi));
+  g.setLineDash([6 * d, 4 * d]);
+  for (const v of [R.lo, R.hi]) {
+    const Y = Math.round(Yof(v)) + 0.5;
+    line(p, x, Y, x + w, Y, REF_COLOR, Math.max(1, 1.2 * d));
+  }
+  g.setLineDash([]);
+
+  for (let v = R.yMin; v <= R.yMax + 1e-6; v += R.yStep) {
+    const Y = Math.round(Yof(v)) + 0.5;
+    line(p, x, Y, x + w, Y, GRID_WEAK, Math.max(1, d * 0.6));
+    label(p, String(v), x - 5 * d, Math.min(y + h - 6 * d, Math.max(y + 6 * d, Y)), "right", "middle");
+  }
+  for (let i = 0; i <= 6; i++) {
+    const sgn = (i * T) / 6;
+    const X = Math.min(x + w - 14 * d, Math.max(x + 12 * d, x + w - (i / 6) * w));
+    label(p, i === 0 ? "agora" : `−${fmt(sgn)} s`, X, y + h + 5 * d, "center", "top");
+  }
+  g.strokeStyle = "#000";
+  g.lineWidth = d;
+  g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+
+  // Traço: une pontos consecutivos; falha de leitura interrompe a linha
+  const now = performance.now();
+  g.strokeStyle = "#000";
+  g.fillStyle = "#000";
+  g.lineWidth = Math.max(1, 1.6 * d);
+  g.beginPath();
+  let pen = false, lastT = 0;
+  for (const q of trend) {
+    const age = (now - q.t) / 1000;
+    if (age > T || !q.v) { pen = false; continue; }
+    const X = x + w - (age / T) * w;
+    const Y = Yof(Math.max(R.yMin, Math.min(R.yMax, q.v)));
+    if (pen && q.t - lastT < 2500) g.lineTo(X, Y); else g.moveTo(X, Y);
+    pen = true;
+    lastT = q.t;
+  }
+  g.stroke();
+  const last = trend[trend.length - 1];
+  if (last && last.v && now - last.t < 2500) {
+    g.beginPath();
+    g.arc(x + w - 2 * d, Yof(Math.max(R.yMin, Math.min(R.yMax, last.v))), 3 * d, 0, 2 * Math.PI);
+    g.fill();
+  }
 }
 
 let specImg = null;
@@ -912,6 +991,14 @@ function drawSpec() {
         line(p, x, Y, x + w, Y, "rgba(47,143,107,.35)", Math.max(1, d * 0.6));
         label(p, f + (f ? "" : " Hz"), x - 5 * d, Math.min(y + h - 6 * d, Math.max(y + 6 * d, Y)), "right", "middle");
       }
+      // Linhas de referência da literatura (ver REF)
+      g.setLineDash([6 * d, 4 * d]);
+      for (const f of REF[mode].hz) {
+        if (f >= fmax) continue;
+        const Y = Math.round(y + h - (f / fmax) * h) + 0.5;
+        line(p, x, Y, x + w, Y, REF_COLOR, Math.max(1, 1.2 * d));
+      }
+      g.setLineDash([]);
       if (ext) {
         // Região projetada: véu claro, hachura e rótulo, para nunca ser confundida com medição
         const yLim = y + h - (KM / KD) * h;
@@ -1047,6 +1134,7 @@ let lastTick = 0;
 
 function loop() {
   drawWave();
+  if (frame % 6 === 0) drawTrend();
   if (frame++ % 3 === 0) drawSpec();
   const now = performance.now();
   if (now - lastTick > 1000) {
@@ -1174,15 +1262,10 @@ function adcLine() {
     return;
   }
   const known = adcKnown(adcInfo);
-  const top = Math.min(1000, 0.45 * FS); // maior frequência medida com a taxa em uso
   let text = known
-    ? `Conversor: ${known.name} (${fmt(known.fs)} amostras/s nominais, ${known.bits} bits úteis).`
+    ? `Conversor: ${known.name}, ${fmt(known.fs)} amostras/s nominais, ${known.bits} bits úteis.`
     : `Conversor não reconhecido: o aparelho informou ${fmt(adcInfo.fs)} amostras/s e ${adcInfo.bits} bits.`;
   text += fsSeen ? ` Taxa medida pelo app: ${fmt(fsSeen)} amostras/s.` : " Medindo a taxa (15 s)…";
-  text +=
-    top >= 1000
-      ? " Mede a faixa inteira dos dois modos (até 1000 Hz)."
-      : ` Mede sons até ${fmt(top)} Hz: cobre quase todo o modo coração (25 a 400 Hz); no modo pulmão, de ${fmt(top)} a 1000 Hz é estimativa.`;
   el.textContent = text;
   el.hidden = false;
 }
@@ -1561,6 +1644,14 @@ $("bConn").onclick = () => (ble || usb ? disconnect() : connect());
 help(firstHelp, !connect);
 
 $("bHr").onclick = () => setMode(1);
+/* Velocidade do traçado: muda só a janela de tempo dos gráficos (recomeça o desenho). */
+for (const [id, k] of [["bV1", 1], ["bV2", 2], ["bV4", 4]]) {
+  $(id).onclick = () => {
+    slow = k;
+    for (const [other, kk] of [["bV1", 1], ["bV2", 2], ["bV4", 4]]) $(other).setAttribute("aria-pressed", kk === k);
+    rebuild();
+  };
+}
 $("bResp").onclick = () => setMode(0);
 $("bRec").onclick = () => (rec ? stopRec() : startRec());
 $("bAud").onclick = () => {
