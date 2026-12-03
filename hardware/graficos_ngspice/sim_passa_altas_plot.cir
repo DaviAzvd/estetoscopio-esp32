@@ -1,0 +1,57 @@
+* Passa-altas (U1): entrada na rede AMP, saida na rede PA
+* Gerado por simula_filtros.py. Rodar: ngspice -b <arquivo>
+
+.subckt LM358M inp inn vp vn out params: vos=0
+Rin inp inn 2Meg
+Ibp 0 inp 45n
+Ibn 0 inn 45n
+B1 0 y I = 40u*tanh((v(inp)-v(inn)+{vos})/50m)
+Ro y 0 125Meg
+Cc y 0 133p
+Vhi hi vp DC -1.5
+Vlo lo vn DC 0.05
+Dh y hi DCL
+Dl lo y DCL
+Eo o 0 y 0 1
+Rout o out 100
+.ends
+.model DCL D(Is=1e-12 N=0.05)
+.model D1N4148 D(Is=2.52n Rs=0.568 N=1.752 Cjo=4p M=0.4 tt=20n)
+.model DESD D(Is=1e-14 N=1 Rs=50)
+
+C11 AMP HP1_A 100n
+C12 HP1_A HP1_B 100n
+R11 HP1_A PA1 82k
+R12 HP1_B 0 82k
+RA1 HP1_FB 0 10k
+RB1 PA1 HP1_FB 1.5k
+C21 PA1 HP2_A 100n
+C22 HP2_A HP2_B 100n
+R21 HP2_A PA 82k
+R22 HP2_B 0 82k
+RA2 HP2_FB 0 10k
+RB21 PA RB2_1 10k
+RB22 RB2_1 RB2_2 1k
+RB23 RB2_2 RB2_3 1k
+RB24 RB2_3 HP2_FB 330
+CD1 P12V 0 100n
+CD2 N12V 0 100n
+XU1A HP1_B HP1_FB P12V N12V PA1 LM358M vos=0
+XU1B HP2_B HP2_FB P12V N12V PA LM358M vos=0
+VP12 P12V 0 DC 12
+VN12 N12V 0 DC -12
+VIN AMP 0 DC 0 AC 1
+.control
+set hcopydevtype=postscript
+set hcopypscolor=1
+set hcopywidth=1000
+set hcopyheight=600
+set color0=white
+set color1=black
+set color2=blue
+set xbrushwidth=2
+ac dec 200 1 20k
+hardcopy sim_passa_altas_ganho.ps vdb(pa) xlog title "Passa-altas (U1): AMP -> PA - ganho (dB)" xlabel "Frequencia (Hz)" ylabel "dB"
+hardcopy sim_passa_altas_fase.ps cph(pa)*180/pi xlog title "Passa-altas (U1): AMP -> PA - fase (graus)" xlabel "Frequencia (Hz)" ylabel "graus"
+.endc
+.end
