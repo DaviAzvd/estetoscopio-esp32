@@ -31,9 +31,9 @@
    LIGAÇÃO DO MÓDULO ADS                     ESP32-C3 Super Mini      ESP32 DevKit
      VDD                                     3V3                      3V3
      GND                                     GND                      GND
-     SDA                                     GPIO5                    GPIO21
-     SCL                                     GPIO6                    GPIO22
-     ALERT/RDY (obrigatório)                 GPIO7                    GPIO19
+     SDA                                     GPIO6                    GPIO21
+     SCL                                     GPIO7                    GPIO22
+     ALERT/RDY (obrigatório)                 GPIO4                    GPIO19
      ADDR                                    GND (endereço 0x48)      GND
      A0  <- saída do condicionamento analógico, polarizada em VDD/2 (cerca de 1,65 V)
 
@@ -67,9 +67,11 @@
 #define ADS_ADDR    0x48
 
 #if CONFIG_IDF_TARGET_ESP32C3   // ESP32-C3 Super Mini
-  #define ADS_SDA   5
-  #define ADS_SCL   6
-  #define ADS_RDY   7
+  // Pinos conforme as trilhas da placa do grupo (soquetes J4/J5 e J3 do guia de soldagem):
+  // IO6 -> SDA, IO7 -> SCL, IO4 -> ALERT/RDY
+  #define ADS_SDA   6
+  #define ADS_SCL   7
+  #define ADS_RDY   4
   #define LED_PIN   8
   #define LED_ON    LOW        // o LED do Super Mini acende em nível baixo
 #else                           // ESP32 DevKit (WROOM)

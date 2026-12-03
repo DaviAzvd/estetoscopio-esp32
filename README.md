@@ -69,8 +69,8 @@ No Android, "Adicionar à tela inicial" instala o aplicativo, que passa a abrir 
 | Módulo ADS | ESP32-C3 Super Mini | ESP32 DevKit |
 |---|---|---|
 | VDD, GND | 3V3, GND | 3V3, GND |
-| SDA, SCL | GPIO5, GPIO6 | GPIO21, GPIO22 |
-| ALERT/RDY (obrigatório) | GPIO7 | GPIO19 |
+| SDA, SCL | GPIO6, GPIO7 | GPIO21, GPIO22 |
+| ALERT/RDY (obrigatório) | GPIO4 | GPIO19 |
 | ADDR | GND | GND |
 | A0 | saída do circuito analógico, polarizada em metade de VDD | idem |
 

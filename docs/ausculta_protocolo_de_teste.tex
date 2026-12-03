@@ -136,7 +136,7 @@ Lado esquerdo, entre a 5\textsuperscript{a} e a 6\textsuperscript{a} costela, na
 \toprule
  & \textbf{O que fazer} & \textbf{Resultado esperado} & \textbf{OK?} \\
 \midrule
-1.1 & Conferir a ligação: VDD em 3V3, GND em GND, SDA em GPIO5, SCL em GPIO6, ALERT/RDY em GPIO7, ADDR em GND, A0 na saída do circuito. & --- & \\
+1.1 & Encaixar os módulos na placa: ESP32-C3 com a USB-C para a borda; ADS com o VDD na ponta do furo quadrado. Pelas trilhas: SDA em IO6, SCL em IO7, ALERT/RDY em IO4, ADDR em GND, A0 no sinal. & --- & \\
 1.2 & Gravar o firmware (Arduino IDE, placa \emph{ESP32C3 Dev Module}, \emph{USB CDC On Boot: Enabled}, biblioteca NimBLE-Arduino 2.x). & Compila e grava sem erro. Se houver erro, copiar a mensagem inteira. & \\
 1.3 & Observar o LED da placa. & Apagado. Piscando sem parar = o ESP não achou o ADS (rever SDA, SCL e alimentação). & \\
 1.4 & Fechar o Monitor Serial da Arduino IDE. Abrir o aplicativo, ``Mais opções'', ``Conectar por cabo USB'' e escolher a porta. & Estado ``Conectado por USB''. & \\
