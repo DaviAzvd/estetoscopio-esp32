@@ -84,7 +84,7 @@ const MODES = {
 
 const ENV_HZ = 50; // valores de envelope por segundo (mesma taxa usada por Springer et al.)
 const ENV_N = ENV_HZ * 40; // memória do envelope: 40 s
-const SPEC_DB = 60; // faixa dinâmica do espectrograma, em dB
+const SPEC_DB = 40; // faixa dinâmica do espectrograma, em dB: o que estiver 40 dB abaixo do topo fica branco
 const MAX_REC_S = 300; // duração máxima de uma gravação, em s
 
 const $ = (id) => document.getElementById(id);
@@ -294,8 +294,8 @@ function onPacket(dv) {
       if (rec.raw.length >= FS * MAX_REC_S) stopRec();
     }
 
-    pushSpec(dcBlk.p(x));
     for (const f of chain) x = f.p(x);
+    pushSpec(x); // o espectrograma mostra o mesmo sinal filtrado que se ouve e se vê no traçado
     audioPush(x);
 
     // Forma de onda: no máximo DISP pontos por segundo (acumulador de fração, vale para qualquer FS)

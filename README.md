@@ -6,6 +6,8 @@ Estetoscópio digital experimental. Um ESP32 (C3 Super Mini ou DevKit) lê um mi
 
 **Instruções (2 páginas):** [docs/ausculta_instrucoes.pdf](docs/ausculta_instrucoes.pdf)
 
+**Posição da campânula e valores esperados (2 páginas):** [docs/ausculta_posicao_e_valores.pdf](docs/ausculta_posicao_e_valores.pdf)
+
 **Posição do microfone e protocolo de teste (1 folha):** [docs/ausculta_protocolo_de_teste.pdf](docs/ausculta_protocolo_de_teste.pdf)
 
 **ADS1115 ou ADS1015: o que cada um mede e a precisão prevista:** [docs/ausculta_conversores.pdf](docs/ausculta_conversores.pdf)

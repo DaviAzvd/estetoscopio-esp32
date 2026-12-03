@@ -1,0 +1,134 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=1.8cm]{geometry}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{booktabs,enumitem,array,float,graphicx,tikz}
+\usepackage[hidelinks]{hyperref}
+\usepackage[none]{hyphenat}
+\raggedright
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=*}
+\pagestyle{empty}
+\begin{document}
+
+{\LARGE\textbf{Ausculta: onde apoiar a campânula e o que esperar na tela}}\\[2pt]
+{\small Aplicativo: \url{https://daviazvd.github.io/estetoscopio-esp32/} \hfill 3 de dezembro de 2026}
+
+\vspace{2pt}\hrule\vspace{6pt}
+\textbf{Protótipo acadêmico. Não é dispositivo médico e as leituras não servem para diagnóstico.}
+
+\section*{1. Posição da campânula}
+
+\begin{minipage}[t]{0.5\textwidth}
+\vspace{0pt}
+\begin{tikzpicture}[x=1.25cm,y=1.25cm,line cap=round,line join=round]
+% contorno do tronco, visto de frente (a direita da pessoa fica à esquerda do desenho)
+\draw[thick] (-0.55,3.9) -- (-0.55,3.25) .. controls (-1.2,3.0) and (-2.3,2.95) .. (-2.9,2.55)
+   .. controls (-3.25,2.2) and (-3.2,1.4) .. (-3.0,0.9);
+\draw[thick] (0.55,3.9) -- (0.55,3.25) .. controls (1.2,3.0) and (2.3,2.95) .. (2.9,2.55)
+   .. controls (3.25,2.2) and (3.2,1.4) .. (3.0,0.9);
+\draw[thick] (-2.45,1.3) .. controls (-2.5,-0.5) and (-2.3,-2.6) .. (-2.1,-3.6);
+\draw[thick] (2.45,1.3) .. controls (2.5,-0.5) and (2.3,-2.6) .. (2.1,-3.6);
+% clavículas
+\draw[line width=1.6pt] (-0.2,2.75) .. controls (-1.0,2.85) and (-1.9,2.75) .. (-2.6,2.55);
+\draw[line width=1.6pt] (0.2,2.75) .. controls (1.0,2.85) and (1.9,2.75) .. (2.6,2.55);
+% esterno
+\draw[fill=black!8] (-0.22,2.75) rectangle (0.22,-0.75);
+% costelas 1 a 6 de cada lado
+\foreach \k/\y in {1/2.35,2/1.85,3/1.35,4/0.85,5/0.35,6/-0.15}{
+  \draw[black!55] (-0.22,\y) .. controls (-1.0,\y+0.05) and (-1.8,\y-0.1) .. (-2.4,\y-0.45);
+  \draw[black!55] (0.22,\y) .. controls (1.0,\y+0.05) and (1.8,\y-0.1) .. (2.4,\y-0.45);
+  \node[font=\tiny,black!60] at (0,\y) {\k};
+}
+% linhas que descem do meio de cada clavícula
+\draw[dashed,black!70] (-1.4,2.8) -- (-1.4,-1.6);
+\draw[dashed,black!70] (1.4,2.8) -- (1.4,-1.6);
+% pontos
+\draw[fill=black] (-1.4,1.52) circle (0.19);
+\node[font=\small\bfseries,white] at (-1.4,1.52) {P};
+\draw[fill=black] (1.4,0.02) circle (0.19);
+\node[font=\small\bfseries,white] at (1.4,0.02) {C};
+% legendas
+\node[font=\footnotesize,align=center] at (-2.2,4.25) {direita\\da pessoa};
+\node[font=\footnotesize,align=center] at (2.2,4.25) {esquerda\\da pessoa};
+\node[font=\scriptsize,black!70,align=center] at (0,-1.9) {linhas tracejadas: descem do\\meio de cada clavícula};
+\node[font=\scriptsize,black!70,align=center] at (0,-2.75) {números: costelas, contadas\\de cima para baixo};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}
+\vspace{0pt}
+\textbf{P --- Pulmão: frente, lado direito}
+
+Abaixo da clavícula direita, entre a 2\textsuperscript{a} e a 3\textsuperscript{a} costela, na linha que desce do meio da clavícula. No aplicativo: modo \textbf{Pulmão}.
+
+\vspace{6pt}
+\textbf{C --- Coração: foco mitral (ponta do coração)}
+
+Lado esquerdo, entre a 5\textsuperscript{a} e a 6\textsuperscript{a} costela, na linha que desce do meio da clavícula. Em geral fica logo abaixo do mamilo esquerdo no homem. No aplicativo: modo \textbf{Coração}.
+
+\vspace{6pt}
+\textbf{Como achar as costelas}
+\begin{itemize}
+\item Apalpe o osso do meio do peito, de cima para baixo. Uns 4 a 5 cm abaixo do topo há uma saliência horizontal: a 2\textsuperscript{a} costela encosta nela.
+\item A partir da 2\textsuperscript{a}, conte as costelas descendo com os dedos.
+\end{itemize}
+\end{minipage}
+
+\section*{2. Como apoiar e como orientar a pessoa}
+
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{A campânula}
+\begin{itemize}
+\item Direto na pele, sem roupa no meio.
+\item Borda inteira encostada, pressão firme e constante, sem mexer.
+\item Segure pelo corpo da campânula; cabo e dedos raspando fazem ruído.
+\item Pelos fazem estalos: umedecer a pele ajuda.
+\item Ambiente silencioso; quem ausculta usa fone.
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{A pessoa}
+\begin{itemize}
+\item Sentada, costas apoiadas, 2 minutos de repouso antes.
+\item Não falar nem se mexer durante a medida.
+\item \textbf{Coração:} respirar leve e devagar pelo nariz.
+\item \textbf{Pulmão:} respirar pela boca aberta, um pouco mais fundo que o normal, em ritmo regular.
+\item Se sentir tontura, parar e respirar normalmente.
+\end{itemize}
+\end{minipage}
+
+\vspace{6pt}
+\textbf{Conferência manual, ao mesmo tempo que o aplicativo mede.} Coração: sentir o pulso no punho, contar os batimentos em 30 s e multiplicar por 2. Pulmão: contar as respirações em 30 s e multiplicar por 2.
+
+\newpage
+\section*{3. Valores esperados}
+
+\begin{table}[H]
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{4.6cm}p{5.6cm}p{6.2cm}@{}}
+\toprule
+ & \textbf{Coração} & \textbf{Pulmão} \\
+\midrule
+Frequências do som (Hz) & a maior parte da energia das bulhas B1 e B2 abaixo de 150 Hz & de 100 a 1000 Hz, com queda de energia a partir de 200 Hz \\
+Faixa verde no gráfico principal & de 0 a 150 Hz & de 100 Hz até o topo do gráfico; linha em 200 Hz \\
+Por minuto, adulto em repouso & 60 a 100 batimentos & 12 a 20 respirações \\
+O que se vê & faixas escuras verticais, em pares (B1 e B2), dentro do verde & uma mancha escura a cada respiração, mais forte perto de 100 a 200 Hz \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+{\small Fontes: frequência cardíaca, American Heart Association; frequência respiratória, StatPearls (NBK537306); bulhas, Arnott, Pfeiffer e Tavel, \emph{J Biomed Eng} 1984;6:121; som pulmonar normal, Bohadana, Izbicki e Kraman, \emph{N Engl J Med} 2014;370:744.}
+
+\section*{4. Como a tela deve ficar}
+
+\begin{center}
+\includegraphics[height=12.2cm]{figuras/ideal_coracao.png}\hspace{10mm}
+\includegraphics[height=12.2cm]{figuras/ideal_pulmao.png}
+\end{center}
+
+{\small Esquerda: coração normal, 90 batimentos por minuto. Direita: pulmão normal, 28 respirações por minuto. \textbf{As duas telas foram geradas com gravações públicas de estetoscópios comerciais} (bases PASCAL e ICBHI) entregues ao aplicativo como se viessem de um ADS1115; \textbf{não são medidas do aparelho do grupo}. O número grande é a frequência de pico do som, em Hz. Com o ADS1115 o gráfico vai até 430 Hz.}
+
+\end{document}
