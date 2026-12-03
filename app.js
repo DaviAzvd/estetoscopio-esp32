@@ -1,5 +1,5 @@
 /* =====================================================================================
-   AUSCULTA — aplicativo web do estetoscópio digital (ESP32-C3 + ADS1115)
+   AUSCULTA — aplicativo web do estetoscópio digital (ESP32 + ADS1015 ou ADS1115)
    Projeto acadêmico, Engenharia Elétrica, UFMG. Não é dispositivo médico.
 
    O QUE ESTE ARQUIVO FAZ
@@ -925,6 +925,9 @@ function methods() {
     (on ? ` Recebido: ${fmt(sps)} amostras/s, ${fmt(lossPct, 1)} % de pacotes perdidos.` : "");
 
   const warn = [];
+  if (missedDelta > 0.01 * FS && performance.now() - missedAt < 3000) {
+    warn.push(`O ESP deixou de ler ${fmt(missedDelta)} conversões do ADC no último segundo: o som fica distorcido.`);
+  }
   if (lpEff() < 0.95 * M.lp) {
     warn.push(`Com ${fmt(FS)} amostras/s o app enxerga até ${fmt(lpEff())} Hz; o que estiver acima disso não é captado.`);
   }
@@ -1014,6 +1017,10 @@ function applyConfig(fs, bits, signed) {
 
 /* Lê o INFO. Só reconfigura quando o conteúdo muda: pelo USB ele chega a cada segundo, e
    reaplicá-lo desfaria a correção da taxa medida.                                       */
+let lastMissed = null; // último valor do contador de conversões perdidas
+let missedDelta = 0; // quantas foram perdidas entre os dois últimos INFO (1 s)
+let missedAt = 0;
+
 function parseInfo(dv) {
   if (dv.byteLength < 6) return false;
   const fs = dv.getUint32(0, true);
@@ -1023,7 +1030,17 @@ function parseInfo(dv) {
   const key = `${fs}/${bits}/${signed}`;
   if (key !== infoKey) {
     infoKey = key;
+    lastMissed = null;
     applyConfig(fs, bits, signed);
+  }
+  // Contador de conversões que o ESP não conseguiu ler (firmware versão 5 em diante)
+  if (dv.byteLength >= 10) {
+    const m = dv.getUint16(8, true);
+    if (lastMissed !== null && m >= lastMissed) {
+      missedDelta = m - lastMissed;
+      missedAt = performance.now();
+    }
+    lastMissed = m;
   }
   return true;
 }

@@ -151,158 +151,6 @@
    "pos": "Pl"
   }
  ],
- "pulmao_4000": [
-  {
-   "k": "pulmao__102_1b1_Ar_sc_Meditron",
-   "ref": 38.19223424570338,
-   "app": 39,
-   "pos": "Ar"
-  },
-  {
-   "k": "pulmao__123_1b1_Al_sc_Meditron",
-   "ref": 22.953328232593723,
-   "app": 22,
-   "pos": "Al"
-  },
-  {
-   "k": "pulmao__126_1b1_Al_sc_Meditron",
-   "ref": 29.791459781529305,
-   "app": 31,
-   "pos": "Al"
-  },
-  {
-   "k": "pulmao__127_1b1_Ar_sc_Meditron",
-   "ref": 27.764923646459966,
-   "app": 28,
-   "pos": "Ar"
-  },
-  {
-   "k": "pulmao__136_1b1_Ar_sc_Meditron",
-   "ref": 26.773761713520752,
-   "app": 26,
-   "pos": "Ar"
-  },
-  {
-   "k": "pulmao__143_1b1_Al_sc_Meditron",
-   "ref": 50.9121764955452,
-   "app": 45,
-   "pos": "Al"
-  },
-  {
-   "k": "pulmao__144_1b1_Al_sc_Meditron",
-   "ref": 28.894774861545862,
-   "app": 9,
-   "pos": "Al"
-  },
-  {
-   "k": "pulmao__152_1b1_Al_sc_Meditron",
-   "ref": 19.815059445178335,
-   "app": 20,
-   "pos": "Al"
-  },
-  {
-   "k": "pulmao__153_1b1_Al_sc_Meditron",
-   "ref": 24.701523260601068,
-   "app": 25,
-   "pos": "Al"
-  },
-  {
-   "k": "pulmao__159_1b1_Al_sc_Meditron",
-   "ref": 34.85332558814986,
-   "app": 36,
-   "pos": "Al"
-  },
-  {
-   "k": "pulmao__159_1b1_Ar_sc_Meditron",
-   "ref": 28.571428571428577,
-   "app": 26,
-   "pos": "Ar"
-  },
-  {
-   "k": "pulmao__159_1b1_Ll_sc_Meditron",
-   "ref": 35.00583430571759,
-   "app": 35,
-   "pos": "Ll"
-  },
-  {
-   "k": "pulmao__159_1b1_Pr_sc_Meditron",
-   "ref": 25.146689019279137,
-   "app": 25,
-   "pos": "Pr"
-  },
-  {
-   "k": "pulmao__171_1b1_Al_sc_Meditron",
-   "ref": 24,
-   "app": 24,
-   "pos": "Al"
-  },
-  {
-   "k": "pulmao__179_1b1_Al_sc_Meditron",
-   "ref": 26.74988854213108,
-   "app": 44,
-   "pos": "Al"
-  },
-  {
-   "k": "pulmao__183_1b1_Pl_sc_Meditron",
-   "ref": 11.398176291793314,
-   "app": 9,
-   "pos": "Pl"
-  },
-  {
-   "k": "pulmao__184_1b1_Ar_sc_Meditron",
-   "ref": 21.648926574057374,
-   "app": 21,
-   "pos": "Ar"
-  },
-  {
-   "k": "pulmao__187_1b1_Ll_sc_Meditron",
-   "ref": 56.764427625354784,
-   "app": 36,
-   "pos": "Ll"
-  },
-  {
-   "k": "pulmao__194_1b1_Lr_sc_Meditron",
-   "ref": 23.72479240806643,
-   "app": 24,
-   "pos": "Lr"
-  },
-  {
-   "k": "pulmao__194_1b1_Pr_sc_Meditron",
-   "ref": 27.100271002710027,
-   "app": 25,
-   "pos": "Pr"
-  },
-  {
-   "k": "pulmao__202_1b1_Ar_sc_Meditron",
-   "ref": 29.880478087649408,
-   "app": 34,
-   "pos": "Ar"
-  },
-  {
-   "k": "pulmao__208_1b1_Ll_sc_Meditron",
-   "ref": 42.4028268551237,
-   "app": 35,
-   "pos": "Ll"
-  },
-  {
-   "k": "pulmao__214_1b1_Ar_sc_Meditron",
-   "ref": 19.24310455420141,
-   "app": 20,
-   "pos": "Ar"
-  },
-  {
-   "k": "pulmao__224_1b2_Al_sc_Meditron",
-   "ref": 19.005384859043396,
-   "app": 19,
-   "pos": "Al"
-  },
-  {
-   "k": "pulmao__225_1b1_Pl_sc_Meditron",
-   "ref": 39.075219798111355,
-   "app": 40,
-   "pos": "Pl"
-  }
- ],
  "coracao_860": [
   {
    "k": "coracao__normal__140_1306519735121_A",
@@ -478,6 +326,816 @@
    "k": "coracao__normal_noisynormal_296_1311682952647_D",
    "ref": 132.7251655629139,
    "app": null
+  }
+ ],
+ "pulmao_3300": [
+  {
+   "k": "pulmao__102_1b1_Ar_sc_Meditron",
+   "ref": 38.19223424570338,
+   "app": 39,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__123_1b1_Al_sc_Meditron",
+   "ref": 22.953328232593723,
+   "app": 22,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__126_1b1_Al_sc_Meditron",
+   "ref": 29.791459781529305,
+   "app": 31,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__127_1b1_Ar_sc_Meditron",
+   "ref": 27.764923646459966,
+   "app": 28,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__136_1b1_Ar_sc_Meditron",
+   "ref": 26.773761713520752,
+   "app": 26,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__143_1b1_Al_sc_Meditron",
+   "ref": 50.9121764955452,
+   "app": 45,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__144_1b1_Al_sc_Meditron",
+   "ref": 28.894774861545862,
+   "app": 9,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__152_1b1_Al_sc_Meditron",
+   "ref": 19.815059445178335,
+   "app": 20,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__153_1b1_Al_sc_Meditron",
+   "ref": 24.701523260601068,
+   "app": 25,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__159_1b1_Al_sc_Meditron",
+   "ref": 34.85332558814986,
+   "app": 36,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__159_1b1_Ar_sc_Meditron",
+   "ref": 28.571428571428577,
+   "app": 26,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__159_1b1_Ll_sc_Meditron",
+   "ref": 35.00583430571759,
+   "app": 35,
+   "pos": "Ll"
+  },
+  {
+   "k": "pulmao__159_1b1_Pr_sc_Meditron",
+   "ref": 25.146689019279137,
+   "app": 25,
+   "pos": "Pr"
+  },
+  {
+   "k": "pulmao__171_1b1_Al_sc_Meditron",
+   "ref": 24,
+   "app": 24,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__179_1b1_Al_sc_Meditron",
+   "ref": 26.74988854213108,
+   "app": 44,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__183_1b1_Pl_sc_Meditron",
+   "ref": 11.398176291793314,
+   "app": 9,
+   "pos": "Pl"
+  },
+  {
+   "k": "pulmao__184_1b1_Ar_sc_Meditron",
+   "ref": 21.648926574057374,
+   "app": 21,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__187_1b1_Ll_sc_Meditron",
+   "ref": 56.764427625354784,
+   "app": 36,
+   "pos": "Ll"
+  },
+  {
+   "k": "pulmao__194_1b1_Lr_sc_Meditron",
+   "ref": 23.72479240806643,
+   "app": 24,
+   "pos": "Lr"
+  },
+  {
+   "k": "pulmao__194_1b1_Pr_sc_Meditron",
+   "ref": 27.100271002710027,
+   "app": 25,
+   "pos": "Pr"
+  },
+  {
+   "k": "pulmao__202_1b1_Ar_sc_Meditron",
+   "ref": 29.880478087649408,
+   "app": 34,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__208_1b1_Ll_sc_Meditron",
+   "ref": 42.4028268551237,
+   "app": 35,
+   "pos": "Ll"
+  },
+  {
+   "k": "pulmao__214_1b1_Ar_sc_Meditron",
+   "ref": 19.24310455420141,
+   "app": 20,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__224_1b2_Al_sc_Meditron",
+   "ref": 19.005384859043396,
+   "app": 19,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__225_1b1_Pl_sc_Meditron",
+   "ref": 39.075219798111355,
+   "app": 40,
+   "pos": "Pl"
+  }
+ ],
+ "coracao_3300": [
+  {
+   "k": "coracao__normal__140_1306519735121_A",
+   "ref": 94.37681159420289,
+   "app": 65
+  },
+  {
+   "k": "coracao__normal__145_1307987561278_C",
+   "ref": 90.42699363534257,
+   "app": 90
+  },
+  {
+   "k": "coracao__normal__146_1306778707532_D1",
+   "ref": 124.90353366004643,
+   "app": 124
+  },
+  {
+   "k": "coracao__normal__150_1306776340746_C",
+   "ref": 60.72196620583718,
+   "app": 61
+  },
+  {
+   "k": "coracao__normal__167_1307111318050_A",
+   "ref": 76.12935089369708,
+   "app": 76
+  },
+  {
+   "k": "coracao__normal__178_1307989887769_D",
+   "ref": 90.49437570303712,
+   "app": 90
+  },
+  {
+   "k": "coracao__normal__184_1308073010307_B",
+   "ref": 112.31159080244016,
+   "app": 112
+  },
+  {
+   "k": "coracao__normal__184_1308073010307_D",
+   "ref": 106.19127516778522,
+   "app": 107
+  },
+  {
+   "k": "coracao__normal__191_1308077299430_B",
+   "ref": 100.9201680672269,
+   "app": 102
+  },
+  {
+   "k": "coracao__normal__224_1308337157445_C",
+   "ref": 61.66883116883117,
+   "app": 61
+  },
+  {
+   "k": "coracao__normal__294_1311681084248_A",
+   "ref": 127.84733855714671,
+   "app": null
+  },
+  {
+   "k": "coracao__normal_noisynormal_108_1305654420093_B",
+   "ref": 86.71584699453553,
+   "app": 84
+  },
+  {
+   "k": "coracao__normal_noisynormal_117_1306262456650_A",
+   "ref": 110.64385178192117,
+   "app": 109
+  },
+  {
+   "k": "coracao__normal_noisynormal_117_1306262456650_C",
+   "ref": 103.10732538330495,
+   "app": 102
+  },
+  {
+   "k": "coracao__normal_noisynormal_130_1306347376079_B",
+   "ref": 116.30911541288901,
+   "app": null
+  },
+  {
+   "k": "coracao__normal_noisynormal_130_1306347376079_C",
+   "ref": 120.36217303822937,
+   "app": 121
+  },
+  {
+   "k": "coracao__normal_noisynormal_140_1306519735121_C",
+   "ref": 98.70049200492005,
+   "app": 100
+  },
+  {
+   "k": "coracao__normal_noisynormal_142_1306763049574_B",
+   "ref": 98.41969017529556,
+   "app": 97
+  },
+  {
+   "k": "coracao__normal_noisynormal_151_1306779785624_C",
+   "ref": 110.4570995570063,
+   "app": 108
+  },
+  {
+   "k": "coracao__normal_noisynormal_158_1306947254705_D",
+   "ref": 88.25941812756435,
+   "app": 87
+  },
+  {
+   "k": "coracao__normal_noisynormal_167_1307111318050_B",
+   "ref": 63.13711837171934,
+   "app": 64
+  },
+  {
+   "k": "coracao__normal_noisynormal_182_1308053371395_B",
+   "ref": 99.76155919552146,
+   "app": 100
+  },
+  {
+   "k": "coracao__normal_noisynormal_207_1308159792607_D",
+   "ref": 88.64285714285714,
+   "app": 88
+  },
+  {
+   "k": "coracao__normal_noisynormal_246_1309199278902_D",
+   "ref": 87.07888805409468,
+   "app": 90
+  },
+  {
+   "k": "coracao__normal_noisynormal_258_1309352253234_A",
+   "ref": 61.32341425215348,
+   "app": 61
+  },
+  {
+   "k": "coracao__normal_noisynormal_264_1309356143724_B",
+   "ref": 90.85981308411215,
+   "app": 94
+  },
+  {
+   "k": "coracao__normal_noisynormal_264_1309356143724_C",
+   "ref": 93.74886877828054,
+   "app": 91
+  },
+  {
+   "k": "coracao__normal_noisynormal_270_1309369533040_A",
+   "ref": 78.68253968253968,
+   "app": 78
+  },
+  {
+   "k": "coracao__normal_noisynormal_270_1309369533040_B",
+   "ref": 76.02327447833065,
+   "app": 77
+  },
+  {
+   "k": "coracao__normal_noisynormal_271_1309369876160_A",
+   "ref": 88.41858506457046,
+   "app": 89
+  },
+  {
+   "k": "coracao__normal_noisynormal_278_1311163365896_B",
+   "ref": 89.31314623338257,
+   "app": 89
+  },
+  {
+   "k": "coracao__normal_noisynormal_284_1311168471850_A",
+   "ref": 101.9592985494696,
+   "app": 102
+  },
+  {
+   "k": "coracao__normal_noisynormal_284_1311168471850_B",
+   "ref": 100.20779632368476,
+   "app": 100
+  },
+  {
+   "k": "coracao__normal_noisynormal_296_1311682952647_C",
+   "ref": 130.78835690968444,
+   "app": 130
+  },
+  {
+   "k": "coracao__normal_noisynormal_296_1311682952647_D",
+   "ref": 132.7251655629139,
+   "app": null
+  }
+ ],
+ "pulmao_3300_fraco": [
+  {
+   "k": "pulmao__102_1b1_Ar_sc_Meditron",
+   "ref": 38.19223424570338,
+   "app": 39,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__123_1b1_Al_sc_Meditron",
+   "ref": 22.953328232593723,
+   "app": 22,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__126_1b1_Al_sc_Meditron",
+   "ref": 29.791459781529305,
+   "app": 31,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__127_1b1_Ar_sc_Meditron",
+   "ref": 27.764923646459966,
+   "app": 28,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__136_1b1_Ar_sc_Meditron",
+   "ref": 26.773761713520752,
+   "app": 26,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__143_1b1_Al_sc_Meditron",
+   "ref": 50.9121764955452,
+   "app": 45,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__144_1b1_Al_sc_Meditron",
+   "ref": 28.894774861545862,
+   "app": 8,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__152_1b1_Al_sc_Meditron",
+   "ref": 19.815059445178335,
+   "app": 41,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__153_1b1_Al_sc_Meditron",
+   "ref": 24.701523260601068,
+   "app": 25,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__159_1b1_Al_sc_Meditron",
+   "ref": 34.85332558814986,
+   "app": 21,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__159_1b1_Ar_sc_Meditron",
+   "ref": 28.571428571428577,
+   "app": 26,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__159_1b1_Ll_sc_Meditron",
+   "ref": 35.00583430571759,
+   "app": 35,
+   "pos": "Ll"
+  },
+  {
+   "k": "pulmao__159_1b1_Pr_sc_Meditron",
+   "ref": 25.146689019279137,
+   "app": 25,
+   "pos": "Pr"
+  },
+  {
+   "k": "pulmao__171_1b1_Al_sc_Meditron",
+   "ref": 24,
+   "app": 24,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__179_1b1_Al_sc_Meditron",
+   "ref": 26.74988854213108,
+   "app": 35,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__183_1b1_Pl_sc_Meditron",
+   "ref": 11.398176291793314,
+   "app": 9,
+   "pos": "Pl"
+  },
+  {
+   "k": "pulmao__184_1b1_Ar_sc_Meditron",
+   "ref": 21.648926574057374,
+   "app": 21,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__187_1b1_Ll_sc_Meditron",
+   "ref": 56.764427625354784,
+   "app": 37,
+   "pos": "Ll"
+  },
+  {
+   "k": "pulmao__194_1b1_Lr_sc_Meditron",
+   "ref": 23.72479240806643,
+   "app": 25,
+   "pos": "Lr"
+  },
+  {
+   "k": "pulmao__194_1b1_Pr_sc_Meditron",
+   "ref": 27.100271002710027,
+   "app": 25,
+   "pos": "Pr"
+  },
+  {
+   "k": "pulmao__202_1b1_Ar_sc_Meditron",
+   "ref": 29.880478087649408,
+   "app": 34,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__208_1b1_Ll_sc_Meditron",
+   "ref": 42.4028268551237,
+   "app": 35,
+   "pos": "Ll"
+  },
+  {
+   "k": "pulmao__214_1b1_Ar_sc_Meditron",
+   "ref": 19.24310455420141,
+   "app": 20,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__224_1b2_Al_sc_Meditron",
+   "ref": 19.005384859043396,
+   "app": 19,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__225_1b1_Pl_sc_Meditron",
+   "ref": 39.075219798111355,
+   "app": 40,
+   "pos": "Pl"
+  }
+ ],
+ "coracao_3300_fraco": [
+  {
+   "k": "coracao__normal__140_1306519735121_A",
+   "ref": 94.37681159420289,
+   "app": 65
+  },
+  {
+   "k": "coracao__normal__145_1307987561278_C",
+   "ref": 90.42699363534257,
+   "app": 90
+  },
+  {
+   "k": "coracao__normal__146_1306778707532_D1",
+   "ref": 124.90353366004643,
+   "app": 124
+  },
+  {
+   "k": "coracao__normal__150_1306776340746_C",
+   "ref": 60.72196620583718,
+   "app": 61
+  },
+  {
+   "k": "coracao__normal__167_1307111318050_A",
+   "ref": 76.12935089369708,
+   "app": 76
+  },
+  {
+   "k": "coracao__normal__178_1307989887769_D",
+   "ref": 90.49437570303712,
+   "app": 90
+  },
+  {
+   "k": "coracao__normal__184_1308073010307_B",
+   "ref": 112.31159080244016,
+   "app": 112
+  },
+  {
+   "k": "coracao__normal__184_1308073010307_D",
+   "ref": 106.19127516778522,
+   "app": 107
+  },
+  {
+   "k": "coracao__normal__191_1308077299430_B",
+   "ref": 100.9201680672269,
+   "app": 102
+  },
+  {
+   "k": "coracao__normal__224_1308337157445_C",
+   "ref": 61.66883116883117,
+   "app": 61
+  },
+  {
+   "k": "coracao__normal__294_1311681084248_A",
+   "ref": 127.84733855714671,
+   "app": null
+  },
+  {
+   "k": "coracao__normal_noisynormal_108_1305654420093_B",
+   "ref": 86.71584699453553,
+   "app": 84
+  },
+  {
+   "k": "coracao__normal_noisynormal_117_1306262456650_A",
+   "ref": 110.64385178192117,
+   "app": 109
+  },
+  {
+   "k": "coracao__normal_noisynormal_117_1306262456650_C",
+   "ref": 103.10732538330495,
+   "app": 102
+  },
+  {
+   "k": "coracao__normal_noisynormal_130_1306347376079_B",
+   "ref": 116.30911541288901,
+   "app": null
+  },
+  {
+   "k": "coracao__normal_noisynormal_130_1306347376079_C",
+   "ref": 120.36217303822937,
+   "app": 121
+  },
+  {
+   "k": "coracao__normal_noisynormal_140_1306519735121_C",
+   "ref": 98.70049200492005,
+   "app": 100
+  },
+  {
+   "k": "coracao__normal_noisynormal_142_1306763049574_B",
+   "ref": 98.41969017529556,
+   "app": 96
+  },
+  {
+   "k": "coracao__normal_noisynormal_151_1306779785624_C",
+   "ref": 110.4570995570063,
+   "app": 109
+  },
+  {
+   "k": "coracao__normal_noisynormal_158_1306947254705_D",
+   "ref": 88.25941812756435,
+   "app": 87
+  },
+  {
+   "k": "coracao__normal_noisynormal_167_1307111318050_B",
+   "ref": 63.13711837171934,
+   "app": 64
+  },
+  {
+   "k": "coracao__normal_noisynormal_182_1308053371395_B",
+   "ref": 99.76155919552146,
+   "app": 100
+  },
+  {
+   "k": "coracao__normal_noisynormal_207_1308159792607_D",
+   "ref": 88.64285714285714,
+   "app": 88
+  },
+  {
+   "k": "coracao__normal_noisynormal_246_1309199278902_D",
+   "ref": 87.07888805409468,
+   "app": 90
+  },
+  {
+   "k": "coracao__normal_noisynormal_258_1309352253234_A",
+   "ref": 61.32341425215348,
+   "app": 61
+  },
+  {
+   "k": "coracao__normal_noisynormal_264_1309356143724_B",
+   "ref": 90.85981308411215,
+   "app": 94
+  },
+  {
+   "k": "coracao__normal_noisynormal_264_1309356143724_C",
+   "ref": 93.74886877828054,
+   "app": 91
+  },
+  {
+   "k": "coracao__normal_noisynormal_270_1309369533040_A",
+   "ref": 78.68253968253968,
+   "app": 78
+  },
+  {
+   "k": "coracao__normal_noisynormal_270_1309369533040_B",
+   "ref": 76.02327447833065,
+   "app": 77
+  },
+  {
+   "k": "coracao__normal_noisynormal_271_1309369876160_A",
+   "ref": 88.41858506457046,
+   "app": 44
+  },
+  {
+   "k": "coracao__normal_noisynormal_278_1311163365896_B",
+   "ref": 89.31314623338257,
+   "app": 89
+  },
+  {
+   "k": "coracao__normal_noisynormal_284_1311168471850_A",
+   "ref": 101.9592985494696,
+   "app": 102
+  },
+  {
+   "k": "coracao__normal_noisynormal_284_1311168471850_B",
+   "ref": 100.20779632368476,
+   "app": 100
+  },
+  {
+   "k": "coracao__normal_noisynormal_296_1311682952647_C",
+   "ref": 130.78835690968444,
+   "app": 130
+  },
+  {
+   "k": "coracao__normal_noisynormal_296_1311682952647_D",
+   "ref": 132.7251655629139,
+   "app": null
+  }
+ ],
+ "pulmao_4000": [
+  {
+   "k": "pulmao__102_1b1_Ar_sc_Meditron",
+   "ref": 38.19223424570338,
+   "app": 39,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__123_1b1_Al_sc_Meditron",
+   "ref": 22.953328232593723,
+   "app": 22,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__126_1b1_Al_sc_Meditron",
+   "ref": 29.791459781529305,
+   "app": 31,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__127_1b1_Ar_sc_Meditron",
+   "ref": 27.764923646459966,
+   "app": 28,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__136_1b1_Ar_sc_Meditron",
+   "ref": 26.773761713520752,
+   "app": 26,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__143_1b1_Al_sc_Meditron",
+   "ref": 50.9121764955452,
+   "app": 45,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__144_1b1_Al_sc_Meditron",
+   "ref": 28.894774861545862,
+   "app": 9,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__152_1b1_Al_sc_Meditron",
+   "ref": 19.815059445178335,
+   "app": 20,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__153_1b1_Al_sc_Meditron",
+   "ref": 24.701523260601068,
+   "app": 25,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__159_1b1_Al_sc_Meditron",
+   "ref": 34.85332558814986,
+   "app": 36,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__159_1b1_Ar_sc_Meditron",
+   "ref": 28.571428571428577,
+   "app": 26,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__159_1b1_Ll_sc_Meditron",
+   "ref": 35.00583430571759,
+   "app": 35,
+   "pos": "Ll"
+  },
+  {
+   "k": "pulmao__159_1b1_Pr_sc_Meditron",
+   "ref": 25.146689019279137,
+   "app": 25,
+   "pos": "Pr"
+  },
+  {
+   "k": "pulmao__171_1b1_Al_sc_Meditron",
+   "ref": 24,
+   "app": 24,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__179_1b1_Al_sc_Meditron",
+   "ref": 26.74988854213108,
+   "app": 44,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__183_1b1_Pl_sc_Meditron",
+   "ref": 11.398176291793314,
+   "app": 9,
+   "pos": "Pl"
+  },
+  {
+   "k": "pulmao__184_1b1_Ar_sc_Meditron",
+   "ref": 21.648926574057374,
+   "app": 21,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__187_1b1_Ll_sc_Meditron",
+   "ref": 56.764427625354784,
+   "app": 36,
+   "pos": "Ll"
+  },
+  {
+   "k": "pulmao__194_1b1_Lr_sc_Meditron",
+   "ref": 23.72479240806643,
+   "app": 24,
+   "pos": "Lr"
+  },
+  {
+   "k": "pulmao__194_1b1_Pr_sc_Meditron",
+   "ref": 27.100271002710027,
+   "app": 25,
+   "pos": "Pr"
+  },
+  {
+   "k": "pulmao__202_1b1_Ar_sc_Meditron",
+   "ref": 29.880478087649408,
+   "app": 34,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__208_1b1_Ll_sc_Meditron",
+   "ref": 42.4028268551237,
+   "app": 35,
+   "pos": "Ll"
+  },
+  {
+   "k": "pulmao__214_1b1_Ar_sc_Meditron",
+   "ref": 19.24310455420141,
+   "app": 20,
+   "pos": "Ar"
+  },
+  {
+   "k": "pulmao__224_1b2_Al_sc_Meditron",
+   "ref": 19.005384859043396,
+   "app": 19,
+   "pos": "Al"
+  },
+  {
+   "k": "pulmao__225_1b1_Pl_sc_Meditron",
+   "ref": 39.075219798111355,
+   "app": 40,
+   "pos": "Pl"
   }
  ],
  "coracao_4000": [

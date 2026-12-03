@@ -22,7 +22,7 @@
 \renewcommand{\refname}{Referências}
 \newcommand{\app}{\url{https://daviazvd.github.io/estetoscopio-esp32/}}
 
-\title{\textbf{Ausculta}\\[4pt]\large Estetoscópio digital com ESP32-C3 e ADS1115:\\funcionamento, montagem e testes}
+\title{\textbf{Ausculta}\\[4pt]\large Estetoscópio digital com ESP32 e ADS1015 ou ADS1115:\\funcionamento, montagem e testes}
 \author{Projeto acadêmico de Engenharia Elétrica, UFMG}
 \date{Dezembro de 2026}
 
@@ -31,9 +31,9 @@
 
 \section*{Resumo}
 
-O aparelho capta o som do tórax com um microfone, digitaliza com um ADS1115 e envia os valores crus, por Bluetooth ou USB, a um aplicativo web. O aplicativo toca o som, mostra-o de duas formas (ao longo do tempo e em frequências), grava em WAV e estima a frequência cardíaca ou respiratória.
+O aparelho capta o som do tórax com um microfone, digitaliza com um ADS1015 ou ADS1115 (o firmware detecta qual) e envia os valores crus, por Bluetooth ou USB, a um aplicativo web. O aplicativo toca o som, mostra-o de duas formas (ao longo do tempo e em frequências), grava em WAV e estima a frequência cardíaca ou respiratória.
 
-\textbf{O que está testado:} todo o aplicativo, em navegador, com sinais de taxa conhecida e com 60 gravações reais de coração e pulmão passadas por um modelo do circuito e do ADS1115.
+\textbf{O que está testado:} todo o aplicativo, em navegador, com sinais de taxa conhecida e com 60 gravações reais de coração e pulmão passadas por um modelo do circuito e do conversor, nas taxas do ADS1115 (860 amostras por segundo) e do ADS1015 (3300).
 
 \textbf{O que não está testado:} o aparelho montado. O firmware não foi compilado nem executado em placa, e nenhuma medida foi feita com o microfone, o circuito e o rádio reais. A Seção~\ref{sec:primeira} traz a lista de verificação para a primeira ligação.
 
@@ -52,7 +52,7 @@ Aplicativo publicado: \app
 \begin{tikzpicture}[node distance=11mm, box/.style={draw, rounded corners=2pt, minimum height=11mm, align=center, font=\footnotesize, inner sep=4pt}, >={Stealth[length=2mm]}]
 \node[box] (mic) {Microfone\\de eletreto};
 \node[box, right=of mic] (amp) {Amplificador\\e filtros};
-\node[box, right=of amp] (adc) {ADS1115\\860 amostras/s};
+\node[box, right=of amp] (adc) {ADS1015\\ou ADS1115};
 \node[box, right=of adc] (esp) {ESP32-C3\\(só envia)};
 \node[box, right=of esp] (app) {Aplicativo web\\(processa tudo)};
 \draw[->] (mic) -- (amp); \draw[->] (amp) -- (adc); \draw[->] (adc) -- node[above,font=\scriptsize]{I2C} (esp); \draw[->] (esp) -- node[above,font=\scriptsize]{BLE} node[below,font=\scriptsize]{USB} (app);
@@ -78,11 +78,11 @@ Quadro USB & \texttt{A5 5A} + comprimento + pacote DATA + \emph{xor} dos bytes \
 \end{tabular}
 \end{center}
 
-O contador de pacote permite ao aplicativo medir a perda de pacotes. O INFO permite que ele se configure sozinho (taxa e resolução), sem menus. Com o ADS1115 são 43 amostras por pacote e 20 pacotes por segundo.
+O contador de pacote permite ao aplicativo medir a perda de pacotes. O INFO permite que ele se configure sozinho (taxa e resolução), sem menus. Com o ADS1115 são 43 amostras por pacote e 20 pacotes por segundo; com o ADS1015, 120 amostras e 27,5 pacotes por segundo. O INFO traz ainda um contador das conversões que o ESP32 não conseguiu ler a tempo; o aplicativo avisa quando ele cresce.
 
 \subsection{O que o aplicativo faz com cada amostra}
 
-\paragraph{1. Filtro do modo.} Passa-faixa Butterworth de 4ª ordem (24 dB por oitava): 25 a 400 Hz no modo coração e 100 a 1000 Hz no modo pulmão. O limite superior nunca passa de 45\,\% da taxa de amostragem; com o ADS1115 isso dá 387 Hz. A atenuação de um filtro Butterworth é
+\paragraph{1. Filtro do modo.} Passa-faixa Butterworth de 4ª ordem (24 dB por oitava): 25 a 400 Hz no modo coração e 100 a 1000 Hz no modo pulmão. O limite superior nunca passa de 45\,\% da taxa de amostragem: com o ADS1115 isso dá 387 Hz; com o ADS1015 o limite de 1000 Hz vale inteiro. A atenuação de um filtro Butterworth é
 \[
 A(f) = 10\log_{10}\!\left[1 + \left(\frac{f}{f_c}\right)^{2n}\right]
 \]
@@ -137,27 +137,55 @@ Em palavras: a taxa estimada $\hat f_s$ é a soma dos produtos entre o desvio de
 
 \section{Como fazer funcionar no ESP32}
 
-\subsection{Ligação}
+\subsection{Qual conversor está na placa}
+
+ADS1015 e ADS1115 têm a mesma pinagem, o mesmo endereço e os mesmos registradores, e os módulos vendidos usam a mesma placa (``GY-ADS1115/ADS1015'') com qualquer um dos dois. O que os distingue é a marcação do chip e a velocidade:
 
 \begin{center}\small
-\begin{tabular}{@{}ll@{}}
+\begin{tabular}{@{}lcc@{}}
 \toprule
-ADS1115 & ESP32-C3 Super Mini \\
+ & ADS1015 & ADS1115 \\
 \midrule
-VDD & 3V3 \\
-GND & GND \\
-SDA & GPIO5 \\
-SCL & GPIO6 \\
-ALERT/RDY & GPIO7 (obrigatório: marca cada conversão pronta) \\
-ADDR & GND (endereço 0x48) \\
-AIN0 & saída do circuito analógico, polarizada em metade de VDD (cerca de 1,65 V) \\
+Marcação no chip & BRPI & BOGI \\
+Taxa máxima \cite{ads} & 3300 amostras/s & 860 amostras/s \\
+Bits (em modo simples) & 12 (11) & 16 (15) \\
+Frequência máxima vista pelo aplicativo & 1000 Hz & 387 Hz \\
+Menor frequência que rebate para a banda & 2300 Hz & 473 Hz \\
+Atenuação do passa-baixas de 1 kHz nesse ponto & 28,9 dB & 0,0 dB \\
+Troca de capacitores do filtro & não & sim (Seção~\ref{sec:filtro}) \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\subsection{Ajuste necessário no filtro analógico}\label{sec:filtro}
+Não existe registrador de identificação, então o firmware mede: na partida, conta os pulsos do pino ALERT/RDY durante 250 ms. Cerca de 3300 por segundo indica ADS1015; cerca de 860, ADS1115. O limiar é 1800, longe dos dois (o máximo do ADS1115 com tolerância é 946 e o mínimo do ADS1015 é 2970). O aplicativo recebe a taxa e os bits pelo INFO e mostra os dois na linha de método: é ali que se confirma qual chip está de fato na placa.
 
-Com 860 amostras por segundo, tudo o que estiver acima de 473 Hz ($860-387$) rebate para dentro da banda usada (\emph{aliasing}). O passa-baixas atual, de 1 kHz, não atenua nada nessa região. Pela fórmula da atenuação, com 4ª ordem:
+Com o ADS1015 a resolução é menor: cada degrau vale 2 mV. O sinal na entrada do conversor deve ocupar boa parte da faixa; no teste com o pico em 5\,\% da escala, a frequência respiratória acertou 16 de 25 gravações, contra 18 com o pico em 50\,\%.
+
+\subsection{Ligação}
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Módulo ADS & ESP32-C3 Super Mini & ESP32 DevKit \\
+\midrule
+VDD & 3V3 & 3V3 \\
+GND & GND & GND \\
+SDA & GPIO5 & GPIO21 \\
+SCL & GPIO6 & GPIO22 \\
+ALERT/RDY (obrigatório) & GPIO7 & GPIO19 \\
+ADDR & GND & GND \\
+A0 & \multicolumn{2}{l}{saída do circuito analógico, polarizada em metade de VDD (cerca de 1,65 V)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+O firmware escolhe os pinos conforme a placa selecionada no Arduino IDE. LED da placa: aceso com o celular conectado; piscando sem parar se o conversor não responder.
+
+\subsection{Filtro analógico (só com o ADS1115)}\label{sec:filtro}
+
+Com o ADS1015 o passa-baixas de 1 kHz fica como está: a 3300 amostras por segundo, o que rebate para a banda começa em 2300 Hz, onde o filtro já atenua 28,9 dB, acima dos 24 dB que a CORSA pede \cite{corsa}.
+
+Com o ADS1115, a 860 amostras por segundo, tudo o que estiver acima de 473 Hz ($860-387$) rebate para dentro da banda usada (\emph{aliasing}), e o passa-baixas de 1 kHz não atenua nada nessa região. Pela fórmula da atenuação, com 4ª ordem:
 
 \begin{center}\small
 \begin{tabular}{@{}lc@{}}
@@ -171,19 +199,15 @@ Corte do passa-baixas & Atenuação em 473 Hz \\
 \end{tabular}
 \end{center}
 
-\textbf{Recomendação:} baixar o corte para cerca de 350 Hz, multiplicando por 2,9 os capacitores do passa-baixas (a frequência de corte é inversamente proporcional à capacitância; os resistores e o tipo Butterworth não mudam). Com valores comerciais, trocar cada capacitor por um de valor 2,7 a 3,3 vezes maior. A simulação com gravações reais (Seção~\ref{sec:ads}) mostra que isso reduz o erro de aliasing de $-18$ para $-34$ dB.
-
-O critério estrito da CORSA, 24 dB na frequência que rebate \cite{corsa}, só é atingido com corte em cerca de 240 Hz, o que reduz a banda útil. O corte em 350 Hz é um compromisso, e deve ser declarado como tal.
-
-\textbf{Alternativa sem trocar componentes:} usar o conversor interno do ESP32-C3 a 4000 amostras por segundo (opção \texttt{ADC\_INTERNO} do firmware), com o filtro de 1 kHz como está. Cobre a banda inteira do pulmão, com 12 bits em vez de 15.
+Nesse caso, baixar o corte para cerca de 350 Hz, multiplicando por 2,9 os capacitores do passa-baixas (a frequência de corte é inversamente proporcional à capacitância). A simulação com gravações reais (Seção~\ref{sec:ads}) mostra que isso reduz o erro de aliasing de $-18$ para $-34$ dB. O critério estrito de 24 dB só é atingido com corte em cerca de 240 Hz; 350 Hz é um compromisso e deve ser declarado como tal.
 
 \subsection{Gravar o firmware}
 
-Arquivo: \texttt{firmware/esp32c3\_ausculta/esp32c3\_ausculta.ino}.
+Arquivo: \texttt{firmware/esp32c3\_ausculta/esp32c3\_ausculta.ino}. O mesmo arquivo serve para os dois conversores e para as duas placas.
 \begin{enumerate}
 \item Arduino IDE 2: no gerenciador de placas, instalar ``esp32'' (Espressif), versão 3.
 \item No gerenciador de bibliotecas, instalar ``NimBLE-Arduino'' (h2zero), versão 2.
-\item Ferramentas: placa ``ESP32C3 Dev Module''; ``USB CDC On Boot'' em ``Enabled''.
+\item Ferramentas: placa ``ESP32C3 Dev Module'' com ``USB CDC On Boot'' em ``Enabled'' (Super Mini), ou ``ESP32 Dev Module'' (DevKit).
 \item Carregar. Se a placa não entrar em modo de gravação: segurar BOOT, apertar RESET, soltar BOOT e carregar de novo.
 \end{enumerate}
 
@@ -202,7 +226,7 @@ Fazer na ordem; cada passo isola uma parte.
 \begin{enumerate}
 \item \textbf{Aplicativo sozinho.} ``Mais opções'' $\rightarrow$ ``Autoteste''. Esperado: 60 bpm e faixa em 100 Hz.
 \item \textbf{Compilação.} O firmware compila sem erros. Este passo ainda não foi feito; se houver erro, ele estará nas chamadas da biblioteca NimBLE (conferir a versão 2) ou da porta USB (\texttt{Serial.setTxBufferSize}, \texttt{Serial.setTxTimeoutMs}).
-\item \textbf{USB primeiro.} No computador, ``Conectar por cabo USB''. Esperado na linha de método: ``Recebido'' entre 774 e 946 amostras por segundo e 0\,\% de perda. Se ficar em zero: o pino ALERT/RDY não está chegando ao GPIO7, ou SDA e SCL estão trocados.
+\item \textbf{USB primeiro.} No computador, ``Conectar por cabo USB''. Esperado na linha de método: 3300 amostras por segundo e 11 bits (ADS1015) ou 860 e 15 bits (ADS1115); ``Recebido'' dentro de $\pm10\,\%$ desse valor e 0\,\% de perda. Se o LED ficar piscando e nada chegar: o pino ALERT/RDY não está ligado, ou SDA e SCL estão trocados. Se aparecer o aviso de conversões não lidas, o ESP32 não está acompanhando a taxa do conversor.
 \item \textbf{Nível de repouso.} Sem som, o traço fica perto de zero e não aparece o aviso de saturação. Se saturar: a polarização não está em metade de VDD ou o ganho está alto demais.
 \item \textbf{Sinal.} Bater de leve no microfone: aparecem pulsos nos dois gráficos, no mesmo instante.
 \item \textbf{Taxa.} Depois de uns 20 s, se a taxa real diferir da nominal, o aplicativo avisa ``Taxa real medida''. É o comportamento previsto.
@@ -222,7 +246,7 @@ Fazer na ordem; cada passo isola uma parte.
 \item \textbf{Execução:} cada arquivo foi entregue ao aplicativo amostra por amostra, pela mesma função que recebe os pacotes do aparelho, em navegador Chrome automatizado. O teste é determinístico e está em \texttt{testes/}.
 \end{itemize}
 
-\subsection{Efeito do ADS1115: banda e aliasing}\label{sec:ads}
+\subsection{Efeito da taxa de 860 amostras por segundo (ADS1115): banda e aliasing}\label{sec:ads}
 
 \begin{center}\small
 \begin{tabular}{@{}lcc@{}}
@@ -248,15 +272,17 @@ Conclusão: 860 amostras por segundo captam quase toda a energia do som cardíac
  & Gravações & Com leitura & Erro até 10\,\% & Erro mediano \\
 \midrule
 Respiratória, 860 amostras/s & 25 & 25 & 19 & 3,3\,\% \\
+Respiratória, 3300 amostras/s, 11 bits & 25 & 25 & 18 & 3,3\,\% \\
 Respiratória, 4000 amostras/s & 25 & 25 & 18 & 3,3\,\% \\
 Cardíaca, 860 amostras/s & 35 & 32 & 30 & 1,1\,\% \\
+Cardíaca, 3300 amostras/s, 11 bits & 35 & 32 & 31 & 0,8\,\% \\
 Cardíaca, 4000 amostras/s & 35 & 32 & 31 & 0,8\,\% \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \begin{itemize}
-\item Os resultados a 860 e a 4000 amostras por segundo são praticamente iguais: o limite é o método de estimativa, não o ADS1115.
+\item Os resultados a 860, 3300 e 4000 amostras por segundo são praticamente iguais: o limite é o método de estimativa, não o conversor. O que muda com a taxa é a banda de som captada, não esta leitura.
 \item As três gravações cardíacas sem leitura têm entre 10,0 e 10,3 s, menos que os 10 s de sinal que o método exige depois do transitório do filtro. As duas com erro grande deram cerca de dois terços do valor de referência.
 \item As seis respirações com erro acima de 10\,\% têm referência entre 11 e 57 respirações por minuto; três delas estão acima de 40, faixa de respiração rápida em que os ciclos ficam curtos e irregulares.
 \item A primeira versão do método, com envelope linear e ajustada só com sinais sintéticos, acertava cerca de 8 das 25 respirações reais, embora acertasse todos os sinais sintéticos. A troca pelo logaritmo do envelope foi a correção.
@@ -294,6 +320,7 @@ Autoteste a 860 amostras/s & 60 bpm; pico do espectro em 100,8 Hz (o ponto da tr
 Gravação & WAV de 860 Hz relido com a taxa e a duração corretas; reprodução pelo próprio aplicativo \\
 Taxa real & conversor simulado a 946/s com firmware declarando 860: corrigido para 945; tom de 100 Hz lido em 99,7 Hz; o INFO repetido não desfaz a correção \\
 Perda de pacotes & 10\,\% de perda com taxa verdadeira de 860: a taxa medida ficou em 860 e o aviso de perda apareceu \\
+ADS1015 simulado pelo USB & INFO de 3300 amostras/s e 11 bits aplicado; tom de 440 Hz lido em 438,3 Hz; áudio reamostrado para 9900; aviso ao simular 200 conversões não lidas por segundo \\
 Leitor de quadros USB & com lixo antes, quadro partido em dois e quadro corrompido: aceitou os 3 quadros válidos, rejeitou o corrompido, contou 1 pacote perdido \\
 Navegadores sem suporte & iPhone e Android sem Web Bluetooth: botão desativado e instrução do que abrir \\
 \bottomrule
@@ -313,7 +340,7 @@ Navegadores sem suporte & iPhone e Android sem Web Bluetooth: botão desativado 
 \subsection{O que falta testar}
 
 \begin{itemize}
-\item Compilar e executar o firmware na placa.
+\item Compilar e executar o firmware na placa, incluindo a detecção do conversor e a leitura a 3300 amostras por segundo pelo I2C.
 \item Bluetooth real: alcance, perda de pacotes, reconexão.
 \item Ruído, ganho e saturação do circuito analógico com o microfone real.
 \item Leituras no corpo, comparadas com contagem manual.
@@ -326,7 +353,7 @@ Navegadores sem suporte & iPhone e Android sem Web Bluetooth: botão desativado 
 \bibitem{springercode} Springer D. Logistic Regression-HSMM-based Heart Sound Segmentation (software). PhysioNet, 2019. doi:10.13026/vnt9-kf93
 \bibitem{icbhi} Rocha BM et al. An open access database for the evaluation of respiratory sound classification algorithms. \emph{Physiol Meas} 2019;40:035001. doi:10.1088/1361-6579/ab03ea
 \bibitem{pascal} Bentley P, Nordehn G, Coimbra M, Mannor S. The PASCAL Classifying Heart Sounds Challenge 2011. \url{http://www.peterjbentley.com/heartchallenge}
-\bibitem{ads} Texas Instruments. ADS1113, ADS1114, ADS1115 (SBAS444): taxa máxima de 860 amostras por segundo; variação da taxa de $\pm10\,\%$.
+\bibitem{ads} Texas Instruments. ADS1113, ADS1114, ADS1115 (SBAS444) e ADS1013, ADS1014, ADS1015 (SBAS473): taxas máximas de 860 e 3300 amostras por segundo; variação da taxa de $\pm10\,\%$.
 \end{thebibliography}
 
 \end{document}

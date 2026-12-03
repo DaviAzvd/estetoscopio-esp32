@@ -5,7 +5,8 @@ Para cada gravação original (pulmão: ICBHI 2017; coração: PASCAL), o progra
   1. aplica um modelo do condicionamento analógico do aparelho
      (passa-altas de 20 Hz e passa-baixas Butterworth de 4ª ordem);
   2. amostra o resultado a 860 amostras/s SEM nenhum filtro adicional (pior caso para
-     o aliasing) e também a 4000 amostras/s, e grava os arquivos que o app vai receber;
+     o aliasing), a 3300 amostras/s (ADS1015) e a 4000 amostras/s, e grava os arquivos
+     que o app vai receber;
   3. mede quanto da energia do sinal cabe abaixo de 387 Hz e o erro de aliasing dentro
      da banda, com o passa-baixas em 1 kHz e em 350 Hz;
   4. calcula a frequência de referência de cada gravação:
@@ -110,6 +111,7 @@ def main(icbhi, pascal, out):
             xh = to_hi(fs, x)
             a1000, a350 = analog(xh, 1000), analog(xh, 350)
             save(f"{out}/{kind}__{name}__860.wav", sample(a1000, FS_ADC), FS_ADC)
+            save(f"{out}/{kind}__{name}__3300.wav", sample(a1000, 3300), 3300)   # ADS1015
             save(f"{out}/{kind}__{name}__4000.wav", sample(sosfiltfilt(butter(8, 1800, "lp", fs=HI, output="sos"), a1000), 4000), 4000)
 
             fr, p = welch(a1000, HI, nperseg=4096)

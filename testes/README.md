@@ -10,6 +10,7 @@ Os testes rodam o aplicativo real em um Chrome automatizado (Playwright) e entre
 | `funcional.mjs` | Autoteste, áudio, gravação, leitor de quadros USB, modos, navegadores sem suporte. |
 | `taxa_real.mjs` | Conversor simulado fora da taxa nominal: o aplicativo deve medir e corrigir. |
 | `perda_de_pacotes.mjs` | 10 % de perda: a taxa medida não pode mudar. |
+| `ads1015.mjs` | ADS1015 simulado pelo USB: configuração de 3300 amostras/s e 11 bits, áudio e aviso de conversões não lidas. |
 | `resultados.json` | Resultado da última execução de `gravacoes_reais.mjs`. |
 
 ## Como repetir
