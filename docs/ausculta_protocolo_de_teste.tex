@@ -1,0 +1,201 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{float}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{7pt}{2pt}
+\titleformat*{\section}{\large\bfseries}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\usepackage[none]{hyphenat}
+\raggedright
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=*}
+\pagestyle{empty}
+\newcommand{\app}{\url{https://daviazvd.github.io/estetoscopio-esp32/}}
+
+\begin{document}
+
+{\LARGE\textbf{Ausculta: posição do microfone e protocolo de teste}}\\[2pt]
+{\small ESP32-C3 Super Mini com ADS1115 \hfill 3 de dezembro de 2026\\ Aplicativo: \app}
+
+\vspace{2pt}\hrule\vspace{6pt}
+
+\textbf{Este aparelho é um protótipo acadêmico. Não é dispositivo médico e as leituras não servem para diagnóstico.}
+
+\section*{1. Onde apoiar a campânula}
+
+\begin{minipage}[t]{0.47\textwidth}
+\vspace{0pt}
+\begin{tikzpicture}[x=1.18cm,y=1.18cm,line cap=round,line join=round]
+% contorno do tronco, visto de frente (a direita da pessoa fica à esquerda do desenho)
+\draw[thick] (-0.55,3.9) -- (-0.55,3.25) .. controls (-1.2,3.0) and (-2.3,2.95) .. (-2.9,2.55)
+   .. controls (-3.25,2.2) and (-3.2,1.4) .. (-3.0,0.9);
+\draw[thick] (0.55,3.9) -- (0.55,3.25) .. controls (1.2,3.0) and (2.3,2.95) .. (2.9,2.55)
+   .. controls (3.25,2.2) and (3.2,1.4) .. (3.0,0.9);
+\draw[thick] (-2.45,1.3) .. controls (-2.5,-0.5) and (-2.3,-2.6) .. (-2.1,-3.6);
+\draw[thick] (2.45,1.3) .. controls (2.5,-0.5) and (2.3,-2.6) .. (2.1,-3.6);
+% clavículas
+\draw[line width=1.6pt] (-0.2,2.75) .. controls (-1.0,2.85) and (-1.9,2.75) .. (-2.6,2.55);
+\draw[line width=1.6pt] (0.2,2.75) .. controls (1.0,2.85) and (1.9,2.75) .. (2.6,2.55);
+% esterno
+\draw[fill=black!8] (-0.22,2.75) rectangle (0.22,-0.75);
+% costelas 1 a 6 de cada lado
+\foreach \k/\y in {1/2.35,2/1.85,3/1.35,4/0.85,5/0.35,6/-0.15}{
+  \draw[black!55] (-0.22,\y) .. controls (-1.0,\y+0.05) and (-1.8,\y-0.1) .. (-2.4,\y-0.45);
+  \draw[black!55] (0.22,\y) .. controls (1.0,\y+0.05) and (1.8,\y-0.1) .. (2.4,\y-0.45);
+  \node[font=\tiny,black!60] at (0,\y) {\k};
+}
+% linhas que descem do meio de cada clavícula
+\draw[dashed,black!70] (-1.4,2.8) -- (-1.4,-1.6);
+\draw[dashed,black!70] (1.4,2.8) -- (1.4,-1.6);
+% pontos
+\draw[fill=black] (-1.4,1.52) circle (0.19);
+\node[font=\small\bfseries,white] at (-1.4,1.52) {P};
+\draw[fill=black] (1.4,0.02) circle (0.19);
+\node[font=\small\bfseries,white] at (1.4,0.02) {C};
+% legendas
+\node[font=\footnotesize,align=center] at (-2.2,4.25) {direita\\da pessoa};
+\node[font=\footnotesize,align=center] at (2.2,4.25) {esquerda\\da pessoa};
+\node[font=\scriptsize,black!70,align=center] at (0,-1.9) {linhas tracejadas: descem do\\meio de cada clavícula};
+\node[font=\scriptsize,black!70,align=center] at (0,-2.75) {números: costelas, contadas\\de cima para baixo};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.5\textwidth}
+\vspace{0pt}
+\textbf{P --- Pulmão: frente, lado direito}
+
+Abaixo da clavícula direita, entre a 2\textsuperscript{a} e a 3\textsuperscript{a} costela, na linha que desce do meio da clavícula. No aplicativo: modo \textbf{Pulmão}.
+
+\vspace{4pt}
+\textbf{C --- Coração: foco mitral (ponta do coração)}
+
+Lado esquerdo, entre a 5\textsuperscript{a} e a 6\textsuperscript{a} costela, na linha que desce do meio da clavícula. Em geral fica logo abaixo do mamilo esquerdo no homem. No aplicativo: modo \textbf{Coração}.
+
+\vspace{4pt}
+\textbf{Como achar as costelas}
+\begin{itemize}
+\item Apalpe o osso do meio do peito (esterno), de cima para baixo. Uns 4 a 5 cm abaixo do topo há uma saliência horizontal: a 2\textsuperscript{a} costela encosta nela.
+\item A partir da 2\textsuperscript{a}, conte as costelas descendo com os dedos.
+\end{itemize}
+
+\vspace{4pt}
+\textbf{Como apoiar}
+\begin{itemize}
+\item Direto na pele, sem roupa entre a campânula e o corpo.
+\item Borda inteira encostada, pressão firme e constante, sem mexer.
+\item Segure pelo corpo da campânula; não deixe o cabo ou os dedos raspando.
+\item Pelos fazem ruído de estalo: umedecer a pele ajuda.
+\end{itemize}
+\end{minipage}
+
+\section*{2. Como orientar a pessoa}
+
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{Antes}
+\begin{itemize}
+\item Explicar que é um teste de protótipo, sem valor médico, e pedir a concordância.
+\item Ambiente silencioso: ventilador, conversa e celular vibrando aparecem no sinal.
+\item Pessoa sentada, costas apoiadas, ombros soltos; 2 minutos de repouso antes.
+\item Quem ausculta usa fone de ouvido.
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{Durante}
+\begin{itemize}
+\item Não falar nem se mexer.
+\item \textbf{Coração:} respirar leve e devagar pelo nariz. Se o som estiver fraco, inclinar o tronco para a frente ou deitar sobre o lado esquerdo.
+\item \textbf{Pulmão:} respirar pela boca aberta, um pouco mais fundo que o normal, em ritmo regular.
+\item Se sentir tontura, parar e respirar normalmente.
+\end{itemize}
+\end{minipage}
+
+\textbf{Referência manual, ao mesmo tempo que o aplicativo mede.} Coração: sentir o pulso no punho, contar os batimentos em 30 s e multiplicar por 2. Pulmão: contar as respirações (uma inspiração mais uma expiração) em 30 s e multiplicar por 2.
+
+\vfill
+{\footnotesize Posições: foco mitral, escolha clínica usual para a 1\textsuperscript{a} bulha; região anterior superior direita, uma das posições de ausculta pulmonar descritas em Bohadana, Izbicki e Kraman, \emph{N Engl J Med} 2014;370:744--751. O firmware ainda não havia sido compilado nem testado em placa na data desta folha: o passo 1.2 é o primeiro teste.}
+
+\newpage
+
+\section*{3. Protocolo 1: cabo USB, no computador}
+
+\textbf{Objetivo:} gravar o firmware e conferir som e gráficos pelo cabo. \textbf{Material:} computador com Chrome ou Edge, cabo USB de dados, fone de ouvido.
+
+\begin{table}[H]
+\vspace{-6pt}
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}p{0.5cm}p{7.9cm}p{7.0cm}p{0.9cm}@{}}
+\toprule
+ & \textbf{O que fazer} & \textbf{Resultado esperado} & \textbf{OK?} \\
+\midrule
+1.1 & Conferir a ligação: VDD em 3V3, GND em GND, SDA em GPIO5, SCL em GPIO6, ALERT/RDY em GPIO7, ADDR em GND, A0 na saída do circuito. & --- & \\
+1.2 & Gravar o firmware (Arduino IDE, placa \emph{ESP32C3 Dev Module}, \emph{USB CDC On Boot: Enabled}, biblioteca NimBLE-Arduino 2.x). & Compila e grava sem erro. Se houver erro, copiar a mensagem inteira. & \\
+1.3 & Observar o LED da placa. & Apagado. Piscando sem parar = o ESP não achou o ADS (rever SDA, SCL e alimentação). & \\
+1.4 & Fechar o Monitor Serial da Arduino IDE. Abrir o aplicativo, ``Mais opções'', ``Conectar por cabo USB'' e escolher a porta. & Estado ``Conectado por USB''. & \\
+1.5 & Esperar 20 s e ler a linha ``Conversor''. & ``ADS1115'', taxa medida entre 774 e 946 amostras/s, sem aviso em vermelho. & \\
+1.6 & Sem encostar em nada, olhar os gráficos. & Traço quase reto no centro; espectrograma claro. & \\
+1.7 & Dar batidas leves com o dedo na campânula. & Um pico no primeiro gráfico e uma faixa escura vertical no segundo a cada batida. & \\
+1.8 & Colocar o fone, tocar em ``Ouvir'' e repetir as batidas. & Ouve-se cada batida, com atraso de cerca de 0,2 s. & \\
+1.9 & Modo Coração, campânula no ponto C, 30 s. Contar o pulso ao mesmo tempo. & Pares de pulsos regulares no gráfico; leitura em bpm dentro de 10\,\% da contagem. & \\
+1.10 & Modo Pulmão, campânula no ponto P, 30 s. Contar as respirações. & Um sopro por respiração no fone e no gráfico; leitura em rpm dentro de 10\,\% da contagem. & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Se aparecer aviso:} ``Sinal saturando'' = ganho alto demais ou pressão excessiva. ``Deixou de ler conversões'' = problema no fio do ALERT/RDY ou no I2C. Traço reto mesmo batendo na campânula = o sinal não está chegando em A0.
+
+\section*{4. Protocolo 2: Bluetooth, no telefone}
+
+\textbf{Objetivo:} repetir as medidas sem o computador. \textbf{Material:} telefone Android com Chrome, fone de ouvido, fonte USB para o ESP.
+
+\textbf{Energia:} o aparelho não tem bateria, então o ESP fica ligado por cabo o tempo todo, no computador ou em um powerbank. O ESP consome pouco, e alguns powerbanks desligam sozinhos com cargas pequenas: se o aparelho apagar depois de alguns segundos, usar outro powerbank, um carregador de parede ou a porta USB do computador.
+
+\begin{table}[H]
+\vspace{-6pt}
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}p{0.5cm}p{7.9cm}p{7.0cm}p{0.9cm}@{}}
+\toprule
+ & \textbf{O que fazer} & \textbf{Resultado esperado} & \textbf{OK?} \\
+\midrule
+2.1 & Fechar a aba do aplicativo no computador. Alimentar o ESP. & LED apagado (aguardando conexão). & \\
+2.2 & No telefone, ligar o Bluetooth, abrir o aplicativo no Chrome, tocar em ``Conectar ao estetoscópio'' e escolher \texttt{Ausculta-C3}. & Estado ``Conectado por Bluetooth''; LED da placa aceso. & \\
+2.3 & Esperar 20 s; ler as linhas ``Conversor'' e ``Método''. & ``ADS1115'', taxa entre 774 e 946; pacotes perdidos abaixo de 2\,\%. & \\
+2.4 & Repetir 1.7 e 1.8 (batidas, com fone). & Como no Protocolo 1. & \\
+2.5 & Repetir 1.9 (coração) e 1.10 (pulmão). & Como no Protocolo 1. & \\
+2.6 & Afastar o telefone a 1 m e a 3 m do aparelho. & Perda de pacotes abaixo de 2\,\% a 1 m; anotar o valor a 3 m. & \\
+2.7 & Desligar e religar a alimentação do ESP. & O aplicativo reconecta sozinho em alguns segundos. & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{iPhone:} Safari e Chrome não permitem Bluetooth em páginas; é preciso um navegador com Web Bluetooth, como o Bluefy.
+
+\section*{5. Registro das medidas}
+
+Anotar todas as medidas, inclusive as que derem errado. Erro = (leitura $-$ contagem) $\div$ contagem.
+
+\begin{table}[H]
+\vspace{-6pt}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{1.1cm}|p{1.5cm}|p{1.4cm}|p{1.7cm}|p{1.8cm}|p{1.6cm}|p{1.1cm}|p{3.0cm}|}
+\hline
+\textbf{Hora} & \textbf{Ligação} & \textbf{Modo} & \textbf{Taxa medida} & \textbf{Contagem manual} & \textbf{Leitura do app} & \textbf{Erro} & \textbf{Observações} \\ \hline
+ & USB & Coração & & & & & \\ \hline
+ & USB & Pulmão & & & & & \\ \hline
+ & Bluetooth & Coração & & & & & \\ \hline
+ & Bluetooth & Pulmão & & & & & \\ \hline
+ & & & & & & & \\ \hline
+\end{tabular}
+\end{table}
+
+\end{document}
