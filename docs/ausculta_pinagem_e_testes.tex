@@ -1,0 +1,293 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=1.6cm]{geometry}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{pdflscape}
+\usepackage{amsmath}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+\titleformat*{\section}{\large\bfseries}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\titleformat*{\subsection}{\normalsize\bfseries}
+\usepackage[hidelinks]{hyperref}
+\usepackage[none]{hyphenat}
+\raggedright
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=*}
+\renewcommand{\arraystretch}{1.12}
+\pagestyle{plain}
+\newcommand{\G}{\textsuperscript{G}}
+\newcommand{\Cc}{\textsuperscript{C}}
+\newcommand{\Ll}{\textsuperscript{L}}
+\newcommand{\M}{\textsuperscript{M}}
+
+\begin{document}
+
+{\LARGE\textbf{Ausculta: pinagem da placa e teste de cada componente}}\\[2pt]
+{\small Estetoscópio digital, Grupo 2, EEE025 UFMG \hfill 3 de dezembro de 2026}
+
+\vspace{2pt}\hrule\vspace{6pt}
+
+\textbf{De onde vem cada informação.} Nada neste documento foi medido na placa montada, exceto o que está marcado com \M.
+\begin{itemize}
+\item \G\ = copiado do \emph{Guia de soldagem: placa do estetoscópio (face simples)}, de Bruno, 1/12/2026: nomes das peças, valores, pinos, jumpers, pontos de teste e tensões contínuas esperadas.
+\item \Cc\ = calculado a partir dos valores do guia, supondo as topologias usuais que os nomes das peças indicam (amplificador não inversor e células Sallen-Key de componentes iguais). O esquemático elétrico não foi consultado; se ele divergir, o valor calculado muda.
+\item \Ll\ = levantado da imagem do layout de cobre (trilhas entre o ESP32-C3 e o soquete J3).
+\item \M\ = observado em 3/12/2026 durante a montagem.
+\end{itemize}
+
+\section*{1. Estado atual da montagem}
+\begin{itemize}
+\item O módulo ADS foi retirado. O firmware lê o sinal com o conversor interno do ESP32-C3 no \textbf{GPIO4 (IO4)}, a 4000 amostras por segundo, 12 bits, faixa de 0 a cerca de 2,5 V.
+\item O jumper JP4 do guia (RPOL1 até o furo A0 do J3) foi substituído por um fio do mesmo ponto (rede AIN0) até o IO4 do ESP.
+\item \M\ Com o ESP32-C3 encaixado nos soquetes J4 e J5, o computador deixa de enxergá-lo pela USB; fora da placa, ele funciona. Há solda unindo ilhas vizinhas na região do J3. A causa exata não foi medida; a Seção 5 traz o teste que a localiza.
+\end{itemize}
+
+\section*{2. Caminho do sinal}
+Microfone (J1) $\rightarrow$ amplificação (U3) $\rightarrow$ passa-altas de 19,4 Hz (U1) $\rightarrow$ passa-baixas de 993 Hz (U2) $\rightarrow$ condicionamento (COUT1, RS1, RPOL1, D1, D2, divisor R1 e R2) $\rightarrow$ IO4 do ESP32-C3 $\rightarrow$ USB ou Bluetooth $\rightarrow$ aplicativo.
+
+Pontos de teste na ordem do sinal\G: TP1 MIC, TP2 AMP, TP3 PA1, TP4 PA, TP5 PB1, TP6 PB, TP7 AIN0. Referência: TP8 VREF. Terra: TP9 e TP10.
+
+\begin{landscape}
+\thispagestyle{empty}
+\begin{center}
+\includegraphics[width=0.98\linewidth,height=0.86\textheight,keepaspectratio]{figuras/desenho_placa.pdf}
+
+{\small \textbf{Figura 1.} Desenho 2D da placa, vista pelo lado dos componentes. Posições e nomes das peças copiados do mapa do guia de soldagem\G. Na placa montada do grupo, apoiada com os bornes para baixo, este desenho aparece girado: o bloco 1 fica embaixo e o bloco 3 em cima.}
+\end{center}
+\end{landscape}
+
+\section*{3. Pinagem}
+
+\subsection*{3.1 Conectores}
+\begin{tabular}{@{}llp{11.2cm}@{}}
+\toprule
+Conector & Pino & Nome e função \\
+\midrule
+J1 (microfone)\G & 1 (furo quadrado) & MIC+: positivo do microfone de eletreto \\
+ & 2 & GND \\
+J2 (alimentação)\G & 1 (furo quadrado) & +12 V \\
+ & 2 (meio) & GND \\
+ & 3 & $-$12 V \\
+J4 (ESP32-C3)\G & 1 (furo quadrado) & 5V \\
+ & 2 & GND \\
+ & 3 & 3V3 \\
+ & 4 & \textbf{IO4: entrada do sinal AIN0 (conversor interno)}. A trilha deste pino termina no furo ALRT do J3\Ll \\
+ & 5, 6, 7, 8 & IO3, IO2, IO1, IO0: livres \\
+J5 (ESP32-C3)\G & 1 (furo quadrado) & IO5: livre \\
+ & 2 & IO6: trilha até SDA do J3\Ll; não usado pelo firmware atual \\
+ & 3 & IO7: trilha até SCL do J3\Ll; não usado pelo firmware atual \\
+ & 4 & IO8: LED da placa do ESP \\
+ & 5 & IO9: botão BOOT \\
+ & 6, 7, 8 & IO10, IO20, IO21: livres \\
+J3 (ADS, vazio)\G & 1 (furo quadrado) & VDD, ligado ao 3V3\Ll \\
+ & 2 & GND \\
+ & 3, 4 & SCL (IO7) e SDA (IO6)\Ll \\
+ & 5 & ADDR, ligado ao GND\Ll \\
+ & 6 & ALRT, ligado ao IO4\Ll \\
+ & 7 & A0: era o destino do JP4 do guia \\
+ & 8, 9, 10 & A1, A2, A3: sem uso \\
+\bottomrule
+\end{tabular}
+
+\subsection*{3.2 Circuitos integrados (três LM358)}
+Regra do guia\G: o pino 1 é o furo quadrado, embaixo à esquerda; a bolinha do CI fica para a esquerda. Os pinos 1 a 4 ficam na fileira de baixo, da esquerda para a direita; os pinos 8 a 5 ficam na fileira de cima, da esquerda para a direita.
+
+\begin{tabular}{@{}clp{3.4cm}p{3.4cm}p{3.6cm}@{}}
+\toprule
+Pino & Função no LM358 & U3 (amplificação) & U1 (passa-altas) & U2 (passa-baixas) \\
+\midrule
+1 & saída do amp-op A & PRE (JP12 leva ao pino 5) & PA1 (TP3) & PB1 (TP5) \\
+2 & entrada $-$ do A & realimentação RF1, RG1 & realimentação RA1, RB1 & LP1\_FB (JP11) \\
+3 & entrada $+$ do A & sinal do microfone (C1, R3) & HP1\_B (JP6) & LP1\_B (JP9, JP10) \\
+4 & alimentação negativa & $-$12 V (CD6) & $-$12 V (CD2) & $-$12 V (CD4) \\
+5 & entrada $+$ do B & PRE (JP12) & nó de C22 e R22 & nó de R42 e C42 \\
+6 & entrada $-$ do B & realimentação (RV1 em fio) & HP2\_FB (JP8) & realimentação RA4, RB41 a RB44 \\
+7 & saída do amp-op B & AMP (TP2, JP5) & PA (TP4, JP7) & PB (TP6) \\
+8 & alimentação positiva & +12 V (JP2, JP3, CD5) & +12 V (JP1, CD1) & +12 V (JP1, CD3) \\
+\bottomrule
+\end{tabular}
+
+Os nomes de rede (PRE, AMP, HP1\_B, HP2\_FB, LP1\_B, LP1\_FB) são os da tabela de jumpers do guia\G. As linhas dos pinos 2, 5 e 6 que não citam jumper são a ligação usual da topologia\Cc.
+
+\subsection*{3.3 Pontos de teste e jumpers\G}
+\begin{minipage}[t]{0.40\textwidth}
+\vspace{0pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+TP & Nome & Onde fica \\
+\midrule
+TP1 & MIC & junto ao J1 \\
+TP2 & AMP & saída do bloco 1 \\
+TP3 & PA1 & célula 1 do passa-altas \\
+TP4 & PA & saída do passa-altas \\
+TP5 & PB1 & célula 1 do passa-baixas \\
+TP6 & PB & saída do passa-baixas \\
+TP7 & AIN0 & sinal para o ESP \\
+TP8 & VREF & referência de 1,65 V \\
+TP9 & GND & laço junto ao J2 \\
+TP10 & GND & canto inferior direito \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.57\textwidth}
+\vspace{0pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Jumper & De & Até & Rede \\
+\midrule
+JP1 & CD3 pino 1 & U1 pino 8 & +12 V \\
+JP2 & CD1 pino 1 & U3 pino 8 & +12 V \\
+JP3 & U3 pino 8 & J2 pino 1 & +12 V \\
+JP4 & RPOL1 pino 1 & \textbf{IO4 do ESP}* & AIN0 \\
+JP5 & C11 pino 1 & TP2 & AMP \\
+JP6 & R12 pino 1 & C12 pino 2 & HP1\_B \\
+JP7 & RB21 pino 1 & TP4 & HP2 \\
+JP8 & RA2 pino 1 & RB24 pino 2 & HP2\_FB \\
+JP9 & R32 pino 2 & C32 pino 1 & LP1\_B \\
+JP10 & C32 pino 1 & U2 pino 3 & LP1\_B \\
+JP11 & RB3 pino 2 & U2 pino 2 & LP1\_FB \\
+JP12 & U3 pino 1 & U3 pino 5 & PRE \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+{\small * No guia, o JP4 ia até o pino 7 (A0) do J3.}
+
+\section*{4. Teste de cada componente}
+
+\subsection*{4.1 Peças passivas, com a placa desligada}
+Meça com o multímetro direto nas duas pernas da peça, com os CIs fora dos soquetes. Dentro do circuito, um resistor pode marcar \emph{menos} que o nominal, porque há outros caminhos em paralelo; isso não é defeito. Defeito é marcar mais que o nominal ou circuito aberto (peça trocada ou solda fria), ou perto de 0 $\Omega$ (ponte de solda).
+
+\begin{tabular}{@{}p{5.6cm}lp{4.0cm}p{4.3cm}@{}}
+\toprule
+Peças\G & Valor & Como reconhecer & Esperado no multímetro \\
+\midrule
+R11, R12, R21, R22 & 82 k$\Omega$ & cinza, vermelho, laranja & até 82 k$\Omega$ $\pm$5\,\% \\
+R31, R32, R41, R42 & 1,6 k$\Omega$ & marrom, azul, vermelho & até 1,6 k$\Omega$ $\pm$5\,\% \\
+RA1, RA2, RA3, RA4, RB21, RB41, R1, R2, R4 (opcional) & 10 k$\Omega$ & marrom, preto, laranja & até 10 k$\Omega$ $\pm$5\,\% \\
+RB1, RB3 & 1,5 k$\Omega$ & marrom, verde, vermelho & até 1,5 k$\Omega$ $\pm$5\,\% \\
+RB22, RB23, RB42, RB43, RS1 & 1 k$\Omega$ & marrom, preto, vermelho & até 1 k$\Omega$ $\pm$5\,\% \\
+RB24, RB44 & 330 $\Omega$ & laranja, laranja, marrom & até 330 $\Omega$ $\pm$5\,\% \\
+R3, RF1 & 100 k$\Omega$ & marrom, preto, amarelo & até 100 k$\Omega$ $\pm$5\,\% \\
+RG1 & 5,1 k$\Omega$ & verde, marrom, vermelho & até 5,1 k$\Omega$ $\pm$5\,\% \\
+RBIAS1 & 2,2 k$\Omega$ & vermelho, vermelho, vermelho & até 2,2 k$\Omega$ $\pm$5\,\% \\
+RPOL1 & 47 k$\Omega$ & amarelo, violeta, laranja & até 47 k$\Omega$ $\pm$5\,\% \\
+RV1, CG1 & fio & ponte de fio & continuidade (apita) \\
+C11, C12, C21, C22, C31, C32, C41, C42, CD1 a CD6 & 100 nF & marcação 104 & não apita; em capacímetro, 100 nF $\pm$10\,\% (medir fora da placa se der dúvida) \\
+CF1 & 470 pF & marcação 471 & não apita \\
+C1, CREF1 & 1 $\mu$F & marcação 105 & não apita \\
+COUT1 & 10 $\mu$F & eletrolítico; perna longa ($+$) no furo marcado $+$ & não apita depois de carregar \\
+D1, D2 & 1N4148 & faixa no furo quadrado (K) & na escala de diodo: 0,5 a 0,7 V em um sentido; no sentido inverso, bem maior ou aberto \\
+\bottomrule
+\end{tabular}
+
+\textbf{Jumpers JP1 a JP12:} continuidade de uma ponta à outra, conforme a tabela da Seção 3.3. \textbf{Soquetes e barras:} pinos vizinhos não apitam entre si. \textbf{J2:} nada apita entre +12 V, GND e $-$12 V\G.
+
+\subsection*{4.2 Alimentação e CIs, com a placa ligada (multímetro em tensão contínua, ponta preta no TP9)}
+\begin{tabular}{@{}p{6.2cm}p{3.6cm}p{6.6cm}@{}}
+\toprule
+Onde medir & Esperado & Se der diferente \\
+\midrule
+J2 pino 1; pino 8 de U1, U2 e U3 & +12 V\G & falta JP1, JP2 ou JP3, ou fonte desligada \\
+J2 pino 3; pino 4 de U1, U2 e U3 & $-$12 V\G & trilha ou solda do $-$12 V \\
+J4 pino 3 (3V3), com o ESP ligado & 3,3 V & ESP sem alimentação ou 3V3 em curto na placa \\
+TP8 VREF & perto de 1,65 V\G & R1 ou R2 errados, ou falta 3V3 \\
+TP7 AIN0, em silêncio & perto de 1,65 V\G & RPOL1, D1 ou D2; ou IO4 em curto \\
+TP1 MIC, com o microfone ligado & perto de 2 V\G & microfone invertido, RBIAS1 ou falta de alimentação do microfone \\
+TP2 AMP, TP3 PA1, TP4 PA, TP5 PB1, TP6 PB & perto de 0 V\G & saída colada perto de +12 V ou $-$12 V: o erro está naquele bloco\G \\
+Cada amp-op: pino 2 contra pino 3, pino 6 contra pino 5 & diferença de poucos milivolts\Cc & diferença grande com a saída fora dos extremos: CI com defeito; com a saída colada: realimentação aberta \\
+\bottomrule
+\end{tabular}
+
+\textbf{Teste de um LM358 por troca:} os três CIs são iguais. Se um bloco falha e os outros funcionam, troque o CI dele com o de um bloco bom; se o defeito acompanhar o CI, o CI está queimado.
+
+\subsection*{4.3 Sinal, estágio por estágio (gerador de sinais e osciloscópio)}
+Desligue o microfone. Injete uma senoide de \textbf{10 mV pico a pico, 200 Hz} entre o TP1 (MIC) e o GND. Meça a amplitude pico a pico em cada ponto, na ordem. O primeiro ponto que fugir do esperado indica o bloco com defeito.
+
+{\small
+\begin{tabular}{@{}lllp{6.4cm}@{}}
+\toprule
+Ponto & Ganho do estágio\Cc & Esperado\Cc & O que este ponto testa \\
+\midrule
+TP1 MIC & entrada & 10 mV & gerador e C1 \\
+U3 pino 1 (PRE) & $1 + 100\,\text{k}/5{,}1\,\text{k} = 20{,}6$ & 206 mV & amp-op A de U3, RF1, RG1, CG1, R3 \\
+TP2 AMP & 1 (RV1 em fio) & 206 mV & amp-op B de U3, JP12, RV1 \\
+TP3 PA1 & $1 + 1{,}5\,\text{k}/10\,\text{k} = 1{,}15$ & 235 mV & C11, C12, R11, R12, RA1, RB1, JP5, JP6 \\
+TP4 PA & $1 + 12{,}33\,\text{k}/10\,\text{k} = 2{,}23$ & 529 mV & C21, C22, R21, R22, RA2, RB21 a RB24, JP7, JP8 \\
+TP5 PB1 & 1,15 & 591 mV & R31, R32, C31, C32, RA3, RB3, JP9 a JP11 \\
+TP6 PB & 2,23 & 1,36 V & R41, R42, C41, C42, RA4, RB41 a RB44 \\
+TP7 AIN0 & $47/(47+1) = 0{,}98$ & 1,33 V & COUT1, RS1, RPOL1; a senoide fica centrada em 1,65 V \\
+\bottomrule
+\end{tabular}}
+
+O ganho de cada estágio de amplificação é
+\[
+G = 1 + \frac{R_f}{R_g}
+\]
+Em palavras: o ganho $G$ do estágio é igual a um mais a razão entre o resistor de realimentação $R_f$ (da saída até a entrada inversora) e o resistor $R_g$ (da entrada inversora até o terra). No U3, $R_f$ é o RF1 e $R_g$ é o RG1; nas células dos filtros, $R_f$ é o RB e $R_g$ é o RA.
+
+Ganho total calculado do TP1 ao TP7: cerca de \textbf{133 vezes}\Cc. Como o conversor do ESP satura em cerca de 2,5 V e o sinal repousa em 1,65 V, a excursão positiva útil é de 0,85 V: o sinal no TP1 não deve passar de cerca de \textbf{13 mV pico a pico}\Cc. Acima disso o aplicativo avisa saturação.
+
+\textbf{Resposta em frequência.} Mantenha os 10 mV e varie a frequência, medindo no TP6 (PB). A referência é o valor lido em 200 Hz.
+
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Frequência & 10 Hz & 19,4 Hz & 50 Hz & 200 Hz & 500 Hz & 993 Hz & 2 kHz \\
+\midrule
+Esperado no TP6, em \% da referência\Cc & 7 & 71 & 100 & 100 & 100 & 71 & 6 \\
+\bottomrule
+\end{tabular}
+
+Para testar um filtro de cada vez, meça o passa-altas pela razão TP4/TP2 e o passa-baixas pela razão TP6/TP4. A frequência de corte de cada filtro é
+\[
+f_c = \frac{1}{2\pi R C}
+\]
+Em palavras: a frequência de corte $f_c$ é igual a um dividido por duas vezes $\pi$ vezes a resistência $R$ vezes a capacitância $C$ da célula. Com $R = 82$ k$\Omega$ e $C = 100$ nF, $f_c = 19{,}4$ Hz; com $R = 1{,}6$ k$\Omega$ e $C = 100$ nF, $f_c = 995$ Hz (o guia arredonda para 993 Hz).
+
+A resposta esperada do passa-baixas, relativa à referência, é
+\[
+\frac{|V_{sa\acute{\imath}da}|}{|V_{refer\hat{e}ncia}|} = \frac{1}{\sqrt{1 + \left(f/f_c\right)^{8}}}
+\]
+Em palavras: a amplitude na saída dividida pela amplitude de referência é igual a um sobre a raiz quadrada de um mais a razão entre a frequência do sinal $f$ e a frequência de corte $f_c$, elevada à oitava potência (filtro Butterworth de quarta ordem). No passa-altas a razão se inverte para $f_c/f$.
+
+\textbf{Sem gerador nem osciloscópio:} só é possível o teste da Seção 4.2 e um teste qualitativo, tocando tons de 100 Hz, 500 Hz e 3 kHz com um celular junto ao microfone e observando o aplicativo: o tom de 3 kHz deve aparecer muito menor que os outros dois.
+
+\subsection*{4.4 Microfone, ESP32-C3 e aplicativo}
+\begin{tabular}{@{}p{3.2cm}p{6.3cm}p{6.9cm}@{}}
+\toprule
+Peça & O que fazer & Esperado \\
+\midrule
+Microfone & medir o TP1 em tensão contínua; depois, no osciloscópio, bater de leve na campânula & perto de 2 V\G; pulsos de alguns milivolts a dezenas de milivolts \\
+ESP32-C3 sozinho & ligar por cabo USB ao computador, fora da placa & LED pisca 3 vezes; aparece uma porta serial (COM12 no computador usado)\M \\
+ESP32-C3 na placa & mesmo teste, com o ESP ligado à placa & mesmo resultado. Em 3/12/2026 \emph{não} foi o que ocorreu: ver Seção 5\M \\
+Conversor do ESP & abrir o aplicativo no Edge ou Chrome e conectar & linha ``ADC interno do ESP32-C3, 4.000 amostras/s nominais, 12 bits úteis'' e taxa medida perto de 4.000 \\
+Sinal em silêncio & observar o traço no aplicativo & traço quase reto, sem aviso de saturação \\
+\bottomrule
+\end{tabular}
+
+\section*{5. Localizar o defeito que derruba o ESP}
+Com o ESP e o ADS fora da placa, a placa desligada e o multímetro em continuidade:
+\begin{enumerate}
+\item J4: 3V3 contra GND; 5V contra GND; IO4 contra GND; IO4 contra 3V3. Nenhum pode apitar.
+\item J5: IO6 contra IO7; IO8 e IO9 contra GND. Nenhum pode apitar (IO9 em nível baixo na partida impede o ESP de iniciar o programa).
+\item J3: cada furo contra o vizinho. Só pode apitar o par GND e ADDR, que são ligados por trilha\Ll.
+\end{enumerate}
+O par que apitar indevidamente é a ponte de solda a remover. Enquanto ela existir, o ESP deve ficar fora dos soquetes, ligado por três fios: \textbf{IO4 ao sinal AIN0}, \textbf{GND ao GND} e \textbf{3V3 ao 3V3 da placa} (este último só depois de confirmar o item 1).
+
+\section*{6. O que este documento não garante}
+\begin{itemize}
+\item Os ganhos, as frequências de corte e as amplitudes da Seção 4.3 são calculados, não medidos. Anote o valor medido ao lado de cada linha.
+\item A ligação de cada perna dos resistores e capacitores não está descrita, porque o guia não a traz; para isso é preciso o esquemático elétrico.
+\item Nenhuma amostra real do microfone havia sido registrada pelo aplicativo até a data deste documento.
+\end{itemize}
+
+\end{document}
