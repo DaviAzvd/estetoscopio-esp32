@@ -44,8 +44,8 @@ O aparelho pode ser montado com dois conversores analógico-digitais de mesma pl
 
 \textbf{Não afirma} nada sobre o aparelho montado. Até a data deste documento:
 \begin{itemize}
-\item nenhuma medida foi feita com o microfone, o circuito analógico, o conversor e o ESP32 reais;
-\item o firmware não foi compilado nem executado em placa;
+\item nenhuma medida de som foi feita com o microfone, o circuito analógico, o conversor e o ESP32 reais;
+\item o firmware foi compilado e gravado no ESP32-C3 em 03/12/2026 e encontrou o ADS1115 na placa (LED apagado), mas nenhuma medida de som foi registrada;
 \item todos os números das Seções~\ref{sec:banda} a~\ref{sec:proj} vêm de simulação em computador.
 \end{itemize}
 
@@ -61,8 +61,8 @@ Este não é um dispositivo médico e não serve para diagnóstico.
  arr/.style={-{Latex[length=2mm]}}]
 \node[box] (mic) {Microfone};
 \node[box,right=of mic] (amp) {Amplificador};
-\node[box,right=of amp] (hp) {Passa-altas\\$\approx$ 20 Hz};
-\node[box,right=of hp] (lp) {Passa-baixas\\$\approx$ 1 kHz};
+\node[box,right=of amp] (hp) {Passa-altas\\19,4 Hz};
+\node[box,right=of hp] (lp) {Passa-baixas\\993 Hz};
 \node[box,right=of lp] (adc) {ADS1115\\ou ADS1015};
 \node[box,right=8mm of adc] (esp) {ESP32};
 \node[box,below=6mm of esp] (app) {Aplicativo\\(telefone ou PC)};
@@ -73,7 +73,20 @@ Este não é um dispositivo médico e não serve para diagnóstico.
 
 O microfone capta o som do tórax. O sinal é amplificado, passa por um filtro passa-altas e por um filtro passa-baixas, e chega ao conversor. O ESP32 só lê o conversor e envia os valores crus; a filtragem digital, os gráficos, o áudio e as leituras de frequência ficam no aplicativo.
 
-As frequências de corte acima (20 Hz e 1 kHz) são os valores nominais informados pelo grupo e são os usados na simulação. \textbf{O esquemático, os valores dos componentes e o ganho do circuito montado não constam deste documento e devem ser acrescentados pelo grupo}; nenhum valor de componente foi suposto aqui.
+Os valores abaixo foram lidos do guia de soldagem da placa do grupo (``Guia de soldagem: placa do estetoscópio (face simples)'', 01/12/2026):
+\begin{itemize}
+\item três amplificadores operacionais duplos LM358 (amplificação, passa-altas e passa-baixas), alimentados com $\pm$12 V;
+\item passa-altas de 19,4 Hz: duas células em cascata com 82 k$\Omega$ e 100 nF;
+\item passa-baixas de 993 Hz: duas células em cascata com 1,6 k$\Omega$ e 100 nF;
+\item ganhos das células definidos por 1,5 k$\Omega$/10 k$\Omega$ e 12,33 k$\Omega$/10 k$\Omega$ (10 k + 1 k + 1 k + 330 $\Omega$ em série), isto é, 1,15 e 2,23: os valores de um filtro Butterworth de 4\textsuperscript{a} ordem;
+\item condicionamento para o conversor: capacitor de 10 $\mu$F em série, resistor de 1 k$\Omega$, dois diodos de proteção e polarização em 1,65 V (divisor de 10 k$\Omega$ + 10 k$\Omega$, resistor de 47 k$\Omega$);
+\item o sinal entra no pino A0 do conversor; no ESP32-C3, SDA está no IO6, SCL no IO7 e ALERT/RDY no IO4.
+\end{itemize}
+A frequência de corte de cada célula é
+\[ f_c = \frac{1}{2\pi R C} \]
+(a frequência de corte, $f_c$, é igual a um dividido por duas vezes pi vezes a resistência, $R$, vezes a capacitância, $C$). Com 82 k$\Omega$ e 100 nF, $f_c = 19{,}4$ Hz; com 1,6 k$\Omega$ e 100 nF, $f_c = 995$ Hz (o guia indica 993 Hz).
+
+A simulação usou 20 Hz e 1 kHz, Butterworth de 4\textsuperscript{a} ordem, o que corresponde a esse circuito a menos de 3\,\%. \textbf{O ganho total do amplificador e as tolerâncias reais dos componentes não foram medidos}; o esquemático completo deve ser anexado pelo grupo.
 
 \section{Os dois conversores}
 
@@ -253,7 +266,7 @@ Modo coração & completo, na prática & completo \\
 Modo pulmão & medido até 387 Hz; estimado acima & medido inteiro \\
 Leitura de batimentos/min & mesma previsão nos dois: erro mediano perto de 1\,\% & \\
 Leitura de respirações/min & mesma previsão nos dois: erro mediano perto de 3\,\%, com erros grandes ocasionais & \\
-Filtro passa-baixas analógico & recomenda-se baixar para cerca de 350 Hz & 1 kHz serve \\
+Filtro passa-baixas analógico & recomenda-se baixar para cerca de 340 Hz (R31, R32, R41 e R42 de 4,7 k$\Omega$) & 993 Hz serve \\
 Ganho analógico & pouco crítico & pico de pelo menos 0,1 V no conversor \\
 \bottomrule
 \end{tabular}

@@ -7,7 +7,7 @@ await pg.evaluate(()=>{ window.fr=(t,pl)=>{ let x=0; for(const v of pl) x^=v; re
   window.mkInfo=(missed)=>{ const i=new Uint8Array(10), d=new DataView(i.buffer); d.setUint32(0,3300,true); i[4]=11; i[5]=0; i[6]=120; i[7]=5; d.setUint16(8,missed,true); return i; };
   usb=true; serialFeed(fr(0x5B,mkInfo(0))); let seq=0, owed=0, last=performance.now(), ph=0; window.miss=0;
   setInterval(()=>{ const now=performance.now(); owed+=(now-last)/1000*3300; last=now; while(owed>=120){ owed-=120; const p=new Uint8Array(242), d=new DataView(p.buffer); d.setUint16(0,seq++,true);
-    for(let i=0;i<120;i++){ ph+=2*Math.PI*440/3300; d.setUint16(2+2*i,Math.round(1024+800*Math.sin(ph)),true); } serialFeed(fr(0x5A,p)); } },15);
+    for(let i=0;i<120;i++){ ph+=2*Math.PI*440/3300; d.setUint16(2+2*i,Math.round(1024+500*Math.sin(ph)),true); } serialFeed(fr(0x5A,p)); } },15);
   setInterval(()=>serialFeed(fr(0x5B,mkInfo(window.miss))),1000); });
 await pg.click('#bResp'); await pg.waitForTimeout(6000);
 const T=id=>pg.evaluate(i=>document.getElementById(i).textContent,id);

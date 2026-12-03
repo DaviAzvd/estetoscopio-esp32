@@ -35,7 +35,7 @@ O aparelho capta o som do tórax com um microfone, digitaliza com um ADS1015 ou 
 
 \textbf{O que está testado:} todo o aplicativo, em navegador, com sinais de taxa conhecida e com 60 gravações reais de coração e pulmão passadas por um modelo do circuito e do conversor, nas taxas do ADS1115 (860 amostras por segundo) e do ADS1015 (3300).
 
-\textbf{O que não está testado:} o aparelho montado. O firmware não foi compilado nem executado em placa, e nenhuma medida foi feita com o microfone, o circuito e o rádio reais. A Seção~\ref{sec:primeira} traz a lista de verificação para a primeira ligação.
+\textbf{Estado do aparelho em 03/12/2026:} o firmware foi compilado (Arduino IDE 2.3.10, NimBLE-Arduino 2.6.0) e gravado no ESP32-C3 Super Mini; na placa do grupo, o ESP encontrou o ADS1115 (LED apagado). \textbf{O que não está testado:} nenhuma medida de som foi registrada com o microfone, o circuito e o rádio reais; todos os números deste relatório vêm de simulação. A Seção~\ref{sec:primeira} traz a lista de verificação para a primeira ligação.
 
 Este não é um dispositivo médico e não serve para diagnóstico.
 
@@ -364,7 +364,7 @@ Navegadores sem suporte & iPhone e Android sem Web Bluetooth: botão desativado 
 \subsection{O que falta testar}
 
 \begin{itemize}
-\item Compilar e executar o firmware na placa, incluindo a detecção do conversor e a leitura a 3300 amostras por segundo pelo I2C.
+\item Conferir no aparelho a taxa medida e a ausência de conversões perdidas; com um ADS1015, a leitura a 3300 amostras por segundo pelo I2C.
 \item Bluetooth real: alcance, perda de pacotes, reconexão.
 \item Ruído, ganho e saturação do circuito analógico com o microfone real.
 \item Leituras no corpo, comparadas com contagem manual.

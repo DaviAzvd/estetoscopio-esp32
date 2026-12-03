@@ -120,7 +120,7 @@ Lado esquerdo, entre a 5\textsuperscript{a} e a 6\textsuperscript{a} costela, na
 \textbf{Referência manual, ao mesmo tempo que o aplicativo mede.} Coração: sentir o pulso no punho, contar os batimentos em 30 s e multiplicar por 2. Pulmão: contar as respirações (uma inspiração mais uma expiração) em 30 s e multiplicar por 2.
 
 \vfill
-{\footnotesize Posições: foco mitral, escolha clínica usual para a 1\textsuperscript{a} bulha; região anterior superior direita, uma das posições de ausculta pulmonar descritas em Bohadana, Izbicki e Kraman, \emph{N Engl J Med} 2014;370:744--751. O firmware ainda não havia sido compilado nem testado em placa na data desta folha: o passo 1.2 é o primeiro teste.}
+{\footnotesize Posições: foco mitral, escolha clínica usual para a 1\textsuperscript{a} bulha; região anterior superior direita, uma das posições de ausculta pulmonar descritas em Bohadana, Izbicki e Kraman, \emph{N Engl J Med} 2014;370:744--751. O firmware foi compilado e gravado em 03/12/2026; as medidas de som são o que falta registrar.}
 
 \newpage
 
@@ -138,7 +138,7 @@ Lado esquerdo, entre a 5\textsuperscript{a} e a 6\textsuperscript{a} costela, na
 \midrule
 1.1 & Encaixar os módulos na placa: ESP32-C3 com a USB-C para a borda; ADS com o VDD na ponta do furo quadrado. Pelas trilhas: SDA em IO6, SCL em IO7, ALERT/RDY em IO4, ADDR em GND, A0 no sinal. & --- & \\
 1.2 & Gravar o firmware (Arduino IDE, placa \emph{ESP32C3 Dev Module}, \emph{USB CDC On Boot: Enabled}, biblioteca NimBLE-Arduino 2.x). & Compila e grava sem erro. Se houver erro, copiar a mensagem inteira. & \\
-1.3 & Observar o LED da placa. & Apagado. Piscando sem parar = o ESP não achou o ADS (rever SDA, SCL e alimentação). & \\
+1.3 & Observar o LED da placa. & Apagado = o ESP achou o ADS e recebe os pulsos do ALERT/RDY. Piscando sem parar = não achou (rever encaixe, SDA, SCL, ALRT e alimentação). & \\
 1.4 & Fechar o Monitor Serial da Arduino IDE. Abrir o aplicativo, ``Mais opções'', ``Conectar por cabo USB'' e escolher a porta. & Estado ``Conectado por USB''. & \\
 1.5 & Esperar 20 s e ler a linha ``Conversor''. & ``ADS1115'', taxa medida entre 774 e 946 amostras/s, sem aviso em vermelho. & \\
 1.6 & Sem encostar em nada, olhar os gráficos. & Traço quase reto no centro; espectrograma claro. & \\
@@ -150,7 +150,7 @@ Lado esquerdo, entre a 5\textsuperscript{a} e a 6\textsuperscript{a} costela, na
 \end{tabular}
 \end{table}
 
-\textbf{Se aparecer aviso:} ``Sinal saturando'' = ganho alto demais ou pressão excessiva. ``Deixou de ler conversões'' = problema no fio do ALERT/RDY ou no I2C. Traço reto mesmo batendo na campânula = o sinal não está chegando em A0.
+\textbf{Se aparecer aviso:} ``Sinal saturando'' = o sinal encostou em 0 V ou 3,3 V: ganho alto demais ou pressão excessiva. ``Deixou de ler conversões'' = problema no fio do ALERT/RDY ou no I2C. Traço reto mesmo batendo na campânula = o sinal não está chegando em A0. Faixa fixa em 60 Hz no segundo gráfico = interferência da rede elétrica. O volume no fone é automático: em silêncio ouve-se o ruído de fundo amplificado.
 
 \section*{4. Protocolo 2: Bluetooth, no telefone}
 
@@ -186,7 +186,7 @@ Anotar todas as medidas, inclusive as que derem errado. Erro = (leitura $-$ cont
 \begin{table}[H]
 \vspace{-6pt}
 \small
-\renewcommand{\arraystretch}{1.3}
+\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{|p{1.1cm}|p{1.5cm}|p{1.4cm}|p{1.7cm}|p{1.8cm}|p{1.6cm}|p{1.1cm}|p{3.0cm}|}
 \hline
 \textbf{Hora} & \textbf{Ligação} & \textbf{Modo} & \textbf{Taxa medida} & \textbf{Contagem manual} & \textbf{Leitura do app} & \textbf{Erro} & \textbf{Observações} \\ \hline
@@ -194,7 +194,6 @@ Anotar todas as medidas, inclusive as que derem errado. Erro = (leitura $-$ cont
  & USB & Pulmão & & & & & \\ \hline
  & Bluetooth & Coração & & & & & \\ \hline
  & Bluetooth & Pulmão & & & & & \\ \hline
- & & & & & & & \\ \hline
 \end{tabular}
 \end{table}
 

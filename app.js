@@ -264,11 +264,15 @@ function onPacket(dv) {
   pkts++;
   sentSamples += n;
 
+  /* Saturação. Lado de baixo: valor no zero da escala (0 V). Lado de cima: com a entrada
+     em modo simples a escala vai a 4,096 V, mas o circuito é alimentado com 3,3 V e não
+     passa disso; por isso o limite de cima é 80 % da escala (3,28 V), e não o fim dela.   */
   const lim = MID - 3;
+  const limHi = SIGNED ? lim : 0.6 * MID;
   for (let i = 0; i < n; i++) {
     let x = SIGNED ? dv.getInt16(2 + 2 * i, true) : dv.getUint16(2 + 2 * i, true) - MID;
     samples++;
-    if (x <= -lim || x >= lim) {
+    if (x <= -lim || x >= limHi) {
       clip++;
       clipAt = performance.now();
     }
@@ -1022,7 +1026,7 @@ function methods() {
     warn.push(`O ESP deixou de ler ${fmt(missedDelta)} conversões do ADC no último segundo: o som fica distorcido.`);
   }
   if (clip && performance.now() - clipAt < 3000) {
-    warn.push("Sinal saturando o ADC: reduza o ganho ou a pressão do microfone.");
+    warn.push("Sinal saturando (encostou em 0 V ou em 3,3 V): reduza o ganho ou a pressão do microfone.");
   }
   // Taxa medida muito longe da nominal do conversor informado (tolerância do chip: ±10 %)
   if (adcInfo && (ble || usb) && fsSeen && Math.abs(fsSeen - adcInfo.fs) / adcInfo.fs > 0.15) {

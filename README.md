@@ -18,8 +18,8 @@ Estetoscópio digital experimental. Um ESP32 (C3 Super Mini ou DevKit) lê um mi
 
 - **Aplicativo:** testado em navegador com sinais de taxa conhecida e com gravações públicas de coração e pulmão (feitas por terceiros) passadas por um modelo do circuito e do conversor, nas taxas do ADS1115 e do ADS1015.
 - **Todos os números de precisão deste repositório vêm dessa simulação.** São uma previsão, e otimista: a simulação não tem o ruído do microfone, do amplificador nem do contato com a pele.
-- **Firmware:** escrito e revisado, mas ainda não compilado nem executado em placa.
-- **Aparelho montado:** ainda não testado. Nenhuma medida foi feita com o microfone, o circuito e o conversor reais. A ficha para registrar essas medidas está no documento dos conversores.
+- **Firmware:** compilado e gravado no ESP32-C3 Super Mini em 03/12/2026 (Arduino IDE 2.3.10, NimBLE-Arduino 2.6.0). Na placa do grupo, o ESP encontrou o ADS1115 (LED apagado, o que exige resposta no I2C e pulsos no ALERT/RDY).
+- **Aparelho montado:** medidas com som ainda não registradas. Nenhum número deste repositório vem do microfone, do circuito e do conversor reais. A ficha para registrar essas medidas está no documento dos conversores.
 - **Conversor do grupo:** o módulo em mãos é um ADS1115 (marcação `BOGI`). O ADS1015 é a alternativa, se for encontrado.
 
 ## Quem fez o quê
@@ -81,7 +81,7 @@ No Android, "Adicionar à tela inicial" instala o aplicativo, que passa a abrir 
 | Taxa | 3300 amostras/s | 860 amostras/s |
 | Bits em modo simples | 11 | 15 |
 | Banda medida | até 1000 Hz | até 387 Hz; daí a 1000 Hz o espectrograma mostra uma estimativa, hachurada |
-| Filtro analógico de 1 kHz | serve como está | precisa cair para ~350 Hz (capacitores × 2,9) |
+| Passa-baixas analógico (993 Hz na placa) | serve como está | recomenda-se baixar para ~340 Hz: R31, R32, R41 e R42 de 1,6 kΩ para 4,7 kΩ |
 
 ## Resultados dos testes (simulação com gravações públicas)
 

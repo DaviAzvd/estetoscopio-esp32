@@ -88,7 +88,7 @@ Os módulos ``GY-ADS1115/ADS1015'' vêm com qualquer um dos dois chips. O firmwa
 \midrule
 Mostrado no aplicativo & 3300 amostras/s, 11 bits & 860 amostras/s, 15 bits \\
 Banda medida & até 1000 Hz & até 387 Hz (acima, estimativa) \\
-Passa-baixas analógico de 1 kHz & serve como está & baixar para 350 Hz (capacitores $\times$ 2,9) \\
+Passa-baixas analógico de 993 Hz & serve como está & baixar para 340 Hz (R31, R32, R41, R42: 4,7 k$\Omega$) \\
 Cuidado & ganho que ocupe a escala & sem o ajuste do filtro há aliasing \\
 \bottomrule
 \end{tabular}}
@@ -136,7 +136,7 @@ Frequência cardíaca, 3300 amostras/s, 11 bits (ADS1015) & 35 & 32 & 31 & 0,8\,
 
 \section{O que falta testar}
 
-Nada foi medido com o aparelho montado. Faltam: compilar e rodar o firmware (incluindo a detecção do conversor e a leitura a 3300 amostras/s pelo I2C); alcance, perdas e reconexão do Bluetooth real; ruído, ganho e saturação do circuito com o microfone; leituras no corpo contra contagem manual; iPhone.
+O firmware foi compilado e gravado em 03/12/2026 e encontrou o ADS1115 na placa do grupo, mas nenhuma medida de som foi registrada com o aparelho. Faltam: conferir a taxa medida e as conversões perdidas (e, com um ADS1015, a leitura a 3300 amostras/s pelo I2C); alcance, perdas e reconexão do Bluetooth real; ruído, ganho e saturação do circuito com o microfone; leituras no corpo contra contagem manual; iPhone.
 
 \vfill
 {\footnotesize Detalhes, fórmulas e tabelas completas: \texttt{docs/ausculta\_relatorio\_tecnico.pdf}. Código comentado: \texttt{app.js} e o firmware. Programas de teste: pasta \texttt{testes/}.}

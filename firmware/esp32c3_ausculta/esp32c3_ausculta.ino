@@ -52,8 +52,8 @@
                           A5 5B 0A  payload xor   (payload = INFO, 1 vez por segundo)
                           xor = ou-exclusivo de todos os bytes do payload
 
-   ESTADO: este código ainda não foi compilado nem testado em placa. Ao ligar pela
-   primeira vez, siga a lista de verificação de docs/ausculta_instrucoes.pdf.
+   ESTADO: compilado e gravado em 03/12/2026 (Arduino IDE 2.3.10, placa "ESP32C3 Dev Module",
+   NimBLE-Arduino 2.6.0). Ao ligar, o LED apagado indica ADS encontrado e ALERT/RDY pulsando.
    ===================================================================================== */
 
 #include <NimBLEDevice.h>
