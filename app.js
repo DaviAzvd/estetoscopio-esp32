@@ -19,7 +19,7 @@
                                          12. Botões e partida
 
    Os números de desempenho citados nos comentários vêm dos testes descritos em
-   docs/ausculta_documentacao.pdf (25 gravações de pulmão e 33 de coração).
+   docs/ausculta_relatorio_tecnico.pdf (25 gravações de pulmão e 33 de coração).
    ===================================================================================== */
 
 "use strict";
@@ -129,6 +129,8 @@ let DISP, WAVE_N, wave, wi, dispAcc; // forma de onda (até 1000 pontos por segu
 const env = new Float32Array(ENV_N); // envelope RMS circular
 let ei = 0, envCnt = 0, envAcc = 0, sq = 0, sqN = 0, envTick = 0;
 let WIN, NFFT, HOP, KD, COLS, spec, sc, hann, winGain, fbuf, ffill, re, im, specTop;
+// Projeção da banda não medida (ver pushSpec): KM = nº de faixas medidas; ext = dados do ajuste
+let KM, ext;
 let rateNow = null; // frequência mostrada (bpm ou rpm), ou null
 const hist = []; // últimas estimativas, para a mediana
 
@@ -188,7 +190,26 @@ function rebuild() {
   WIN = Math.max(32, Math.min(1024, 2 ** Math.round(Math.log2(M.win * FS))));
   NFFT = Math.max(512, WIN);
   HOP = WIN / 2; // 50 % de sobreposição
-  KD = Math.min(NFFT / 2, Math.floor(Math.min(M.fmax, FS / 2) / (FS / NFFT)));
+  const df = FS / NFFT;
+  KD = Math.min(NFFT / 2, Math.floor(Math.min(M.fmax, FS / 2) / df));
+  KM = KD;
+  ext = null;
+  /* Se a taxa de amostragem não cobre a banda do modo (pulmão com o ADS1115: mede até
+     387 Hz, o modo vai até 1000 Hz), o espectrograma mostra a banda inteira: até KM são
+     faixas medidas; de KM até KD, uma projeção calculada em pushSpec.                   */
+  if (lpEff() < 0.95 * M.lp) {
+    KM = Math.floor(lpEff() / df);
+    KD = Math.floor(M.fmax / df);
+    const k0 = Math.ceil(150 / df);
+    const k1 = Math.min(KM - 1, Math.floor(380 / df));
+    const X = Float32Array.from({ length: KD }, (_, k) => Math.log2(Math.max(1, k) * df));
+    let xMean = 0;
+    for (let k = k0; k <= k1; k++) xMean += X[k];
+    xMean /= k1 - k0 + 1;
+    let sxx = 0;
+    for (let k = k0; k <= k1; k++) sxx += (X[k] - xMean) ** 2;
+    ext = { k0, k1, X, xMean, sxx, y: 0, b: 0, started: false, alpha: 1 - Math.exp(-HOP / FS / 1.0) };
+  }
   COLS = Math.ceil((M.sec * FS) / HOP);
   spec = new Float32Array(COLS * KD).fill(-200);
   sc = 0;
@@ -334,17 +355,51 @@ function pushSpec(x) {
   const base = sc * KD;
   const norm = 1 / (winGain * MID) ** 2;
   let colMax = -200;
-  for (let k = 0; k < KD; k++) {
+  for (let k = 0; k < KM; k++) {
     const db = 10 * Math.log10((re[k] * re[k] + im[k] * im[k]) * norm + 1e-20);
     spec[base + k] = db;
     if (k > 2 && db > colMax) colMax = db;
   }
+  if (ext) projectBand(base);
   // Topo da escala de cinza: sobe rápido com o sinal e desce devagar (0,01 dB por coluna)
   specTop += colMax > specTop ? (colMax - specTop) * 0.3 : -0.01;
 
   sc = (sc + 1) % COLS;
   fbuf.copyWithin(0, HOP);
   ffill = WIN - HOP;
+}
+
+/* Projeção da banda não medida (só no pulmão, quando a taxa não chega a 1 kHz).
+   O som pulmonar normal é ruído de banda larga cujo nível cai de forma aproximadamente
+   linear em dB contra o logaritmo da frequência. Por isso, em cada coluna:
+     1. ajusta-se por mínimos quadrados a reta  nível(dB) = a + b·log2(f)  às faixas
+        medidas entre 150 e 380 Hz (b é a inclinação em dB por oitava, limitada a b <= 0);
+     2. o nível médio e a inclinação são suavizados no tempo (média exponencial de 1 s),
+        porque o espectro de uma janela só é muito ruidoso;
+     3. a reta é prolongada até 1000 Hz.
+   Conferido contra o conteúdo verdadeiro de 25 gravações (as mesmas amostradas a 4 kHz):
+   erro absoluto mediano de 1,1 dB em 400–550 Hz, 2,3 dB em 550–750 Hz e 3,7 dB em
+   750–1000 Hz; na pior gravação, 3,4, 6,8 e 10,1 dB (testes/projecao.mjs).
+   LIMITE: é uma estimativa do ruído de fundo da respiração, não uma medição. Um som que
+   só exista acima de 387 Hz (um sibilo agudo, por exemplo) NÃO aparece. Por isso a região
+   é desenhada hachurada e rotulada, e o áudio e a gravação continuam só com o que foi medido. */
+function projectBand(base) {
+  const e = ext;
+  let yMean = 0;
+  for (let k = e.k0; k <= e.k1; k++) yMean += spec[base + k];
+  yMean /= e.k1 - e.k0 + 1;
+  let sxy = 0;
+  for (let k = e.k0; k <= e.k1; k++) sxy += (e.X[k] - e.xMean) * (spec[base + k] - yMean);
+  const b = Math.min(0, sxy / e.sxx);
+  if (!e.started) {
+    e.y = yMean;
+    e.b = b;
+    e.started = true;
+  } else {
+    e.y += e.alpha * (yMean - e.y);
+    e.b += e.alpha * (b - e.b);
+  }
+  for (let k = KM; k < KD; k++) spec[base + k] = e.y + e.b * (e.X[k] - e.xMean);
 }
 
 /* =====================================================================================
@@ -850,6 +905,35 @@ function drawSpec() {
         line(p, x, Y, x + w, Y, "rgba(47,143,107,.35)", Math.max(1, d * 0.6));
         label(p, f + (f ? "" : " Hz"), x - 5 * d, Math.min(y + h - 6 * d, Math.max(y + 6 * d, Y)), "right", "middle");
       }
+      if (ext) {
+        // Região projetada: véu claro, hachura e rótulo, para nunca ser confundida com medição
+        const yLim = y + h - (KM / KD) * h;
+        g.save();
+        g.beginPath();
+        g.rect(x, y, w, yLim - y);
+        g.clip();
+        g.fillStyle = "rgba(255,255,255,.25)";
+        g.fillRect(x, y, w, yLim - y);
+        g.strokeStyle = "rgba(47,143,107,.45)";
+        g.lineWidth = Math.max(1, d * 0.7);
+        g.beginPath();
+        for (let X = x - h; X < x + w; X += 9 * d) {
+          g.moveTo(X, yLim);
+          g.lineTo(X + (yLim - y), y);
+        }
+        g.stroke();
+        g.restore();
+        g.setLineDash([5 * d, 4 * d]);
+        line(p, x, yLim, x + w, yLim, "#000", d);
+        g.setLineDash([]);
+        const text = `acima de ${fmt(lpEff())} Hz: estimativa, não medição`;
+        g.font = `${11 * d}px "Helvetica Neue",Helvetica,Arial,sans-serif`;
+        g.fillStyle = "#fff";
+        g.fillRect(x + 4 * d, y + 4 * d, g.measureText(text).width + 8 * d, 16 * d);
+        label(p, text, x + 8 * d, y + 12 * d, "left", "middle");
+        g.fillStyle = "#000";
+        g.fillText(text, x + 8 * d, y + 12 * d);
+      }
       g.strokeStyle = "#000";
       g.lineWidth = d;
       g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
@@ -922,14 +1006,14 @@ function methods() {
     `Método: ${fmt(FS)} amostras/s, ${BITS} bits; filtro Butterworth de 4ª ordem, ` +
     `${M.hp} a ${fmt(lpEff())} Hz; espectrograma com janela de Hann de ` +
     `${fmt((1000 * WIN) / FS)} ms e 50 % de sobreposição.` +
+    (ext
+      ? ` Com ${fmt(FS)} amostras/s mede-se até ${fmt(lpEff())} Hz; daí até ${M.fmax} Hz o espectrograma mostra uma projeção (reta de mínimos quadrados do nível em dB contra o log da frequência, de 150 a 380 Hz, média de 1 s). Sons que só existem acima de ${fmt(lpEff())} Hz não aparecem.`
+      : "") +
     (on ? ` Recebido: ${fmt(sps)} amostras/s, ${fmt(lossPct, 1)} % de pacotes perdidos.` : "");
 
   const warn = [];
   if (missedDelta > 0.01 * FS && performance.now() - missedAt < 3000) {
     warn.push(`O ESP deixou de ler ${fmt(missedDelta)} conversões do ADC no último segundo: o som fica distorcido.`);
-  }
-  if (lpEff() < 0.95 * M.lp) {
-    warn.push(`Com ${fmt(FS)} amostras/s o app enxerga até ${fmt(lpEff())} Hz; o que estiver acima disso não é captado.`);
   }
   if (clip && performance.now() - clipAt < 3000) {
     warn.push("Sinal saturando o ADC: reduza o ganho ou a pressão do microfone.");

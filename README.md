@@ -4,7 +4,9 @@ Estetoscópio digital experimental. Um ESP32 (C3 Super Mini ou DevKit) lê um mi
 
 **Aplicativo:** https://daviazvd.github.io/estetoscopio-esp32/
 
-**Documentação (funcionamento, montagem e testes):** [docs/ausculta_documentacao.pdf](docs/ausculta_documentacao.pdf)
+**Instruções (2 páginas):** [docs/ausculta_instrucoes.pdf](docs/ausculta_instrucoes.pdf)
+
+**Relatório técnico (fórmulas, tabelas completas dos testes):** [docs/ausculta_relatorio_tecnico.pdf](docs/ausculta_relatorio_tecnico.pdf)
 
 > Projeto acadêmico (Engenharia Elétrica, UFMG). Não é dispositivo médico e não deve ser usado para diagnóstico.
 
@@ -12,7 +14,7 @@ Estetoscópio digital experimental. Um ESP32 (C3 Super Mini ou DevKit) lê um mi
 
 - **Aplicativo:** testado em navegador com sinais de taxa conhecida e com 60 gravações reais passadas por um modelo do circuito e do conversor, nas taxas do ADS1115 e do ADS1015.
 - **Firmware:** escrito e revisado, mas ainda não compilado nem executado em placa.
-- **Aparelho montado:** ainda não testado. A lista de verificação da primeira ligação está na documentação.
+- **Aparelho montado:** ainda não testado. A lista de verificação da primeira ligação está nas instruções.
 
 ## O que o aplicativo faz
 
@@ -48,7 +50,7 @@ No Android, "Adicionar à tela inicial" instala o aplicativo, que passa a abrir 
 | `index.html`, `estilo.css`, `app.js` | O aplicativo. Todo o processamento está em `app.js`, comentado seção por seção. |
 | `sw.js`, `manifest.json`, `icon*` | Instalação na tela inicial e uso sem internet. |
 | `firmware/esp32c3_ausculta/` | Firmware (Arduino). Instruções de gravação e ligação no cabeçalho do arquivo. |
-| `docs/` | Documentação em PDF (com o fonte LaTeX) e QR code. |
+| `docs/` | Instruções (2 páginas), relatório técnico, fontes LaTeX e QR code. |
 | `testes/` | Programas de teste e resultados. |
 | `.github/workflows/pages.yml` | Publica o aplicativo no GitHub Pages a cada envio para `main`. |
 
@@ -68,7 +70,7 @@ No Android, "Adicionar à tela inicial" instala o aplicativo, que passa a abrir 
 |---|---|---|
 | Taxa | 3300 amostras/s | 860 amostras/s |
 | Bits em modo simples | 11 | 15 |
-| Frequência máxima vista pelo aplicativo | 1000 Hz | 387 Hz |
+| Banda medida | até 1000 Hz | até 387 Hz; daí a 1000 Hz o espectrograma mostra uma estimativa, hachurada |
 | Filtro analógico de 1 kHz | serve como está | precisa cair para ~350 Hz (capacitores × 2,9) |
 
 ## Resultados dos testes
@@ -80,7 +82,9 @@ No Android, "Adicionar à tela inicial" instala o aplicativo, que passa a abrir 
 | Respiratória, na taxa e resolução do ADS1015 | 25 | 25 | 18 | 3,3 % |
 | Cardíaca, na taxa e resolução do ADS1015 | 35 | 32 | 31 | 0,8 % |
 
-Gravações passadas por um modelo do circuito; as duas primeiras linhas a 860 amostras por segundo (ADS1115). Método, tabelas completas, testes funcionais e o que falta testar: ver a documentação.
+**Estimativa acima de 387 Hz** (ADS1115, pulmão): o nível do espectro medido de 150 a 380 Hz é prolongado até 1000 Hz por uma reta de mínimos quadrados (dB contra log da frequência). Contra o conteúdo verdadeiro das 25 gravações, o erro absoluto mediano foi de 1,1 dB (400–550 Hz), 2,3 dB (550–750 Hz) e 3,7 dB (750–1000 Hz). É uma estimativa do fundo da respiração: um som que só exista acima de 387 Hz não aparece.
+
+Gravações passadas por um modelo do circuito; as duas primeiras linhas a 860 amostras por segundo (ADS1115). Método, tabelas completas, testes funcionais e o que falta testar: ver o relatório técnico.
 
 ## Referências
 

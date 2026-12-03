@@ -11,6 +11,7 @@ Os testes rodam o aplicativo real em um Chrome automatizado (Playwright) e entre
 | `taxa_real.mjs` | Conversor simulado fora da taxa nominal: o aplicativo deve medir e corrigir. |
 | `perda_de_pacotes.mjs` | 10 % de perda: a taxa medida não pode mudar. |
 | `ads1015.mjs` | ADS1015 simulado pelo USB: configuração de 3300 amostras/s e 11 bits, áudio e aviso de conversões não lidas. |
+| `projecao.mjs`, `projecao.json` | Compara a banda de 387 a 1000 Hz estimada pelo app (a 860 amostras/s) com a medida na mesma gravação a 4000 amostras/s. |
 | `resultados.json` | Resultado da última execução de `gravacoes_reais.mjs`. |
 
 ## Como repetir

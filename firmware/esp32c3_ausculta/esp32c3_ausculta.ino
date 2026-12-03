@@ -53,7 +53,7 @@
                           xor = ou-exclusivo de todos os bytes do payload
 
    ESTADO: este código ainda não foi compilado nem testado em placa. Ao ligar pela
-   primeira vez, siga a lista de verificação de docs/ausculta_documentacao.pdf.
+   primeira vez, siga a lista de verificação de docs/ausculta_instrucoes.pdf.
    ===================================================================================== */
 
 #include <NimBLEDevice.h>

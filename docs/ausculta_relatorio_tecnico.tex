@@ -102,6 +102,12 @@ L_k = 10\log_{10}\frac{|X_k|^{2}}{(G\,V_{FE})^{2}}
 \]
 Em palavras: o nível $L_k$ da frequência de índice $k$ é dez vezes o logaritmo decimal do quadrado do módulo da componente $X_k$ da transformada, dividido pelo quadrado do produto entre o ganho $G$ da janela e o valor de fundo de escala $V_{FE}$ do conversor. Zero decibel corresponde a uma senoide que ocupa toda a faixa do conversor.
 
+\paragraph{Projeção da banda não medida (só com o ADS1115, no modo pulmão).} Com 860 amostras por segundo mede-se até 387 Hz, e o modo pulmão vai até 1000 Hz. O som pulmonar normal é ruído de banda larga cujo nível cai de forma aproximadamente linear em decibéis contra o logaritmo da frequência. Em cada coluna do espectrograma ajusta-se, por mínimos quadrados, a reta
+\[
+L(f) = a + b\,\log_2 f
+\]
+às faixas medidas entre 150 e 380 Hz, e ela é prolongada até 1000 Hz. Em palavras: o nível $L$, em decibéis, na frequência $f$, é o coeficiente linear $a$ mais a inclinação $b$ (em decibéis por oitava, limitada a valores não positivos) vezes o logaritmo na base dois da frequência. O nível médio e a inclinação são suavizados no tempo com média exponencial de 1 s. A região projetada é desenhada hachurada e rotulada como estimativa; o áudio e a gravação contêm só o que foi medido. Um som que só exista acima de 387 Hz, como um sibilo agudo, não aparece: a projeção estima o fundo da respiração, não mede.
+
 \paragraph{4. Frequência cardíaca.} Autocorrelação do logaritmo do envelope em janela de 10 s:
 \[
 r(\ell) = \frac{\dfrac{1}{W-\ell}\displaystyle\sum_{i=1}^{W-\ell} z_i\,z_{i+\ell}}{\dfrac{1}{W}\displaystyle\sum_{i=1}^{W} z_i^{2}}
@@ -149,7 +155,7 @@ ADS1015 e ADS1115 têm a mesma pinagem, o mesmo endereço e os mesmos registrado
 Marcação no chip & BRPI & BOGI \\
 Taxa máxima \cite{ads} & 3300 amostras/s & 860 amostras/s \\
 Bits (em modo simples) & 12 (11) & 16 (15) \\
-Frequência máxima vista pelo aplicativo & 1000 Hz & 387 Hz \\
+Frequência máxima medida pelo aplicativo & 1000 Hz & 387 Hz (até 1000 Hz por projeção) \\
 Menor frequência que rebate para a banda & 2300 Hz & 473 Hz \\
 Atenuação do passa-baixas de 1 kHz nesse ponto & 28,9 dB & 0,0 dB \\
 Troca de capacitores do filtro & não & sim (Seção~\ref{sec:filtro}) \\
@@ -262,7 +268,7 @@ Erro de aliasing, passa-baixas em 350 Hz, mediana (pior) & $-34$ dB ($-24$ dB) &
 
 A energia é medida entre o limite inferior do modo e 1 kHz (pulmão) ou 400 Hz (coração). O erro de aliasing é a energia da diferença entre o sinal amostrado e o mesmo sinal amostrado após um filtro ideal, relativa à energia do sinal, dentro da banda do modo.
 
-Conclusão: 860 amostras por segundo captam quase toda a energia do som cardíaco e do som pulmonar normal. O que não é captado, e nenhum processamento recupera, são componentes acima de cerca de 390 Hz, como sibilos e crepitações agudos. O filtro de 1 kHz precisa ser ajustado (Seção~\ref{sec:filtro}).
+Conclusão: 860 amostras por segundo captam quase toda a energia do som cardíaco e do som pulmonar normal. O que não é captado são componentes acima de cerca de 390 Hz: o fundo da respiração nessa região pode ser estimado (Seção~\ref{sec:proj}), mas eventos como sibilos e crepitações agudos não são recuperados por nenhum processamento. O filtro de 1 kHz precisa ser ajustado (Seção~\ref{sec:filtro}).
 
 \subsection{Frequência respiratória e cardíaca}\label{sec:freq}
 
@@ -306,6 +312,24 @@ Lateral esquerda & 3 & 1 & 17,5\,\% & 34,8\,\% \\
 \end{center}
 
 O aplicativo usa uma posição por modo. Para o pulmão, a frente direita: entre as posições com três ou mais gravações, teve o menor erro mediano e nenhum erro grosseiro. A amostra é pequena e vem de outro estetoscópio; é um indício, não uma prova. Para o coração, a base não informa a posição de cada gravação; o foco mitral foi adotado por ser a escolha clínica usual, sem medida própria de precisão.
+
+\subsection{Projeção da banda de 387 a 1000 Hz}\label{sec:proj}
+
+Cada gravação de pulmão foi entregue ao aplicativo duas vezes: a 860 amostras por segundo (em que a banda alta é projetada) e a 4000 (em que é medida). A diferença entre o nível projetado e o medido, nos trechos com som, foi:
+
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Faixa & Erro absoluto mediano & Viés mediano & Pior gravação \\
+\midrule
+400 a 550 Hz & 1,1 dB & $-0,3$ dB & 3,4 dB \\
+550 a 750 Hz & 2,3 dB & $-1,0$ dB & 6,8 dB \\
+750 a 1000 Hz & 3,7 dB & $-2,1$ dB & 10,1 dB \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+O erro cresce com a distância da banda medida, como se espera de uma extrapolação. Sem a inclinação (repetindo o nível de 280 a 380 Hz), o erro seria de 7, 12 e 16 dB. As 25 gravações são de sujeitos saudáveis; em sons com componentes tonais agudos a projeção não se aplica.
 
 \subsection{Testes funcionais do aplicativo}
 

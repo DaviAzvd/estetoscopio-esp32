@@ -1,0 +1,144 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=1.6cm,top=1.4cm,bottom=1.4cm]{geometry}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage[none]{hyphenat}
+\raggedright
+\pagestyle{empty}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt,leftmargin=1.4em}
+\titleformat{\section}{\normalsize\bfseries}{\thesection.}{0.4em}{}
+\titlespacing*{\section}{0pt}{7pt}{2pt}
+\newcommand{\app}{\url{https://daviazvd.github.io/estetoscopio-esp32/}}
+
+\begin{document}
+
+\begin{minipage}[c]{0.8\textwidth}
+{\LARGE\bfseries Ausculta}\quad{\large instruções de uso e montagem}\\[3pt]
+Estetoscópio digital com ESP32 e ADS1015 ou ADS1115. O ESP32 envia o som cru por Bluetooth ou USB; o aplicativo web toca, mostra, grava e estima a frequência cardíaca ou respiratória.\\[2pt]
+\textbf{Aplicativo:} \app\\
+Projeto acadêmico (Engenharia Elétrica, UFMG). Não é dispositivo médico.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.15\textwidth}\raggedleft
+\includegraphics[width=\textwidth]{qr-app.png}
+\end{minipage}
+
+\section{Ligação}
+
+{\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Módulo ADS & ESP32-C3 Super Mini & ESP32 DevKit \\
+\midrule
+VDD, GND & 3V3, GND & 3V3, GND \\
+SDA, SCL & GPIO5, GPIO6 & GPIO21, GPIO22 \\
+ALERT/RDY (obrigatório) & GPIO7 & GPIO19 \\
+ADDR & GND & GND \\
+A0 & \multicolumn{2}{l}{saída do circuito analógico, polarizada em metade de VDD (cerca de 1,65 V)} \\
+\bottomrule
+\end{tabular}}
+
+\section{Gravar o firmware}
+
+Arquivo \texttt{firmware/esp32c3\_ausculta/esp32c3\_ausculta.ino}, o mesmo para as duas placas e os dois conversores.
+\begin{enumerate}
+\item Arduino IDE 2: instalar a placa ``esp32'' (Espressif, versão 3) e a biblioteca ``NimBLE-Arduino'' (versão 2).
+\item Escolher ``ESP32C3 Dev Module'' com ``USB CDC On Boot: Enabled'' (Super Mini) ou ``ESP32 Dev Module'' (DevKit).
+\item Carregar. Se não entrar em gravação: segurar BOOT, apertar RESET, soltar BOOT e carregar de novo.
+\end{enumerate}
+LED da placa: aceso = celular conectado; piscando sem parar = o conversor não respondeu.
+
+\section{Conectar e usar}
+
+\begin{enumerate}
+\item No Chrome do Android (ou Chrome/Edge do computador), abrir o endereço acima ou o QR code.
+\item Tocar em \textbf{Conectar ao estetoscópio} e escolher \texttt{Ausculta-C3}. No computador também há ``Conectar por cabo USB'' em ``Mais opções''.
+\item Escolher \textbf{Coração} ou \textbf{Pulmão}. A tela mostra onde apoiar o microfone: foco mitral ou frente direita.
+\item \textbf{Ouvir} (com fones) toca o som filtrado. \textbf{Gravar} salva em WAV o sinal cru.
+\item No Android, ``Adicionar à tela inicial'' instala o aplicativo, que passa a abrir sem internet.
+\end{enumerate}
+iPhone: Safari e Chrome não dão Bluetooth a páginas; usar um navegador com Web Bluetooth, como o Bluefy.
+
+\section{Como ler a tela}
+
+\begin{itemize}
+\item \textbf{Som ao longo do tempo:} forma de onda em papel quadriculado. Conferir a frequência contando: batimentos em 10 s vezes 6, ou respirações em 30 s vezes 2.
+\item \textbf{Frequências ao longo do tempo:} espectrograma com o mesmo eixo de tempo; mais escuro = mais intenso.
+\item \textbf{Área hachurada} (só pulmão com ADS1115): acima de 387 Hz o aplicativo não mede; mostra uma estimativa do fundo da respiração, prolongando a queda do espectro medido. Um som que só exista ali, como um sibilo agudo, não aparece.
+\item \textbf{Linha de método:} taxa, bits e filtro em uso, taxa e perda realmente medidas.
+\item \textbf{Avisos em vermelho:} saturação, perda de pacotes acima de 2\,\% ou conversões não lidas pelo ESP32.
+\end{itemize}
+
+\section{Qual conversor está na placa}
+
+Os módulos ``GY-ADS1115/ADS1015'' vêm com qualquer um dos dois chips. O firmware detecta sozinho, pela taxa de conversão, e a linha de método mostra o resultado. No chip: marcação \texttt{BRPI} = ADS1015; \texttt{BOGI} = ADS1115.
+
+{\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & ADS1015 & ADS1115 \\
+\midrule
+Mostrado no aplicativo & 3300 amostras/s, 11 bits & 860 amostras/s, 15 bits \\
+Banda medida & até 1000 Hz & até 387 Hz (acima, estimativa) \\
+Passa-baixas analógico de 1 kHz & serve como está & baixar para 350 Hz (capacitores $\times$ 2,9) \\
+Cuidado & ganho que ocupe a escala & sem o ajuste do filtro há aliasing \\
+\bottomrule
+\end{tabular}}
+
+\newpage
+
+\section{Primeira ligação: lista de verificação}
+
+Fazer na ordem; cada passo isola uma parte.
+\begin{enumerate}
+\item \textbf{Aplicativo sozinho.} ``Mais opções'' $\rightarrow$ ``Autoteste''. Esperado: 60 bpm e uma faixa em 100 Hz.
+\item \textbf{Compilar e gravar.} Este passo ainda não foi feito por quem escreveu o firmware; um erro de compilação, se houver, estará nas chamadas da biblioteca NimBLE ou da porta serial.
+\item \textbf{USB primeiro} (computador, ``Conectar por cabo USB''). Esperado na linha de método: 3300 amostras/s e 11 bits, ou 860 e 15 bits; ``Recebido'' dentro de $\pm10\,\%$ disso; 0\,\% de perda. LED piscando e nada chegando: ALERT/RDY desligado, ou SDA e SCL trocados.
+\item \textbf{Repouso.} Sem som, traço perto de zero e nenhum aviso de saturação. Se saturar: polarização fora de metade de VDD ou ganho alto demais.
+\item \textbf{Sinal.} Bater de leve no microfone: pulsos nos dois gráficos, no mesmo instante.
+\item \textbf{Taxa.} Após uns 20 s o aplicativo pode avisar ``Taxa real medida''. É previsto: o oscilador do conversor tem tolerância de $\pm10\,\%$.
+\item \textbf{Tom conhecido.} Tocar 200 Hz perto do microfone (gerador de tons no celular): a faixa deve aparecer em 200 Hz.
+\item \textbf{Bluetooth.} Repetir os passos 3 a 5 pelo celular.
+\item \textbf{No corpo.} Comparar a leitura com a contagem manual do pulso ou das respirações no mesmo intervalo.
+\end{enumerate}
+
+\section{O que foi testado}
+
+Aplicativo em navegador automatizado, recebendo gravações reais (pulmão: base ICBHI 2017, sujeitos saudáveis, ciclos anotados por especialistas; coração: base PASCAL, referência por dois métodos concordantes) passadas por um modelo do circuito e do conversor.
+
+{\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Leitura & Gravações & Com leitura & Erro até 10\,\% & Erro mediano \\
+\midrule
+Frequência respiratória, 860 amostras/s (ADS1115) & 25 & 25 & 19 & 3,3\,\% \\
+Frequência respiratória, 3300 amostras/s, 11 bits (ADS1015) & 25 & 25 & 18 & 3,3\,\% \\
+Frequência cardíaca, 860 amostras/s (ADS1115) & 35 & 32 & 30 & 1,1\,\% \\
+Frequência cardíaca, 3300 amostras/s, 11 bits (ADS1015) & 35 & 32 & 31 & 0,8\,\% \\
+\bottomrule
+\end{tabular}}
+
+\begin{itemize}
+\item As três gravações cardíacas sem leitura têm pouco mais de 10 s, menos do que o método exige.
+\item \textbf{Estimativa acima de 387 Hz} (ADS1115, pulmão), comparada com o conteúdo verdadeiro das mesmas 25 gravações: erro absoluto mediano de 1,1 dB em 400 a 550 Hz, 2,3 dB em 550 a 750 Hz e 3,7 dB em 750 a 1000 Hz; na pior gravação, 3,4, 6,8 e 10,1 dB.
+\item \textbf{Com 860 amostras/s}, 98\,\% (mediana) da energia do som pulmonar entre 100 e 1000 Hz está abaixo de 387 Hz. Com o filtro analógico em 1 kHz o erro de aliasing é de $-18$ dB (mediana); com 350 Hz, $-34$ dB.
+\item \textbf{Posição do pulmão:} na frente direita, 6 de 7 gravações ficaram com erro até 10\,\% (mediano 3,0\,\%), o melhor entre as posições com três ou mais gravações. A amostra é pequena: é um indício. A posição do coração segue a prática clínica, sem medida própria.
+\item \textbf{Funcionais:} autoteste (60 bpm, 100,8 Hz); áudio a 860 e a 3300 amostras/s; taxa real (conversor simulado a 946/s declarando 860: corrigido para 945); 10\,\% de perda de pacotes sem alterar a taxa medida; leitor de quadros USB com lixo e quadro corrompido.
+\end{itemize}
+
+\section{O que falta testar}
+
+Nada foi medido com o aparelho montado. Faltam: compilar e rodar o firmware (incluindo a detecção do conversor e a leitura a 3300 amostras/s pelo I2C); alcance, perdas e reconexão do Bluetooth real; ruído, ganho e saturação do circuito com o microfone; leituras no corpo contra contagem manual; iPhone.
+
+\vfill
+{\footnotesize Detalhes, fórmulas e tabelas completas: \texttt{docs/ausculta\_relatorio\_tecnico.pdf}. Código comentado: \texttt{app.js} e o firmware. Programas de teste: pasta \texttt{testes/}.}
+
+\end{document}
