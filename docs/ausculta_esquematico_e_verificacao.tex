@@ -1,0 +1,181 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=1.6cm]{geometry}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{pdflscape}
+\usepackage{amsmath}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+\titleformat*{\section}{\large\bfseries}
+\usepackage[hidelinks]{hyperref}
+\usepackage[none]{hyphenat}
+\raggedright
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=*}
+\renewcommand{\arraystretch}{1.12}
+\pagestyle{plain}
+\begin{document}
+
+{\LARGE\textbf{Ausculta: esquemático e verificação do projeto}}\\[2pt]
+{\small Estetoscópio digital, Grupo 2, EEE025 UFMG \hfill 3 de dezembro de 2026}
+
+\vspace{2pt}\hrule\vspace{6pt}
+
+\textbf{Resumo.} O esquemático foi reconstruído a partir da imagem do cobre da placa, e não de suposição. \textbf{Nenhum erro de ligação foi encontrado no projeto}: as 172 ilhas formam o circuito esperado. A simulação confirma os ganhos e os cortes calculados. Foram encontrados \textbf{quatro pontos fracos de projeto} e uma explicação provável para o ESP32-C3 parar de responder quando encaixado (Seção 5). Tudo aqui se refere ao \emph{projeto}; a placa montada não foi medida.
+
+\section*{1. Como o esquemático foi obtido}
+\begin{enumerate}
+\item \textbf{Posição e nome de cada ilha:} lidos do mapa do \emph{Guia de soldagem} (Bruno, 1/12/2026) e levados para a imagem do cobre por uma transformação afim ajustada em 158 furos (erro mediano de 0,4 pixel). As 172 ilhas nomeadas têm furo correspondente no cobre.
+\item \textbf{Ligações:} componentes conexos do cobre na imagem do layout (preto = cobre). Cada ilha recebe a rede do cobre que a envolve. Depois entram os 12 jumpers da tabela do guia.
+\item \textbf{Valores:} os do guia.
+\item \textbf{Estado representado:} conversor interno do ESP32-C3; o JP4 liga a rede AIN0 ao IO4 (J4 pino 4) em vez do A0 do J3.
+\end{enumerate}
+Arquivos, na pasta \texttt{hardware/} do repositório: \texttt{extrai\_netlist\_do\_cobre.py}, \texttt{netlist.py}, \texttt{netlist\_atual.json}, \texttt{estetoscopio.kicad\_sch} (KiCad 7 ou mais novo), \texttt{estetoscopio.cir} (SPICE), \texttt{simula.py}, \texttt{resultados\_simulacao.json}, \texttt{desenha\_esquematico.py}, \texttt{confere\_esquematico.py}.
+
+\begin{landscape}
+\thispagestyle{empty}
+\begin{center}
+\includegraphics[width=\linewidth,height=0.88\textheight,keepaspectratio]{figuras/esquematico.pdf}
+
+{\small \textbf{Figura 1.} Esquemático do circuito analógico até o ESP32-C3. Cada peça desenhada foi conferida contra a netlist extraída do cobre pelo próprio programa que gera o desenho (53 peças, nenhuma divergência). Os números sob o nome do amp-op são os pinos do LM358 (entrada $+$, entrada $-$, saída).}
+\end{center}
+\end{landscape}
+
+\section*{2. Lista de ligações (netlist)}
+Formato: peça.pino. Nas peças de dois terminais, o pino 1 é o furo de baixo no desenho do guia (no diodo, o catodo; no COUT1, o positivo). Conectores: J1 (1 MIC+, 2 GND); J2 (1 +12 V, 2 GND, 3 $-$12 V); J3 (1 VDD a 10 A3); J4 (1 5V, 2 GND, 3 3V3, 4 IO4, 5 IO3, 6 IO2, 7 IO1, 8 IO0); J5 (1 IO5, 2 IO6, 3 IO7, 4 IO8, 5 IO9, 6 IO10, 7 IO20, 8 IO21).
+
+{\small
+\begin{longtable}{@{}lp{14.6cm}@{}}
+\toprule
+Rede & Pinos \\
+\midrule
+\endhead
++12V & CD1.1, CD3.1, CD5.1, J2.1, U1.8, U2.8, U3.8 \\
++3V3 & D1.1, J3.1, J4.3, R1.1, RBIAS1.1 \\
+-12V & CD2.1, CD4.1, CD6.1, J2.3, U1.4, U2.4, U3.4 \\
+AIN0 & D1.2, D2.1, J3.6, J4.4, RPOL1.1, RS1.2, TP7.1 \\
+AMP & C11.1, RV1.3, TP2.1, U3.7 \\
+COUT\_RS & COUT1.1, RS1.1 \\
+GND & C32.2, C42.2, CD1.2, CD2.2, CD3.2, CD4.2, CD5.2, CD6.2, CG1.2, CREF1.2, D2.2, J1.2, J2.2, J3.2, J3.5, J4.2, R12.2, R2.2, R22.2, R3.2, R4.2, RA1.2, RA2.2, RA3.2, RA4.2, TP10.1, TP9.1 \\
+HP1\_A & C11.2, C12.1, R11.1 \\
+HP1\_B & C12.2, R12.1, U1.3 \\
+HP1\_FB & RA1.1, RB1.2, U1.2 \\
+HP2\_A & C21.2, C22.1, R21.1 \\
+HP2\_B & C22.2, R22.1, U1.5 \\
+HP2\_FB & RA2.1, RB24.2, U1.6 \\
+IO6\_SDA & J3.4, J5.2 \\
+IO7\_SCL & J3.3, J5.3 \\
+LP1\_A & C31.1, R31.2, R32.1 \\
+LP1\_B & C32.1, R32.2, U2.3 \\
+LP1\_FB & RA3.1, RB3.2, U2.2 \\
+LP2\_A & C41.1, R41.2, R42.1 \\
+LP2\_B & C42.1, R42.2, U2.5 \\
+LP2\_FB & RA4.1, RB44.2, U2.6 \\
+MIC & C1.1, J1.1, RBIAS1.2, TP1.1 \\
+PA & R21.2, R31.1, RB21.1, TP4.1, U1.7 \\
+PA1 & C21.1, R11.2, RB1.1, TP3.1, U1.1 \\
+PB & C41.2, COUT1.2, RB41.1, TP6.1, U2.7 \\
+PB1 & C31.2, R41.1, RB3.1, TP5.1, U2.1 \\
+PRE & CF1.1, RF1.1, U3.1, U3.5 \\
+RB2\_1 & RB21.2, RB22.1 \\
+RB2\_2 & RB22.2, RB23.1 \\
+RB2\_3 & RB23.2, RB24.1 \\
+RB4\_1 & RB41.2, RB42.1 \\
+RB4\_2 & RB42.2, RB43.1 \\
+RB4\_3 & RB43.2, RB44.1 \\
+RG\_CG & CG1.1, RG1.2 \\
+U3B\_INN & R4.1, RV1.1, RV1.2, U3.6 \\
+U3\_INN & CF1.2, RF1.2, RG1.1, U3.2 \\
+U3\_INP & C1.2, R3.1, U3.3 \\
+VREF & CREF1.1, J3.8, R1.2, R2.1, RPOL1.2, TP8.1 \\
+\bottomrule
+\end{longtable}}
+Pinos sem ligação no projeto: J3.10, J3.7, J3.9, J4.1, J4.5, J4.6, J4.7, J4.8, J5.1, J5.4, J5.5, J5.6, J5.7, J5.8. O 5V do ESP (J4 pino 1) não é usado pela placa.
+
+\section*{3. Verificações feitas}
+\textbf{Regras elétricas sobre a netlist (programa \texttt{netlist.py}): 0 erros, 0 avisos.} Foram conferidos: todos os pinos de todas as peças presentes; nenhuma peça com os dois terminais na mesma rede; nenhum pino solto fora dos conectores; alimentação e desacoplamento dos três LM358; nenhuma saída de amp-op em conflito; caminho de corrente contínua em todas as entradas dos amp-ops; polaridade do COUT1 (positivo do lado do RS1, onde a tensão contínua é maior: correto) e dos diodos (D1: catodo no 3,3 V; D2: anodo no GND: correto).
+
+\textbf{Arquivo do KiCad.} O arquivo \texttt{estetoscopio.kicad\_sch} foi lido de volta por uma biblioteca independente (kiutils) e a ligação de cada pino foi reconstruída pela geometria: 172 pinos, nenhuma diferença em relação à netlist. O estilo é por rótulos: pinos com o mesmo nome de rede estão ligados. \textbf{O arquivo não foi aberto no KiCad}, porque o programa não está disponível no ambiente em que foi gerado; se o KiCad acusar algum problema ao abrir, a Figura 1 e a netlist continuam valendo.
+
+\textbf{Simulação em pequenos sinais (programa \texttt{simula.py}).} Modelo do LM358 com ganho de malha aberta de 100 dB e produto ganho-banda de 1 MHz (valor típico; a peça real varia); diodos cortados; fonte ideal no lugar do microfone.
+
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Ponto & MIC & PRE & AMP & PA1 & PA & PB1 & PB & AIN0 \\
+\midrule
+Ganho em 200 Hz & 1 & 20,6 & 20,6 & 23,5 & 52,8 & 59,0 & 135,6 & 132,7 \\
+mV pico a pico para 10 mV na entrada & 10 & 206 & 206 & 235 & 528 & 590 & 1356 & 1328 \\
+\bottomrule
+\end{tabular}
+
+\begin{tabular}{@{}lr@{}}
+\toprule
+Grandeza simulada & Valor \\
+\midrule
+Corte do passa-altas ($-$3 dB, PA/AMP) & 19,4 Hz \\
+Corte do passa-baixas ($-$3 dB, PB/PA) & 993 Hz \\
+Banda da cadeia inteira (AIN0/MIC) & 19,4 a 971 Hz \\
+Ondulação máxima na banda de passagem & 0,13 \% \\
+Perda em 993 Hz causada pelo LM358 real, comparado ao amp-op ideal & 0,6 \% \\
+\bottomrule
+\end{tabular}
+
+Resposta em AIN0, em \% do valor em 200 Hz:
+
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Frequência (Hz) & 10 & 19,4 & 50 & 200 & 500 & 800 & 993 & 1500 & 2000 \\
+\midrule
+Simulado & 7 & 70 & 100 & 100 & 99 & 90 & 68 & 17 & 5 \\
+\bottomrule
+\end{tabular}
+
+\textbf{Tolerância das peças} (300 montagens sorteadas, resistores $\pm$5\,\%, capacitores $\pm$10\,\%; faixa do 5\textsuperscript{o} ao 95\textsuperscript{o} percentil): ganho total de 122 a 144 vezes; corte do passa-altas de 17,5 a 22,2 Hz; corte do passa-baixas de 841 a 1144 Hz. Um corte medido dentro dessas faixas é normal.
+
+\textbf{Dobramento de frequências (aliasing) com amostragem a 4000 Hz:} o que entra em 3000 Hz aparece em 1000 Hz atenuado 41 dB; em 3500 Hz, 47 dB; em 3900 Hz, 52 dB. O filtro é suficiente para o conversor interno.
+
+\section*{4. Pontos fracos de projeto encontrados}
+\begin{enumerate}
+\item \textbf{A alimentação do microfone vem direto do 3,3 V do ESP, sem filtro.} O RBIAS1 liga a rede +3V3 à rede MIC. Qualquer ruído no 3,3 V entra no microfone e é amplificado junto com o som. Simulado, com o microfone como circuito aberto (pior caso): o ruído do 3,3 V chega a AIN0 multiplicado por 130 em 100 Hz e por 128 em 500 Hz. Um ruído de 1 mV no 3,3 V vira cerca de 0,13 V no conversor. O rádio do ESP consome corrente em pulsos, o que costuma aparecer no 3,3 V; \emph{o ruído real desse 3,3 V não foi medido}. Correção sugerida (não testada): trocar o RBIAS1 por dois resistores de 1,1 k$\Omega$ em série e ligar um capacitor de 100 $\mu$F do ponto do meio ao GND, o que corta o ruído acima de cerca de 3 Hz.
+\item \textbf{O ganho é alto para o conversor interno.} O ganho total é de 133 vezes e o sinal repousa em 1,65 V, mas o conversor do ESP só mede até cerca de 2,5 V. A excursão positiva útil é de 0,85 V: o sinal satura acima de 12,8 mV pico a pico no microfone. O projeto foi dimensionado para o ADS1015, que mede a diferença entre A0 e A1 (VREF). Correções possíveis: R1 de 16 k$\Omega$ no lugar de 10 k$\Omega$ (VREF passa a 1,27 V e o limite sobe para cerca de 18,5 mV), ou RG1 de 10 k$\Omega$ (o ganho do primeiro estágio cai de 20,6 para 11).
+\item \textbf{O grampo de proteção deixa passar tensão acima do limite do pino.} Com D1 e D2 do tipo 1N4148, o pino pode chegar a cerca de 3,9 V e a -0,6 V antes de os diodos conduzirem, e não há resistor entre os diodos e o pino (o RS1 fica antes deles). O limite absoluto usual do pino do ESP32-C3 é de $-$0,3 V a 3,6 V (conferir na folha de dados). Isso só ocorre com sinal muito forte ou ao ligar a fonte. Correção simples: resistor de 1 k$\Omega$ em série no fio do JP4 até o IO4, ou diodos BAT85, que o guia já aceita.
+\item \textbf{A trilha do IO4 termina no soquete J3, ao lado de um pino de GND.} O IO4 vai por trilha ao pino 6 (ALRT) do J3; o pino 5 (ADDR) é GND. Uma ponte de solda entre os pinos 5 e 6 do J3 leva o sinal ao GND e o aplicativo mostra traço parado. Não é erro para o projeto original, mas passou a importar quando o IO4 virou a entrada do sinal.
+\end{enumerate}
+Observações menores: não há capacitor grande (eletrolítico) nas linhas de $\pm$12 V nem proteção contra inversão da fonte; o R4 só carrega a saída do U3 quando o RV1 é um fio, como o guia já informa.
+
+\section*{5. Explicação provável para o ESP32-C3 parar ao ser encaixado}
+No J3, o pino 1 (VDD) está na rede +3V3 e o pino 2 é GND: são vizinhos. \textbf{Uma ponte de solda entre os pinos 1 e 2 do J3 coloca o 3,3 V do ESP em curto com o GND}, e o ESP desliga assim que é encaixado. As fotos da placa mostram solda espalhada justamente nessa ponta do J3. Isso é uma hipótese coerente com o projeto e com o sintoma observado em 3/12/2026; só a medida confirma.
+
+\begin{tabular}{@{}llp{9.2cm}@{}}
+\toprule
+Par vizinho no J3 & Redes & Efeito de uma ponte de solda \\
+\midrule
+1 e 2 & +3V3 e GND & \textbf{curto no 3,3 V: o ESP desliga}; microfone e VREF sem alimentação \\
+2 e 3 & GND e IO7 & nenhum com o firmware atual \\
+3 e 4 & IO7 e IO6 & nenhum com o firmware atual \\
+4 e 5 & IO6 e GND & nenhum com o firmware atual \\
+5 e 6 & GND e IO4/AIN0 & \textbf{sinal em curto com o GND}: leitura parada em zero \\
+6 e 7 & IO4/AIN0 e A0 & nenhum (o A0 ficou solto depois de mudar o JP4) \\
+7 e 8 & A0 e VREF & nenhum \\
+\bottomrule
+\end{tabular}
+
+\textbf{Teste:} placa desligada, ESP fora, multímetro em continuidade entre os pinos 1 e 2 do J3 (ou entre 3V3 e GND no J4) e entre os pinos 5 e 6 do J3 (ou entre IO4 e GND no J4). Nenhum pode apitar.
+
+\section*{6. O que não foi verificado}
+\begin{itemize}
+\item A placa montada: soldas, peças trocadas, trilhas falhadas na corrosão e pontes de solda não aparecem na imagem do cobre.
+\item Se a imagem do cobre usada é a versão final que foi impressa. Ela veio de uma foto de tela, com 960 pixels de largura; a extração não acusou ambiguidade, mas uma imagem melhor ou o arquivo original do layout daria mais segurança.
+\item O ruído, a distorção e a saturação reais do LM358, e o microfone real.
+\item A abertura do arquivo no KiCad e a simulação no ngspice (o arquivo \texttt{.cir} foi gerado, mas não executado).
+\end{itemize}
+
+\end{document}

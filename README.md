@@ -10,6 +10,8 @@ Estetoscópio digital experimental. Um ESP32 (C3 Super Mini ou DevKit) lê um mi
 
 **Pinagem da placa, desenho 2D e teste de cada componente (6 páginas):** [docs/ausculta_pinagem_e_testes.pdf](docs/ausculta_pinagem_e_testes.pdf)
 
+**Esquemático (KiCad), netlist extraída do cobre, simulação e pontos fracos do projeto (5 páginas):** [docs/ausculta_esquematico_e_verificacao.pdf](docs/ausculta_esquematico_e_verificacao.pdf). Arquivos em [hardware/](hardware/): `estetoscopio.kicad_sch`, `estetoscopio.cir`, `netlist_atual.json`, `resultados_simulacao.json` e os programas que os geram.
+
 **Posição do microfone e protocolo de teste (1 folha):** [docs/ausculta_protocolo_de_teste.pdf](docs/ausculta_protocolo_de_teste.pdf)
 
 **ADS1115 ou ADS1015: o que cada um mede e a precisão prevista:** [docs/ausculta_conversores.pdf](docs/ausculta_conversores.pdf)

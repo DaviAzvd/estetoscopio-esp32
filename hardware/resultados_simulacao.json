@@ -1,0 +1,105 @@
+{
+ "modelo": "LM358: A0 = 100 dB, GBW = 1 MHz; diodos cortados; microfone substituído por fonte ideal na rede MIC",
+ "ganho_200Hz": {
+  "MIC": 1,
+  "PRE": 20.562,
+  "AMP": 20.562,
+  "PA1": 23.488,
+  "PA": 52.791,
+  "PB1": 58.993,
+  "PB": 135.566,
+  "AIN0": 132.746
+ },
+ "mVpp_para_10mVpp_em_200Hz": {
+  "MIC": 10,
+  "PRE": 205.6,
+  "AMP": 205.6,
+  "PA1": 234.9,
+  "PA": 527.9,
+  "PB1": 589.9,
+  "PB": 1355.7,
+  "AIN0": 1327.5
+ },
+ "corte_-3dB_Hz": {
+  "passa_altas (PA/AMP)": 19.44,
+  "passa_baixas (PB/PA)": 993.0,
+  "cadeia inteira, inferior (AIN0/MIC)": 19.45,
+  "cadeia inteira, superior (AIN0/MIC)": 971.0
+ },
+ "resposta_AIN0_relativa_a_200Hz": {
+  "5": 0.0042,
+  "10": 0.0695,
+  "19.4": 0.7037,
+  "30": 0.9842,
+  "50": 1.0007,
+  "100": 1.0013,
+  "200": 1.0,
+  "500": 0.9881,
+  "800": 0.896,
+  "993": 0.6763,
+  "1500": 0.1708,
+  "2000": 0.0514,
+  "3000": 0.0088,
+  "4000": 0.0024
+ },
+ "maximo_relativo_na_banda": {
+  "valor": 1.0013,
+  "em_Hz": 83.8
+ },
+ "efeito_do_GBW_do_LM358": {
+  "200": 0.9996,
+  "500": 0.9996,
+  "993": 0.9941,
+  "2000": 0.9764
+ },
+ "tolerancia_R5_C10_300_montagens": {
+  "ganho_total_200Hz": {
+   "p5": 122.19,
+   "mediana": 132.85,
+   "p95": 143.55
+  },
+  "corte_passa_altas_Hz": {
+   "p5": 17.48,
+   "mediana": 19.71,
+   "p95": 22.22
+  },
+  "corte_passa_baixas_Hz": {
+   "p5": 840.97,
+   "mediana": 996.62,
+   "p95": 1143.98
+  }
+ },
+ "ruido_do_3V3_ate_AIN0": {
+  "10": 9.05,
+  "50": 129.98,
+  "100": 130.06,
+  "200": 129.89,
+  "500": 128.34,
+  "1000": 86.54,
+  "2000": 6.68
+ },
+ "ruido_do_3V3_ate_VREF": {
+  "10": 1.0571,
+  "50": 7.3558,
+  "200": 2.2402,
+  "1000": 0.2776
+ },
+ "DC": {
+  "VREF_V": 1.65,
+  "AIN0_V": 1.65,
+  "saidas_dos_amp_ops_V": 0.0
+ },
+ "limites": {
+  "excursao_positiva_ate_2.5V_V": 0.85,
+  "entrada_maxima_mVpp_sem_saturar_ADC": 12.8,
+  "entrada_maxima_mVpp_ate_0V_ou_3.3V": 24.9,
+  "tensao_no_pino_quando_D1_conduz_V": 3.9,
+  "tensao_no_pino_quando_D2_conduz_V": -0.6,
+  "limite_absoluto_do_pino_do_ESP32C3_V": "-0.3 a 3.6"
+ },
+ "aliasing_fs_4000Hz": {
+  "3000 Hz aparece em 1000 Hz": -41.2,
+  "3500 Hz aparece em 500 Hz": -47.2,
+  "3900 Hz aparece em 100 Hz": -51.5
+ }
+}
