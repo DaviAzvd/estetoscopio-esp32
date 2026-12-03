@@ -77,17 +77,19 @@ figure { margin: 22px 0 0; }
 h2 { font-size: 16px; font-weight: 700; margin: 0; }
 .sub { font-size: 13px; color: var(--mut); }
 #rateBox { margin-top: 22px; padding: 14px 0 12px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); text-align: center; }
-#rate { font-size: 72px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; min-height: 72px; }
-#rate small { font-size: 22px; font-weight: 400; }
+#peak { font-size: 72px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; min-height: 72px; }
+#peak small { font-size: 22px; font-weight: 400; }
+#rate { font-size: 34px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#rate small { font-size: 15px; font-weight: 400; }
 #rateRef { margin-top: 6px; }
-#trend { height: 150px; }
+#trend { height: 130px; }
 .seg.speed { flex: 0 0 auto; }
 .seg.speed button { min-height: 36px; padding: 4px 10px; font-size: 13px; }
 details.meth { margin-top: 10px; padding-top: 4px; }
 details.meth summary { font-weight: 400; font-size: 13px; color: var(--mut); }
 canvas { display: block; width: 100%; }
 #wave { height: 150px; }
-#spec { height: 200px; }
+#spec { height: 280px; }
 .legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--mut); margin-top: 2px; padding-left: 46px; }
 .legend i { flex: 0 0 120px; height: 10px; border: 1px solid var(--rule); background: linear-gradient(90deg, #fff, #000); }
 

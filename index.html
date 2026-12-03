@@ -43,27 +43,17 @@
   <div class="pos"><b>Posição do microfone:</b> <span id="posName"></span></div>
   <div id="posTxt"></div>
 
-  <!-- 3. A frequência: número grande, faixa esperada da literatura e evolução no tempo -->
+  <!-- 3. Principal: as frequências do som, em Hz, com a faixa esperada da literatura em verde -->
   <section id="rateBox">
-    <div id="rate" title="Frequência estimada"></div>
-    <div class="sub" id="rateRef"></div>
+    <div id="peak" title="Frequência de pico do som"></div>
+    <div class="sub">Frequência de pico do som (onde há mais energia)</div>
   </section>
   <figure>
     <div class="fh">
       <div>
-        <h2>Frequência ao longo do tempo</h2>
-        <div class="sub">Um ponto por segundo. Faixa verde: intervalo esperado.</div>
-      </div>
-    </div>
-    <canvas id="trend" role="img" aria-label="Frequência estimada ao longo do tempo"></canvas>
-  </figure>
-
-  <!-- 4. O som: amplitude ao longo do tempo -->
-  <figure>
-    <div class="fh">
-      <div>
-        <h2>Som ao longo do tempo</h2>
-        <div class="sub" id="waveSub"></div>
+        <h2>Frequências do som ao longo do tempo (Hz)</h2>
+        <div class="sub">Mais escuro = mais intenso.</div>
+        <div class="sub" id="specRef"></div>
       </div>
       <div class="seg speed" role="group" aria-label="Velocidade do traçado">
         <button id="bV1" aria-pressed="true">Normal</button>
@@ -71,23 +61,33 @@
         <button id="bV4" aria-pressed="false">Muito lento</button>
       </div>
     </div>
-    <canvas id="wave" role="img" aria-label="Forma de onda do som filtrado"></canvas>
-  </figure>
-
-  <!-- 5. O mesmo trecho, decomposto em frequências -->
-  <figure>
-    <div class="fh">
-      <div>
-        <h2>Frequências ao longo do tempo</h2>
-        <div class="sub">Mesmo eixo de tempo do gráfico acima. Mais escuro = mais intenso.</div>
-        <div class="sub" id="specRef"></div>
-      </div>
-    </div>
     <canvas id="spec" role="img" aria-label="Espectrograma do som"></canvas>
     <div class="legend"><span id="dbLo"></span><i></i><span id="dbHi"></span></div>
   </figure>
 
-  <!-- 5. Avisos (só quando há algo a corrigir) e linha de método -->
+  <!-- 4. O mesmo trecho como amplitude ao longo do tempo -->
+  <figure>
+    <div class="fh">
+      <div>
+        <h2>Som ao longo do tempo</h2>
+        <div class="sub" id="waveSub"></div>
+      </div>
+    </div>
+    <canvas id="wave" role="img" aria-label="Forma de onda do som filtrado"></canvas>
+  </figure>
+
+  <!-- 5. Batimentos ou respirações por minuto -->
+  <figure>
+    <div class="fh">
+      <div>
+        <h2>Batimentos ou respirações por minuto</h2>
+        <div class="sub" id="rateRef"></div>
+      </div>
+      <div id="rate" title="Frequência estimada"></div>
+    </div>
+    <canvas id="trend" role="img" aria-label="Batimentos ou respirações por minuto ao longo do tempo"></canvas>
+  </figure>
+
   <div id="warn" hidden></div>
   <details class="meth">
     <summary>Método e parâmetros</summary>

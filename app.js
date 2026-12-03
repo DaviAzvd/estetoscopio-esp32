@@ -121,12 +121,12 @@ const majorSec = () => MODES[mode].major * slow; // segundos por divisão do eix
      Som pulmonar normal (vesicular): 100 a 1000 Hz, com queda de energia em 200 Hz
        (Bohadana, Izbicki e Kraman, N Engl J Med 2014;370:744).                            */
 const REF = {
-  1: { lo: 60, hi: 100, yMin: 40, yMax: 160, yStep: 20, hz: [150],
+  1: { lo: 60, hi: 100, yMin: 40, yMax: 160, yStep: 20, hz: [150], band: [0, 150],
        rate: "Esperado em adulto em repouso: 60 a 100 bpm",
-       sound: "Linha tracejada: 150 Hz. As bulhas B1 e B2 concentram a energia abaixo dela." },
-  0: { lo: 12, hi: 20, yMin: 0, yMax: 60, yStep: 10, hz: [100, 200, 1000],
+       sound: "Faixa verde: até 150 Hz, onde as bulhas B1 e B2 concentram a energia." },
+  0: { lo: 12, hi: 20, yMin: 0, yMax: 60, yStep: 10, hz: [100, 200, 1000], band: [100, 1000],
        rate: "Esperado em adulto em repouso: 12 a 20 respirações por minuto",
-       sound: "Linhas tracejadas: 100 e 200 Hz. O som pulmonar normal começa em 100 Hz e perde energia a partir de 200 Hz." },
+       sound: "Faixa verde: de 100 a 1000 Hz, faixa do som pulmonar normal. Linha em 200 Hz: a energia cai a partir dela." },
 };
 
 /* Origem do sinal */
@@ -950,6 +950,35 @@ function drawTrend() {
   }
 }
 
+/* Frequência de pico do som, em Hz: a faixa de frequência com mais energia, na média de
+   toda a janela mostrada, dentro da banda do modo. Resolução: FS/NFFT (1,7 Hz a 860/s).
+   Só vale com sinal presente; sem sinal devolve null.                                    */
+function peakHz() {
+  if (!live() || !KD) return null;
+  const df = FS / NFFT;
+  const k0 = Math.max(1, Math.ceil(MODES[mode].hp / df));
+  const k1 = Math.min(KD - 1, Math.floor(lpEff() / df));
+  let best = -1, bestP = 0, total = 0;
+  for (let k = k0; k <= k1; k++) {
+    let pw = 0;
+    for (let c = 0; c < COLS; c++) pw += 10 ** (spec[c * KD + k] / 10);
+    total += pw;
+    if (pw > bestP) { bestP = pw; best = k; }
+  }
+  if (best < 0 || !(total > 1e-12 * COLS)) return null;
+  return best * df;
+}
+
+function showPeak() {
+  const el = $("peak");
+  const f = peakHz();
+  el.textContent = "";
+  if (f === null) return;
+  const small = document.createElement("small");
+  small.textContent = "Hz";
+  el.append(fmt(f) + " ", small);
+}
+
 let specImg = null;
 let specBusy = false;
 
@@ -991,7 +1020,14 @@ function drawSpec() {
         line(p, x, Y, x + w, Y, "rgba(47,143,107,.35)", Math.max(1, d * 0.6));
         label(p, f + (f ? "" : " Hz"), x - 5 * d, Math.min(y + h - 6 * d, Math.max(y + 6 * d, Y)), "right", "middle");
       }
-      // Linhas de referência da literatura (ver REF)
+      // Faixa esperada da literatura (ver REF): verde translúcido sobre o espectrograma
+      {
+        const [f0, f1] = REF[mode].band;
+        const Y1 = y + h - (Math.min(f1, fmax) / fmax) * h;
+        const Y0 = y + h - (Math.min(f0, fmax) / fmax) * h;
+        g.fillStyle = "rgba(11,170,90,.16)";
+        g.fillRect(x, Y1, w, Y0 - Y1);
+      }
       g.setLineDash([6 * d, 4 * d]);
       for (const f of REF[mode].hz) {
         if (f >= fmax) continue;
@@ -1140,6 +1176,7 @@ function loop() {
   if (now - lastTick > 1000) {
     lastTick = now;
     trackRate(now);
+    showPeak();
     methods();
     adcLine();
     if (rec) $("bRec").textContent = "Parar " + Math.floor((now - rec.t0) / 1000) + " s";
