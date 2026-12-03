@@ -1,0 +1,116 @@
+{
+ "simulador": "** ngspice-42 : Circuit level simulation program",
+ "modelos": "LM358 simplificado (0,3 V/us, ~0,96 MHz, 100 dB, saída de V- +0,05 V a V+ -1,5 V, 45 nA de polarização); 1N4148 usual; pino do ESP com 10 pF e diodos genéricos; microfone = fonte ideal",
+ "tensao_continua_V": {
+  "sem_offset": {
+   "mic": 2.0,
+   "pre": 0.0882,
+   "amp": 0.0882,
+   "pa1": 0.0042,
+   "pa": 0.0077,
+   "pb1": 0.0089,
+   "pb": 0.0197,
+   "ain0": 1.65,
+   "vref": 1.65
+  },
+  "offset_+3mV": {
+   "mic": 2.0,
+   "pre": 0.1533,
+   "amp": 0.1563,
+   "pa1": 0.0078,
+   "pa": 0.0147,
+   "pb1": 0.0204,
+   "pb": 0.0521,
+   "ain0": 1.65,
+   "vref": 1.65
+  },
+  "offset_-3mV": {
+   "mic": 2.0,
+   "pre": 0.0232,
+   "amp": 0.0202,
+   "pa1": 0.0006,
+   "pa": 0.0007,
+   "pb1": -0.0026,
+   "pb": -0.0127,
+   "ain0": 1.65,
+   "vref": 1.65
+  }
+ },
+ "AC": {
+  "ganho_200Hz": 132.75,
+  "corte_inferior_Hz": 19.45,
+  "corte_superior_Hz": 971.2,
+  "atenuacao_em_3000Hz_dB": -41.2
+ },
+ "senoide_10mVpp_200Hz": {
+  "pico_a_pico_V": {
+   "mic": 0.01,
+   "pre": 0.2056,
+   "amp": 0.2056,
+   "pa1": 0.2349,
+   "pa": 0.5279,
+   "pb1": 0.5899,
+   "pb": 1.3556,
+   "ain0": 1.3274
+  },
+  "distorcao_harmonica_em_AIN0_%": 0.0,
+  "AIN0_min_max_V": [
+   0.986,
+   2.314
+  ]
+ },
+ "senoide_10mVpp_outras": {
+  "30Hz": {
+   "AIN0_pp_V": 1.3065,
+   "dht_%": 0.0
+  },
+  "100Hz": {
+   "AIN0_pp_V": 1.3292,
+   "dht_%": 0.0
+  },
+  "500Hz": {
+   "AIN0_pp_V": 1.3117,
+   "dht_%": 0.0
+  },
+  "900Hz": {
+   "AIN0_pp_V": 1.0615,
+   "dht_%": 0.0
+  }
+ },
+ "sobrecarga_200Hz": {
+  "20mVpp": {
+   "AIN0_min_V": 0.323,
+   "AIN0_max_V": 2.977,
+   "PB_min_V": -1.34,
+   "PB_max_V": 1.38,
+   "dht_%": 0.0
+  },
+  "40mVpp": {
+   "AIN0_min_V": -0.548,
+   "AIN0_max_V": 3.848,
+   "PB_min_V": -2.69,
+   "PB_max_V": 2.73,
+   "dht_%": 7.4
+  },
+  "100mVpp": {
+   "AIN0_min_V": -0.65,
+   "AIN0_max_V": 3.95,
+   "PB_min_V": -6.76,
+   "PB_max_V": 6.8,
+   "dht_%": 29.5
+  },
+  "400mVpp": {
+   "AIN0_min_V": -0.684,
+   "AIN0_max_V": 3.982,
+   "PB_min_V": -11.12,
+   "PB_max_V": 9.71,
+   "dht_%": 42.3
+  }
+ },
+ "partida": {
+  "tempo_ate_AIN0_a_20mV_do_repouso_s": 1.78,
+  "AIN0_min_V": -0.695,
+  "AIN0_max_V": 3.984,
+  "AIN0_final_V": 1.65
+ }
+}

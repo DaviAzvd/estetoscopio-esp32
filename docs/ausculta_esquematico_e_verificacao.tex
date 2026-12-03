@@ -170,12 +170,48 @@ Par vizinho no J3 & Redes & Efeito de uma ponte de solda \\
 
 \textbf{Teste:} placa desligada, ESP fora, multímetro em continuidade entre os pinos 1 e 2 do J3 (ou entre 3V3 e GND no J4) e entre os pinos 5 e 6 do J3 (ou entre IO4 e GND no J4). Nenhum pode apitar.
 
-\section*{6. O que não foi verificado}
+\section*{6. Teste no simulador de circuitos ngspice, sem o ADS}
+O circuito completo (microfone, U3, U1, U2, condicionamento e pino IO4 do ESP32-C3) foi simulado no \textbf{ngspice 42}, com um modelo do LM358 que inclui saturação da saída, taxa de subida de 0,3 V/$\mu$s, produto ganho-banda de cerca de 1 MHz e corrente de polarização de 45 nA; diodos 1N4148; e o pino do ESP com 10 pF e diodos de proteção genéricos. O microfone é uma fonte ideal. Arquivos: \texttt{hardware/estetoscopio\_sem\_ads.cir} (roda direto: \texttt{ngspice -b estetoscopio\_sem\_ads.cir}), \texttt{spice\_circuito.py}, \texttt{simula\_spice.py}, \texttt{resultados\_spice.json}.
+
+\begin{tabular}{@{}lr@{}}
+\toprule
+Resultado no ngspice & Valor \\
+\midrule
+Ganho em 200 Hz (análise AC) & 132,8 vezes \\
+Banda a $-$3 dB & 19,4 a 971 Hz \\
+Tensão contínua em AIN0 e em VREF & 1,65 V \\
+Tensão contínua nas saídas dos amp-ops (offset de $-$3 a +3 mV) & de -0,013 a 0,156 V \\
+Senoide de 10 mV pico a pico, 200 Hz: AMP, PA, PB, AIN0 (pico a pico) & 0,21, 0,53, 1,36, 1,33 V \\
+Distorção harmônica em AIN0 nessa condição & menor que 0,01\,\% \\
+Tempo de acomodação ao ligar (AIN0 a 20 mV do repouso) & 1,8 s \\
+Tensão no pino com sobrecarga (40 mV pico a pico ou mais) e ao ligar & de -0,69 a 3,98 V \\
+\bottomrule
+\end{tabular}
+
+Os valores coincidem com a simulação da Seção 3, feita por outro programa. A última linha confirma o ponto fraco 3 da Seção 4: com sinal forte demais e \emph{também no instante de ligar a fonte}, o pino sai da faixa de $-$0,3 a 3,6 V, com a corrente limitada pelo RS1 a poucos miliampères.
+
+\textbf{Teste de ponta a ponta.} As 60 gravações públicas de referência (35 de coração, 25 de pulmão) foram aplicadas como tensão no microfone, passaram pelo circuito no ngspice, foram convertidas em códigos de 12 bits a 4000 amostras por segundo (faixa de 0 a 2,5 V, ruído suposto de 3 códigos eficazes) e entregues ao aplicativo pela mesma função usada pelo aparelho. Acerto = frequência mostrada a até 10\,\% da referência.
+
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Pico no microfone & Coração: acertos & com saturação & Pulmão: acertos & com saturação \\
+\midrule
+1 mV & 32 de 35 & 0 & 15 de 25 & 0 \\
+5 mV & 32 de 35 & 3 & 18 de 25 & 0 \\
+20 mV & 32 de 35 & 35 & 18 de 25 & 21 \\
+\midrule
+Cadeia ideal (teste anterior, 16 bits) & 31 de 35 & & 18 de 25 & \\
+\bottomrule
+\end{tabular}
+
+\textbf{Conclusão: pelo projeto, o aparelho sem o ADS deve funcionar}, com desempenho igual ao da cadeia ideal quando o pico no microfone fica entre cerca de 5 e 20 mV. Com sinal fraco (1 mV), a leitura do pulmão piora. O que o teste não cobre: o microfone real e seu nível de saída, o ruído real do conversor do ESP e do 3,3 V, e os defeitos de montagem da placa.
+
+\section*{7. O que não foi verificado}
 \begin{itemize}
 \item A placa montada: soldas, peças trocadas, trilhas falhadas na corrosão e pontes de solda não aparecem na imagem do cobre.
 \item Se a imagem do cobre usada é a versão final que foi impressa. Ela veio de uma foto de tela, com 960 pixels de largura; a extração não acusou ambiguidade, mas uma imagem melhor ou o arquivo original do layout daria mais segurança.
-\item O ruído, a distorção e a saturação reais do LM358, e o microfone real.
-\item A abertura do arquivo no KiCad e a simulação no ngspice (o arquivo \texttt{.cir} foi gerado, mas não executado).
+\item O ruído e a distorção reais do LM358 (o modelo usado é simplificado) e o microfone real.
+\item A abertura do arquivo \texttt{estetoscopio.kicad\_sch} no KiCad.
 \end{itemize}
 
 \end{document}
