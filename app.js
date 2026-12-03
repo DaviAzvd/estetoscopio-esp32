@@ -99,6 +99,7 @@ const fmt = (v, digits = 0) => v.toLocaleString("pt-BR", { maximumFractionDigits
 let FS = 860; // amostras por segundo em uso (nominal ou medida)
 let BITS = 15;
 let SIGNED = false;
+let FULL = false; // true: o conversor usa a escala inteira (conversor interno do ESP32)
 let MID = 2 ** (BITS - 1);
 let infoKey = ""; // último INFO aplicado, para não reconfigurar a cada repetição
 let adcInfo = null; // { fs, bits } informados pelo aparelho; null sem aparelho conectado
@@ -281,7 +282,7 @@ function onPacket(dv) {
      em modo simples a escala vai a 4,096 V, mas o circuito é alimentado com 3,3 V e não
      passa disso; por isso o limite de cima é 80 % da escala (3,28 V), e não o fim dela.   */
   const lim = MID - 3;
-  const limHi = SIGNED ? lim : 0.6 * MID;
+  const limHi = SIGNED || FULL ? lim : 0.6 * MID;
   for (let i = 0; i < n; i++) {
     let x = SIGNED ? dv.getInt16(2 + 2 * i, true) : dv.getUint16(2 + 2 * i, true) - MID;
     samples++;
@@ -1149,7 +1150,7 @@ function methods() {
     warn.push(`O ESP deixou de ler ${fmt(missedDelta)} conversões do ADC no último segundo: o som fica distorcido.`);
   }
   if (clip && performance.now() - clipAt < 3000) {
-    warn.push("Sinal saturando (encostou em 0 V ou em 3,3 V): reduza o ganho ou a pressão do microfone.");
+    warn.push("Sinal saturando (encostou no limite do conversor): reduza o ganho ou a pressão do microfone.");
   }
   // Taxa medida muito longe da nominal do conversor informado (tolerância do chip: ±10 %)
   if (adcInfo && (ble || usb) && fsSeen && Math.abs(fsSeen - adcInfo.fs) / adcInfo.fs > 0.15) {
@@ -1253,12 +1254,14 @@ function parseInfo(dv) {
   const fs = dv.getUint32(0, true);
   const bits = dv.getUint8(4);
   const signed = dv.getUint8(5) & 1;
+  const full = (dv.getUint8(5) & 2) !== 0;
   if (fs < 200 || fs > 48000 || bits < 8 || bits > 16) return false;
-  const key = `${fs}/${bits}/${signed}`;
+  const key = `${fs}/${bits}/${signed}/${full}`;
   if (key !== infoKey) {
     infoKey = key;
     lastMissed = null;
     adcInfo = { fs, bits };
+    FULL = full;
     applyConfig(fs, bits, signed);
   }
   // Contador de conversões que o ESP não conseguiu ler (firmware versão 5 em diante)
@@ -1285,6 +1288,7 @@ function parseInfo(dv) {
 const ADCS = [
   { name: "ADS1115", fs: 860, bits: 15 },
   { name: "ADS1015", fs: 3300, bits: 11 },
+  { name: "ADC interno do ESP32-C3", fs: 4000, bits: 12 },
 ];
 
 function adcKnown(info) {
