@@ -1,0 +1,332 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\usepackage[none]{hyphenat}
+\raggedright
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\contentsname}{Sumário}
+\renewcommand{\refname}{Referências}
+\newcommand{\app}{\url{https://daviazvd.github.io/estetoscopio-esp32/}}
+
+\title{\textbf{Ausculta}\\[4pt]\large Estetoscópio digital com ESP32-C3 e ADS1115:\\funcionamento, montagem e testes}
+\author{Projeto acadêmico de Engenharia Elétrica, UFMG}
+\date{Dezembro de 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Resumo}
+
+O aparelho capta o som do tórax com um microfone, digitaliza com um ADS1115 e envia os valores crus, por Bluetooth ou USB, a um aplicativo web. O aplicativo toca o som, mostra-o de duas formas (ao longo do tempo e em frequências), grava em WAV e estima a frequência cardíaca ou respiratória.
+
+\textbf{O que está testado:} todo o aplicativo, em navegador, com sinais de taxa conhecida e com 60 gravações reais de coração e pulmão passadas por um modelo do circuito e do ADS1115.
+
+\textbf{O que não está testado:} o aparelho montado. O firmware não foi compilado nem executado em placa, e nenhuma medida foi feita com o microfone, o circuito e o rádio reais. A Seção~\ref{sec:primeira} traz a lista de verificação para a primeira ligação.
+
+Este não é um dispositivo médico e não serve para diagnóstico.
+
+Aplicativo publicado: \app
+
+\tableofcontents
+\newpage
+
+\section{Como funciona}
+
+\subsection{Caminho do sinal}
+
+\begin{center}
+\begin{tikzpicture}[node distance=11mm, box/.style={draw, rounded corners=2pt, minimum height=11mm, align=center, font=\footnotesize, inner sep=4pt}, >={Stealth[length=2mm]}]
+\node[box] (mic) {Microfone\\de eletreto};
+\node[box, right=of mic] (amp) {Amplificador\\e filtros};
+\node[box, right=of amp] (adc) {ADS1115\\860 amostras/s};
+\node[box, right=of adc] (esp) {ESP32-C3\\(só envia)};
+\node[box, right=of esp] (app) {Aplicativo web\\(processa tudo)};
+\draw[->] (mic) -- (amp); \draw[->] (amp) -- (adc); \draw[->] (adc) -- node[above,font=\scriptsize]{I2C} (esp); \draw[->] (esp) -- node[above,font=\scriptsize]{BLE} node[below,font=\scriptsize]{USB} (app);
+\end{tikzpicture}
+\end{center}
+
+O ESP32 não filtra nem calcula nada. Essa divisão foi escolhida por dois motivos: o firmware fica pequeno e previsível, e qualquer ajuste de filtro ou de análise é feito no aplicativo, sem regravar a placa.
+
+\subsection{Protocolo entre o ESP32 e o aplicativo}
+
+\begin{center}\small
+\begin{tabular}{@{}lp{10.5cm}@{}}
+\toprule
+Item & Conteúdo (inteiros em \emph{little-endian}) \\
+\midrule
+Nome Bluetooth & \texttt{Ausculta-C3} \\
+Serviço & \texttt{0000ff00-0000-1000-8000-00805f9b34fb} \\
+DATA (\texttt{ff01}, notificação) & contador de pacote (16 bits) + $N$ amostras de 16 bits \\
+INFO (\texttt{ff02}, leitura) & taxa (32 bits), bits úteis, \emph{flags}, $N$, versão \\
+Quadro USB & \texttt{A5 5A} + comprimento + pacote DATA + \emph{xor} dos bytes \\
+ & \texttt{A5 5B 08} + INFO + \emph{xor} (uma vez por segundo) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+O contador de pacote permite ao aplicativo medir a perda de pacotes. O INFO permite que ele se configure sozinho (taxa e resolução), sem menus. Com o ADS1115 são 43 amostras por pacote e 20 pacotes por segundo.
+
+\subsection{O que o aplicativo faz com cada amostra}
+
+\paragraph{1. Filtro do modo.} Passa-faixa Butterworth de 4ª ordem (24 dB por oitava): 25 a 400 Hz no modo coração e 100 a 1000 Hz no modo pulmão. O limite superior nunca passa de 45\,\% da taxa de amostragem; com o ADS1115 isso dá 387 Hz. A atenuação de um filtro Butterworth é
+\[
+A(f) = 10\log_{10}\!\left[1 + \left(\frac{f}{f_c}\right)^{2n}\right]
+\]
+Em palavras: a atenuação $A$, em decibéis, na frequência $f$, é dez vezes o logaritmo decimal de um mais a razão entre a frequência $f$ e a frequência de corte $f_c$, elevada a duas vezes a ordem $n$ do filtro.
+
+A faixa do coração é a do código de referência de segmentação de bulhas \cite{springercode}. No pulmão, a diretriz CORSA pede passa-altas de pelo menos 60 Hz com mais de 18 dB por oitava para atenuar sons cardíacos e musculares \cite{corsa}; usam-se 100 Hz para atenuar mais as bulhas.
+
+\paragraph{2. Envelope.} A cada 1/50 de segundo calcula-se o valor eficaz (RMS) do sinal filtrado:
+\[
+e = \sqrt{\frac{1}{M}\sum_{i=1}^{M} x_i^{2}}
+\]
+Em palavras: o envelope $e$ é a raiz quadrada da média dos quadrados das $M$ amostras $x_i$ recebidas naquele intervalo. A taxa de 50 valores por segundo é a mesma usada por Springer et al.\ \cite{springer}.
+
+\paragraph{3. Espectrograma.} A cada meia janela calcula-se a transformada de Fourier das últimas amostras, com janela de Hann de cerca de 32 ms no pulmão e 64 ms no coração e 50\,\% de sobreposição. Segmentos de 20 a 50 ms com janela não retangular são a prática em sons respiratórios \cite{corsa}. O nível é mostrado em decibéis relativos ao fundo de escala:
+\[
+L_k = 10\log_{10}\frac{|X_k|^{2}}{(G\,V_{FE})^{2}}
+\]
+Em palavras: o nível $L_k$ da frequência de índice $k$ é dez vezes o logaritmo decimal do quadrado do módulo da componente $X_k$ da transformada, dividido pelo quadrado do produto entre o ganho $G$ da janela e o valor de fundo de escala $V_{FE}$ do conversor. Zero decibel corresponde a uma senoide que ocupa toda a faixa do conversor.
+
+\paragraph{4. Frequência cardíaca.} Autocorrelação do logaritmo do envelope em janela de 10 s:
+\[
+r(\ell) = \frac{\dfrac{1}{W-\ell}\displaystyle\sum_{i=1}^{W-\ell} z_i\,z_{i+\ell}}{\dfrac{1}{W}\displaystyle\sum_{i=1}^{W} z_i^{2}}
+\]
+Em palavras: a autocorrelação $r$ no atraso $\ell$ é a média dos produtos entre cada valor $z_i$ do logaritmo do envelope (já sem a média) e o valor $\ell$ posições à frente, dividida pela média dos quadrados; $W$ é o número de valores na janela. Procura-se o pico entre 0,4 e 1,5 s (40 a 150 batimentos por minuto). Como um sinal periódico repete o pico em uma, duas, três vezes o período, fica-se com o menor atraso cujo pico chega a 70\,\% do maior. A frequência é 60 dividido pelo atraso em segundos.
+
+\paragraph{5. Frequência respiratória.} Remove-se a tendência do logaritmo do envelope (reta de mínimos quadrados), aplica-se janela de Hann e calcula-se o espectro; a frequência respiratória é a do maior pico entre 0,15 e 1 Hz (9 a 60 respirações por minuto), em janela de 12 a 30 s.
+
+O logaritmo é o ponto central dos dois métodos: nas gravações reais, um estalo isolado tem amplitude muito maior que a respiração e dominava a conta feita com o envelope linear (Seção~\ref{sec:freq}).
+
+\paragraph{6. Taxa real de amostragem.} O oscilador do ADS1115 pode desviar até $\pm10\,\%$ da taxa nominal \cite{ads}, e todo valor em Hz ou por minuto depende da taxa verdadeira. O aplicativo guarda, uma vez por segundo, o par (tempo $t_j$, amostras produzidas $s_j$) e ajusta uma reta por mínimos quadrados:
+\[
+\hat{f}_s = \frac{\sum_j (t_j-\bar t)(s_j-\bar s)}{\sum_j (t_j-\bar t)^{2}}
+\]
+Em palavras: a taxa estimada $\hat f_s$ é a soma dos produtos entre o desvio de cada tempo $t_j$ em relação ao tempo médio $\bar t$ e o desvio da contagem de amostras $s_j$ em relação à contagem média $\bar s$, dividida pela soma dos quadrados dos desvios de tempo. É a inclinação da reta, em amostras por segundo. Quando ela difere mais de 1,5\,\% da taxa em uso, o aplicativo passa a usar a medida. A contagem inclui as amostras de pacotes perdidos (deduzidas do contador), para que perda de pacotes não pareça um conversor lento.
+
+\subsection{A tela}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.46\textwidth]{figuras/tela_coracao.png}\hfill
+\includegraphics[width=0.46\textwidth]{figuras/tela_pulmao.png}
+\caption{Tela do aplicativo em celular, reproduzindo a 860 amostras por segundo uma gravação real de coração (esquerda, referência 61 bpm) e uma de pulmão (direita, referência 20 rpm), já passadas pelo modelo do circuito. Como o navegador de teste não tem Bluetooth, o botão principal oferece o cabo USB.}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{O som:} ``Ouvir'' toca o sinal filtrado; ``Gravar'' salva em WAV o sinal cru, sem filtro digital, para reanálise em outro programa.
+\item \textbf{Som ao longo do tempo:} forma de onda sobre papel quadriculado. A frequência se confere contando: batimentos em 10 s vezes 6, ou respirações em 30 s vezes 2.
+\item \textbf{Frequências ao longo do tempo:} espectrograma em tons de cinza, com o mesmo eixo de tempo.
+\item \textbf{Linha de método:} taxa, bits, filtro e janela em uso, mais a taxa e a perda realmente medidas.
+\item \textbf{Autoteste} (em ``Mais opções''): o aplicativo injeta em si mesmo pulsos de 100 Hz, um por segundo. Deve mostrar 60 bpm e uma faixa em 100 Hz.
+\end{itemize}
+
+\section{Como fazer funcionar no ESP32}
+
+\subsection{Ligação}
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+ADS1115 & ESP32-C3 Super Mini \\
+\midrule
+VDD & 3V3 \\
+GND & GND \\
+SDA & GPIO5 \\
+SCL & GPIO6 \\
+ALERT/RDY & GPIO7 (obrigatório: marca cada conversão pronta) \\
+ADDR & GND (endereço 0x48) \\
+AIN0 & saída do circuito analógico, polarizada em metade de VDD (cerca de 1,65 V) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Ajuste necessário no filtro analógico}\label{sec:filtro}
+
+Com 860 amostras por segundo, tudo o que estiver acima de 473 Hz ($860-387$) rebate para dentro da banda usada (\emph{aliasing}). O passa-baixas atual, de 1 kHz, não atenua nada nessa região. Pela fórmula da atenuação, com 4ª ordem:
+
+\begin{center}\small
+\begin{tabular}{@{}lc@{}}
+\toprule
+Corte do passa-baixas & Atenuação em 473 Hz \\
+\midrule
+1000 Hz (atual) & 0,0 dB \\
+350 Hz & 10,8 dB \\
+240 Hz & 23,6 dB \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Recomendação:} baixar o corte para cerca de 350 Hz, multiplicando por 2,9 os capacitores do passa-baixas (a frequência de corte é inversamente proporcional à capacitância; os resistores e o tipo Butterworth não mudam). Com valores comerciais, trocar cada capacitor por um de valor 2,7 a 3,3 vezes maior. A simulação com gravações reais (Seção~\ref{sec:ads}) mostra que isso reduz o erro de aliasing de $-18$ para $-34$ dB.
+
+O critério estrito da CORSA, 24 dB na frequência que rebate \cite{corsa}, só é atingido com corte em cerca de 240 Hz, o que reduz a banda útil. O corte em 350 Hz é um compromisso, e deve ser declarado como tal.
+
+\textbf{Alternativa sem trocar componentes:} usar o conversor interno do ESP32-C3 a 4000 amostras por segundo (opção \texttt{ADC\_INTERNO} do firmware), com o filtro de 1 kHz como está. Cobre a banda inteira do pulmão, com 12 bits em vez de 15.
+
+\subsection{Gravar o firmware}
+
+Arquivo: \texttt{firmware/esp32c3\_ausculta/esp32c3\_ausculta.ino}.
+\begin{enumerate}
+\item Arduino IDE 2: no gerenciador de placas, instalar ``esp32'' (Espressif), versão 3.
+\item No gerenciador de bibliotecas, instalar ``NimBLE-Arduino'' (h2zero), versão 2.
+\item Ferramentas: placa ``ESP32C3 Dev Module''; ``USB CDC On Boot'' em ``Enabled''.
+\item Carregar. Se a placa não entrar em modo de gravação: segurar BOOT, apertar RESET, soltar BOOT e carregar de novo.
+\end{enumerate}
+
+\subsection{Conectar}
+
+\textbf{Celular Android:} abrir \app\ no Chrome, tocar em ``Conectar ao estetoscópio'', escolher \texttt{Ausculta-C3} e tocar em ``Ouvir''. No menu do Chrome, ``Adicionar à tela inicial'' instala o aplicativo, que passa a abrir sem internet. O QR code em \texttt{docs/qr-app.png} leva ao mesmo endereço.
+
+\textbf{Computador:} Chrome ou Edge, por Bluetooth ou, em ``Mais opções'', pelo cabo USB.
+
+\textbf{iPhone:} Safari e Chrome do iOS não dão acesso ao Bluetooth a páginas; é preciso um navegador com Web Bluetooth, como o Bluefy.
+
+\subsection{Lista de verificação da primeira ligação}\label{sec:primeira}
+
+Fazer na ordem; cada passo isola uma parte.
+
+\begin{enumerate}
+\item \textbf{Aplicativo sozinho.} ``Mais opções'' $\rightarrow$ ``Autoteste''. Esperado: 60 bpm e faixa em 100 Hz.
+\item \textbf{Compilação.} O firmware compila sem erros. Este passo ainda não foi feito; se houver erro, ele estará nas chamadas da biblioteca NimBLE (conferir a versão 2) ou da porta USB (\texttt{Serial.setTxBufferSize}, \texttt{Serial.setTxTimeoutMs}).
+\item \textbf{USB primeiro.} No computador, ``Conectar por cabo USB''. Esperado na linha de método: ``Recebido'' entre 774 e 946 amostras por segundo e 0\,\% de perda. Se ficar em zero: o pino ALERT/RDY não está chegando ao GPIO7, ou SDA e SCL estão trocados.
+\item \textbf{Nível de repouso.} Sem som, o traço fica perto de zero e não aparece o aviso de saturação. Se saturar: a polarização não está em metade de VDD ou o ganho está alto demais.
+\item \textbf{Sinal.} Bater de leve no microfone: aparecem pulsos nos dois gráficos, no mesmo instante.
+\item \textbf{Taxa.} Depois de uns 20 s, se a taxa real diferir da nominal, o aplicativo avisa ``Taxa real medida''. É o comportamento previsto.
+\item \textbf{Tom conhecido.} Tocar um tom de 200 Hz perto do microfone (gerador de tons no celular): a faixa deve aparecer em 200 Hz. Isso valida a taxa e o eixo de frequência com o aparelho real.
+\item \textbf{Bluetooth.} Repetir os passos 3 a 5 pelo celular. Perda de pacotes acima de 2\,\% gera aviso.
+\item \textbf{No corpo.} Coração no foco mitral, pulmão na frente direita; comparar a leitura com a contagem manual do pulso ou das respirações no mesmo intervalo.
+\end{enumerate}
+
+\section{Testes}
+
+\subsection{Material e método}
+
+\begin{itemize}
+\item \textbf{Pulmão:} 25 gravações de 20 s de sujeitos saudáveis da base ICBHI 2017 \cite{icbhi}, posições torácicas, com os ciclos respiratórios anotados por especialistas. A referência é 60 dividido pela duração mediana dos ciclos completos.
+\item \textbf{Coração:} 65 gravações normais com 10 s ou mais da base PASCAL \cite{pascal}. A base não traz a frequência cardíaca, então a referência foi calculada por dois métodos independentes sobre o sinal original (contagem de picos do envelope e soma de harmônicos do espectro). Só valem as 35 gravações em que os dois concordam em até 8\,\%; as outras 30, a maioria marcada como ruidosa na base, ficaram sem valor verdadeiro confiável.
+\item \textbf{Modelo do aparelho:} cada gravação passou por passa-altas de 20 Hz e passa-baixas Butterworth de 4ª ordem em 1 kHz e foi amostrada a 860 por segundo sem nenhum filtro adicional (pior caso para o aliasing).
+\item \textbf{Execução:} cada arquivo foi entregue ao aplicativo amostra por amostra, pela mesma função que recebe os pacotes do aparelho, em navegador Chrome automatizado. O teste é determinístico e está em \texttt{testes/}.
+\end{itemize}
+
+\subsection{Efeito do ADS1115: banda e aliasing}\label{sec:ads}
+
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Pulmão (25) & Coração (65) \\
+\midrule
+Energia do sinal abaixo de 387 Hz, mediana (mínimo) & 98\,\% (85\,\%) & 100\,\% (98\,\%) \\
+Erro de aliasing, passa-baixas em 1 kHz, mediana (pior) & $-18$ dB ($-8$ dB) & $-15$ dB ($-4$ dB) \\
+Erro de aliasing, passa-baixas em 350 Hz, mediana (pior) & $-34$ dB ($-24$ dB) & $-32$ dB ($-23$ dB) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A energia é medida entre o limite inferior do modo e 1 kHz (pulmão) ou 400 Hz (coração). O erro de aliasing é a energia da diferença entre o sinal amostrado e o mesmo sinal amostrado após um filtro ideal, relativa à energia do sinal, dentro da banda do modo.
+
+Conclusão: 860 amostras por segundo captam quase toda a energia do som cardíaco e do som pulmonar normal. O que não é captado, e nenhum processamento recupera, são componentes acima de cerca de 390 Hz, como sibilos e crepitações agudos. O filtro de 1 kHz precisa ser ajustado (Seção~\ref{sec:filtro}).
+
+\subsection{Frequência respiratória e cardíaca}\label{sec:freq}
+
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Gravações & Com leitura & Erro até 10\,\% & Erro mediano \\
+\midrule
+Respiratória, 860 amostras/s & 25 & 25 & 19 & 3,3\,\% \\
+Respiratória, 4000 amostras/s & 25 & 25 & 18 & 3,3\,\% \\
+Cardíaca, 860 amostras/s & 35 & 32 & 30 & 1,1\,\% \\
+Cardíaca, 4000 amostras/s & 35 & 32 & 31 & 0,8\,\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item Os resultados a 860 e a 4000 amostras por segundo são praticamente iguais: o limite é o método de estimativa, não o ADS1115.
+\item As três gravações cardíacas sem leitura têm entre 10,0 e 10,3 s, menos que os 10 s de sinal que o método exige depois do transitório do filtro. As duas com erro grande deram cerca de dois terços do valor de referência.
+\item As seis respirações com erro acima de 10\,\% têm referência entre 11 e 57 respirações por minuto; três delas estão acima de 40, faixa de respiração rápida em que os ciclos ficam curtos e irregulares.
+\item A primeira versão do método, com envelope linear e ajustada só com sinais sintéticos, acertava cerca de 8 das 25 respirações reais, embora acertasse todos os sinais sintéticos. A troca pelo logaritmo do envelope foi a correção.
+\end{itemize}
+
+\paragraph{Por posição (respiratória, 860 amostras/s).}
+
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Posição & Gravações & Erro até 10\,\% & Erro mediano & Erro máximo \\
+\midrule
+Frente direita & 7 & 6 & 3,0\,\% & 13,8\,\% \\
+Frente esquerda & 10 & 8 & 3,7\,\% & 64,5\,\% \\
+Costas direita & 2 & 2 & 4,2\,\% & 7,8\,\% \\
+Costas esquerda & 2 & 1 & 11,7\,\% & 21,0\,\% \\
+Lateral direita & 1 & 1 & 1,2\,\% & 1,2\,\% \\
+Lateral esquerda & 3 & 1 & 17,5\,\% & 34,8\,\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+O aplicativo usa uma posição por modo. Para o pulmão, a frente direita: entre as posições com três ou mais gravações, teve o menor erro mediano e nenhum erro grosseiro. A amostra é pequena e vem de outro estetoscópio; é um indício, não uma prova. Para o coração, a base não informa a posição de cada gravação; o foco mitral foi adotado por ser a escolha clínica usual, sem medida própria de precisão.
+
+\subsection{Testes funcionais do aplicativo}
+
+\begin{center}\small
+\begin{tabular}{@{}p{5.2cm}p{9.8cm}@{}}
+\toprule
+Teste & Resultado \\
+\midrule
+Sinais sintéticos de taxa conhecida & 50, 95 e 130 bpm; 10, 24 e 32 rpm: valor exato em todos \\
+Autoteste a 860 amostras/s & 60 bpm; pico do espectro em 100,8 Hz (o ponto da transformada mais próximo de 100 Hz) \\
+Áudio a 860 amostras/s & toca, com reamostragem para 8600 amostras/s (o navegador não aceita 860 diretamente) \\
+Gravação & WAV de 860 Hz relido com a taxa e a duração corretas; reprodução pelo próprio aplicativo \\
+Taxa real & conversor simulado a 946/s com firmware declarando 860: corrigido para 945; tom de 100 Hz lido em 99,7 Hz; o INFO repetido não desfaz a correção \\
+Perda de pacotes & 10\,\% de perda com taxa verdadeira de 860: a taxa medida ficou em 860 e o aviso de perda apareceu \\
+Leitor de quadros USB & com lixo antes, quadro partido em dois e quadro corrompido: aceitou os 3 quadros válidos, rejeitou o corrompido, contou 1 pacote perdido \\
+Navegadores sem suporte & iPhone e Android sem Web Bluetooth: botão desativado e instrução do que abrir \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Problemas encontrados e corrigidos na revisão final}
+
+\begin{itemize}
+\item \textbf{Áudio mudo com o ADS1115:} o navegador recusa áudio a 860 amostras por segundo; o som passou a ser reamostrado.
+\item \textbf{Correção de taxa desfeita pelo USB:} o INFO, repetido a cada segundo, reaplicava a taxa nominal; agora só reconfigura quando muda.
+\item \textbf{Perda de pacotes lida como conversor lento:} a medida de taxa passou a contar as amostras produzidas, não só as recebidas.
+\item \textbf{Processador sem descanso no firmware:} o laço que esperava o conversor ocupava o processador o tempo todo; agora a tarefa dorme até a interrupção do pino ALERT/RDY.
+\item \textbf{Pasta do firmware:} o Arduino exige o arquivo \texttt{.ino} dentro de uma pasta de mesmo nome.
+\end{itemize}
+
+\subsection{O que falta testar}
+
+\begin{itemize}
+\item Compilar e executar o firmware na placa.
+\item Bluetooth real: alcance, perda de pacotes, reconexão.
+\item Ruído, ganho e saturação do circuito analógico com o microfone real.
+\item Leituras no corpo, comparadas com contagem manual.
+\item iPhone com navegador Bluefy.
+\end{itemize}
+
+\begin{thebibliography}{9}\small
+\bibitem{corsa} Sovijärvi ARA, Vanderschoot J, Earis JE (eds.). Standardization of computerized respiratory sound analysis (CORSA). \emph{Eur Respir Rev} 2000;10(77):585--649.
+\bibitem{springer} Springer DB, Tarassenko L, Clifford GD. Logistic regression-HSMM-based heart sound segmentation. \emph{IEEE Trans Biomed Eng} 2016;63(4):822--832. doi:10.1109/TBME.2015.2475278
+\bibitem{springercode} Springer D. Logistic Regression-HSMM-based Heart Sound Segmentation (software). PhysioNet, 2019. doi:10.13026/vnt9-kf93
+\bibitem{icbhi} Rocha BM et al. An open access database for the evaluation of respiratory sound classification algorithms. \emph{Physiol Meas} 2019;40:035001. doi:10.1088/1361-6579/ab03ea
+\bibitem{pascal} Bentley P, Nordehn G, Coimbra M, Mannor S. The PASCAL Classifying Heart Sounds Challenge 2011. \url{http://www.peterjbentley.com/heartchallenge}
+\bibitem{ads} Texas Instruments. ADS1113, ADS1114, ADS1115 (SBAS444): taxa máxima de 860 amostras por segundo; variação da taxa de $\pm10\,\%$.
+\end{thebibliography}
+
+\end{document}

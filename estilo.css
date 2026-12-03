@@ -1,0 +1,101 @@
+/* AUSCULTA — aparência.
+   Critérios: parecer um instrumento de medida, não um painel. Fundo branco, texto preto,
+   uma única cor de destaque (o verde do papel quadriculado) e vermelho só para gravação
+   e erro. Uma coluna, pensada primeiro para a tela do celular. Alvos de toque com pelo
+   menos 48 px de altura. */
+
+:root {
+  --ink: #000;      /* texto e traços */
+  --mut: #5f6368;   /* texto secundário */
+  --rule: #d5d8dc;  /* linhas divisórias */
+  --rec: #c8102e;   /* gravação e erros */
+  --ok: #0b6b3a;    /* conectado */
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+main { max-width: 760px; margin: 0 auto; padding: 16px 16px 40px; }
+
+/* ---------- cabeçalho e conexão ---------- */
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+h1 { font-size: 22px; font-weight: 700; margin: 0; letter-spacing: -.01em; }
+#state { font-size: 14px; color: var(--mut); text-align: right; }
+#state.on { color: var(--ok); font-weight: 700; }
+
+button, a.btn {
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  padding: 12px 14px;
+  min-height: 48px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+button:focus-visible, a.btn:focus-visible, summary:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
+button:disabled { border-color: var(--rule); color: var(--mut); cursor: default; }
+
+#bConn { width: 100%; background: var(--ink); color: #fff; font-weight: 700; font-size: 18px; min-height: 56px; }
+#bConn.on { background: #fff; color: var(--ink); }
+#bConn:disabled { background: #fff; }
+#help { font-size: 14px; color: var(--mut); margin: 8px 0 18px; min-height: 20px; }
+#help.err { color: var(--rec); }
+
+/* ---------- o que ouvir, ouvir, gravar ---------- */
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.row > * { flex: 1 1 0; }
+.seg { display: flex; flex: 2 1 220px; }
+.seg button { flex: 1; border-radius: 0; }
+.seg button:first-child { border-radius: 6px 0 0 6px; border-right-width: 0; }
+.seg button:last-child { border-radius: 0 6px 6px 0; }
+.seg button[aria-pressed=true], #bAud[aria-pressed=true] { background: var(--ink); color: #fff; font-weight: 700; }
+
+#bRec::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--rec); margin-right: 8px; }
+#bRec[aria-pressed=true] { background: var(--rec); border-color: var(--rec); color: #fff; font-weight: 700; }
+#bRec[aria-pressed=true]::before { background: #fff; border-radius: 1px; }
+
+.pos { font-size: 14px; margin-top: 12px; }
+#posTxt { font-size: 14px; color: var(--mut); margin-top: 4px; }
+
+/* ---------- gráficos ---------- */
+figure { margin: 22px 0 0; }
+.fh { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+h2 { font-size: 16px; font-weight: 700; margin: 0; }
+.sub { font-size: 13px; color: var(--mut); }
+#rate { font-size: 34px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#rate small { font-size: 15px; font-weight: 400; }
+canvas { display: block; width: 100%; }
+#wave { height: 170px; }
+#spec { height: 200px; }
+.legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--mut); margin-top: 2px; padding-left: 46px; }
+.legend i { flex: 0 0 120px; height: 10px; border: 1px solid var(--rule); background: linear-gradient(90deg, #fff, #000); }
+
+#warn { color: var(--rec); font-size: 14px; margin-top: 10px; }
+#meth { font-size: 13px; color: var(--mut); margin-top: 10px; font-variant-numeric: tabular-nums; }
+
+/* ---------- gravações e opções ---------- */
+h3 { font-size: 16px; margin: 28px 0 6px; }
+#recs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+#recs li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--rule); font-size: 14px; font-variant-numeric: tabular-nums; }
+#recs li span { flex: 1; }
+#recs button, #recs a.btn { min-height: 40px; padding: 6px 12px; font-size: 14px; }
+#recs:empty::after { content: "Nenhuma gravação ainda. Toque em Gravar durante a ausculta."; display: block; padding: 10px 0; color: var(--mut); font-size: 14px; }
+
+details { margin-top: 28px; border-top: 1px solid var(--rule); padding-top: 10px; }
+summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+details .row { margin-top: 10px; }
+details p, footer { font-size: 13px; color: var(--mut); }
+footer { margin-top: 28px; border-top: 1px solid var(--rule); padding-top: 10px; }

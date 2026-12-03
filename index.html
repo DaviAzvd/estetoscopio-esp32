@@ -1,445 +1,96 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+<!--
+  AUSCULTA — página única do aplicativo do estetoscópio digital (ESP32-C3 + ADS1115).
+  Estrutura: index.html (esta página), estilo.css (aparência), app.js (todo o processamento),
+  sw.js e manifest.json (instalação na tela inicial e uso sem internet).
+  A página mostra, de cima para baixo: conexão; o que ouvir; ouvir e gravar; os dois
+  gráficos do mesmo trecho de som; o método usado; as gravações; opções de conferência.
+-->
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
-<meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg">
-<link rel="apple-touch-icon" href="icon-192.png">
-<title>Ausculta</title>
-<style>
-  :root{--ink:#000;--mut:#5f6368;--rule:#d5d8dc;--chart:#2f8f6b;--rec:#c8102e;--ok:#0b6b3a}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;background:#fff;color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.45}
-  main{max-width:760px;margin:0 auto;padding:16px 16px 40px}
-  header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
-  h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em}
-  #state{font-size:14px;color:var(--mut);text-align:right}
-  #state.on{color:var(--ok);font-weight:700}
-  button{font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:6px;padding:12px 14px;cursor:pointer;min-height:48px}
-  button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
-  button:disabled{border-color:var(--rule);color:var(--mut);cursor:default}
-  #bConn{width:100%;background:var(--ink);color:#fff;font-weight:700;font-size:18px;min-height:56px}
-  #bConn.on{background:#fff;color:var(--ink)}
-  #help{font-size:14px;color:var(--mut);margin:8px 0 18px;min-height:20px}
-  #help.err{color:var(--rec)}
-  .row{display:flex;gap:8px;flex-wrap:wrap}
-  .row>*{flex:1 1 0}
-  .seg{display:flex;flex:2 1 220px}
-  .seg button{flex:1;border-radius:0}
-  .seg button:first-child{border-radius:6px 0 0 6px;border-right-width:0}
-  .seg button:last-child{border-radius:0 6px 6px 0}
-  .seg button[aria-pressed=true],#bAud[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
-  #bRec[aria-pressed=true]{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:700}
-  #bRec::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--rec);margin-right:8px}
-  #bRec[aria-pressed=true]::before{background:#fff;border-radius:1px}
-  figure{margin:22px 0 0}
-  .fh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:4px}
-  h2{font-size:16px;font-weight:700;margin:0}
-  .sub{font-size:13px;color:var(--mut)}
-  #rate{font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
-  #rate small{font-size:15px;font-weight:400}
-  canvas{display:block;width:100%}
-  #wave{height:170px}#spec{height:200px}
-  .legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-top:2px;padding-left:46px}
-  .legend i{flex:0 0 120px;height:10px;border:1px solid var(--rule);background:linear-gradient(90deg,#fff,#000)}
-  #warn{color:var(--rec);font-size:14px;font-weight:700;margin-top:10px}
-  #meth{font-size:13px;color:var(--mut);margin-top:10px;font-variant-numeric:tabular-nums}
-  h3{font-size:16px;margin:28px 0 6px}
-  #recs{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
-  #recs li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px;font-variant-numeric:tabular-nums}
-  #recs li span{flex:1}
-  #recs button{min-height:40px;padding:6px 12px;font-size:14px}
-  #recs:empty::after{content:"Nenhuma gravação ainda. Toque em Gravar durante a ausculta.";display:block;padding:10px 0;color:var(--mut);font-size:14px}
-  details{margin-top:28px;border-top:1px solid var(--rule);padding-top:10px}
-  summary{cursor:pointer;font-weight:700;padding:6px 0}
-  details .row{margin-top:10px}
-  details p,footer{font-size:13px;color:var(--mut)}
-  select{font:inherit;padding:10px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;min-height:48px}
-  footer{margin-top:28px;border-top:1px solid var(--rule);padding-top:10px}
-  .pos{display:flex;align-items:center;gap:10px;margin-top:10px}
-  .pos label{font-weight:700;font-size:14px;flex:0 0 auto}
-  .pos select{flex:1;min-width:0}
-  #posTxt{font-size:14px;color:var(--mut);margin-top:6px}
-  #warn{font-weight:400}
-  .pos .pl{font-weight:700;font-size:14px}
-  .pos{font-size:14px;margin-top:12px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="estilo.css">
+  <title>Ausculta</title>
 </head>
 <body>
 <main>
-  <header><h1>Ausculta</h1><div id="state">Desconectado</div></header>
+  <header>
+    <h1>Ausculta</h1>
+    <div id="state">Desconectado</div>
+  </header>
 
+  <!-- 1. Conexão: um único botão; o texto abaixo dele diz sempre qual é o próximo passo -->
   <button id="bConn">Conectar ao estetoscópio</button>
   <div id="help"></div>
 
+  <!-- 2. O que ouvir (define o filtro e a posição), ouvir e gravar -->
   <div class="row">
-    <div class="seg" role="group" aria-label="O que ouvir"><button id="bHr" aria-pressed="true">Coração</button><button id="bResp" aria-pressed="false">Pulmão</button></div>
+    <div class="seg" role="group" aria-label="O que ouvir">
+      <button id="bHr" aria-pressed="true">Coração</button>
+      <button id="bResp" aria-pressed="false">Pulmão</button>
+    </div>
     <button id="bAud" aria-pressed="false">Ouvir</button>
     <button id="bRec" aria-pressed="false">Gravar</button>
   </div>
-  <div class="pos"><span class="pl">Posição do microfone:</span> <span id="posName"></span></div>
+  <div class="pos"><b>Posição do microfone:</b> <span id="posName"></span></div>
   <div id="posTxt"></div>
 
+  <!-- 3. Primeira vista: amplitude ao longo do tempo, com a frequência estimada ao lado -->
   <figure>
-    <div class="fh"><div><h2>Som ao longo do tempo</h2><div class="sub" id="waveSub"></div></div><div id="rate" title="Frequência estimada"></div></div>
+    <div class="fh">
+      <div>
+        <h2>Som ao longo do tempo</h2>
+        <div class="sub" id="waveSub"></div>
+      </div>
+      <div id="rate" title="Frequência estimada"></div>
+    </div>
     <canvas id="wave" role="img" aria-label="Forma de onda do som filtrado"></canvas>
   </figure>
 
+  <!-- 4. Segunda vista: o mesmo trecho, decomposto em frequências -->
   <figure>
-    <div class="fh"><div><h2>Frequências ao longo do tempo</h2><div class="sub">Mesmo trecho e mesmo eixo de tempo do gráfico acima. Mais escuro = mais intenso.</div></div></div>
+    <div class="fh">
+      <div>
+        <h2>Frequências ao longo do tempo</h2>
+        <div class="sub">Mesmo trecho e mesmo eixo de tempo do gráfico acima. Mais escuro = mais intenso.</div>
+      </div>
+    </div>
     <canvas id="spec" role="img" aria-label="Espectrograma do som"></canvas>
     <div class="legend"><span id="dbLo"></span><i></i><span id="dbHi"></span></div>
   </figure>
 
+  <!-- 5. Avisos (só quando há algo a corrigir) e linha de método -->
   <div id="warn" hidden></div>
   <div id="meth"></div>
 
   <h3>Gravações</h3>
   <ul id="recs"></ul>
 
+  <!-- 6. Conferência sem o aparelho e conexão por cabo -->
   <details>
     <summary>Mais opções</summary>
-    <div class="row"><button id="bCal">Sinal de verificação</button><button id="bEx">Gravação de exemplo</button><button id="bFile">Abrir arquivo WAV</button><button id="bUsb">Conectar por cabo USB</button></div>
-    <p id="calTxt">Sinal de verificação: pulsos de 100 Hz, um por segundo. O resultado esperado é 60 bpm e uma faixa escura na linha de 100 Hz. Se o app mostrar isso, a cadeia de análise está correta.</p>
-    <div class="row"><select id="selFs" aria-label="Taxa de amostragem"><option value="1000">1000 amostras/s</option><option value="2000">2000 amostras/s</option><option value="4000" selected>4000 amostras/s</option><option value="8000">8000 amostras/s</option></select>
-    <select id="selBits" aria-label="Resolução do ADC"><option value="10">ADC de 10 bits</option><option value="12" selected>ADC de 12 bits</option><option value="16">ADC de 16 bits</option></select></div>
-    <p>Taxa e resolução são lidas do aparelho ao conectar. Só ajuste à mão com firmware antigo.</p>
+    <div class="row">
+      <button id="bCal">Autoteste</button>
+      <button id="bFile">Abrir arquivo WAV</button>
+      <button id="bUsb">Conectar por cabo USB</button>
+    </div>
+    <p>Autoteste: o app injeta em si mesmo pulsos de 100 Hz, um por segundo. O resultado esperado é 60 bpm e uma faixa escura na linha de 100 Hz. Se aparecer isso, a análise está correta.</p>
+    <p>Abrir arquivo WAV: analisa uma gravação já salva, pelo mesmo caminho do som ao vivo.</p>
     <input type="file" id="fWav" accept=".wav,audio/wav,audio/x-wav" hidden>
   </details>
 
-  <footer>Projeto acadêmico de Engenharia Elétrica da UFMG. Não é dispositivo médico e não serve para diagnóstico. Filtros e parâmetros seguem as diretrizes CORSA da European Respiratory Society (Eur Respir Rev 2000;10:77) e o código de referência de Springer et al. (IEEE Trans Biomed Eng 2016;63:822).<span id="credit"></span></footer>
+  <footer>
+    Projeto acadêmico de Engenharia Elétrica da UFMG. Não é dispositivo médico e não serve para diagnóstico.
+    Filtros e parâmetros seguem as diretrizes CORSA da European Respiratory Society (Eur Respir Rev 2000;10:77)
+    e o código de referência de Springer et al. (IEEE Trans Biomed Eng 2016;63:822).
+  </footer>
 </main>
-<script src="sim-data.js"></script>
-<script>
-/* Ausculta — o app recebe as amostras cruas do ESP32 e faz três coisas: toca, mostra e grava o som.
-   Protocolo (igual no BLE e no USB):
-     Serviço BLE 0000ff00-0000-1000-8000-00805f9b34fb
-     DATA ff01 (Notify): [seq u16][N x u16 amostras cruas], little-endian
-     INFO ff02 (Read)  : [fs u32][bits u8][flags u8 (bit0 = int16 com sinal)][N u8][versão u8]  (opcional)
-     USB: A5 5A len payload xor (DATA) · A5 5B 08 payload xor (INFO)                                        */
-const SVC='0000ff00-0000-1000-8000-00805f9b34fb', CH_DATA='0000ff01-0000-1000-8000-00805f9b34fb', CH_INFO='0000ff02-0000-1000-8000-00805f9b34fb';
-const $=id=>document.getElementById(id);
-let FS=4000, BITS=12, SIGNED=false, MID=2048;
-let mode=1;                                              // 1 = coração, 0 = pulmão
-/* Filtro digital Butterworth de 4ª ordem (24 dB/oitava), janela de tempo e faixa de frequência de cada modo.
-   Coração 25–400 Hz: banda do código de referência de segmentação de bulhas (Springer et al.).
-   Pulmão 100–1000 Hz: CORSA pede passa-altas >= 60 Hz e >= 18 dB/oitava para tirar coração e músculo. */
-const MODES={1:{hp:25,lp:400,sec:10,fmax:500,win:0.064,major:1,unit:'bpm',name:'Coração'},
-             0:{hp:100,lp:1000,sec:30,fmax:1000,win:0.032,major:5,unit:'rpm',name:'Pulmão'}};
-/* Uma posição de ausculta por modo. O modo define o filtro; a posição diz onde apoiar o microfone e identifica a gravação. */
-const SITES={
- 1:[{id:'mitral',n:'Foco mitral (ponta do coração)',t:'Apoie o microfone no 5º espaço entre costelas, lado esquerdo, na linha que desce do meio da clavícula.'}],
- 0:[{id:'frente-direita',n:'Frente, lado direito',t:'Apoie o microfone abaixo da clavícula direita, entre a 2ª e a 3ª costela. Respire pela boca, um pouco mais fundo que o normal.'}]};
-let site=SITES[1][0];
-const hpEff=()=>site.hp||MODES[mode].hp;
-const ENV_HZ=50, ENV_N=ENV_HZ*40, DR=60;
-
-/* ---------- filtros ---------- */
-class Biquad{
-  constructor(type,f,fs,q=0.7071){ const w=2*Math.PI*f/fs, c=Math.cos(w), a=Math.sin(w)/(2*q), a0=1+a; let b0,b1,b2;
-    if(type==='lp'){ b0=(1-c)/2; b1=1-c; b2=b0; } else { b0=(1+c)/2; b1=-(1+c); b2=b0; }
-    this.b0=b0/a0; this.b1=b1/a0; this.b2=b2/a0; this.a1=-2*c/a0; this.a2=(1-a)/a0; this.z1=0; this.z2=0; }
-  p(x){ const y=this.b0*x+this.z1; this.z1=this.b1*x-this.a1*y+this.z2; this.z2=this.b2*x-this.a2*y; return y; }
-}
-const Q4=[0.5412,1.3066];                                // seções de um Butterworth de 4ª ordem
-const lpEff=()=>Math.min(MODES[mode].lp,0.45*FS);
-let chain=[], dcBlk;
-
-/* ---------- memória do sinal ---------- */
-let DISP, WAVE_N, wave, wi, dispAcc;                     // forma de onda (até 1000 pontos/s)
-const env=new Float32Array(ENV_N); let ei=0, envCnt=0, envAcc=0, sq=0, sqN=0, envTick=0;
-let WIN, NFFT, HOP, KD, COLS, spec, sc, hann, winGain, fbuf, ffill, re, im, specTop;
-let lastSeq=null, lost=0, pkts=0, samples=0, t0=0, clip=0, clipAt=0, rateNow=null;
-const hist=[];
-
-function rebuild(){
-  const M=MODES[mode], fl=lpEff();
-  chain=[new Biquad('hp',hpEff(),FS,Q4[0]),new Biquad('hp',hpEff(),FS,Q4[1]),new Biquad('lp',fl,FS,Q4[0]),new Biquad('lp',fl,FS,Q4[1])];
-  dcBlk=new Biquad('hp',5,FS);
-  DISP=Math.min(1000,FS); WAVE_N=M.sec*DISP; wave=new Float32Array(WAVE_N); wi=0; dispAcc=0;
-  WIN=Math.max(32,Math.min(1024,2**Math.round(Math.log2(M.win*FS)))); NFFT=Math.max(512,WIN); HOP=WIN/2;
-  KD=Math.min(NFFT/2,Math.floor(Math.min(M.fmax,FS/2)/(FS/NFFT))); COLS=Math.ceil(M.sec*FS/HOP);
-  spec=new Float32Array(COLS*KD).fill(-200); sc=0; ffill=0; specTop=-30;
-  hann=Float32Array.from({length:WIN},(_,i)=>0.5-0.5*Math.cos(2*Math.PI*i/WIN)); winGain=hann.reduce((a,b)=>a+b,0)/2;
-  fbuf=new Float32Array(WIN); re=new Float32Array(NFFT); im=new Float32Array(NFFT);
-  env.fill(0); ei=0; envCnt=0; envAcc=0; sq=0; sqN=0; envTick=0; hist.length=0; rateNow=null; aChunk=[];
-  lastSeq=null; lost=0; pkts=0; samples=0; clip=0; t0=performance.now(); if(typeof fit!=='undefined') fit.length=0;
-  $('waveSub').textContent=mode?'Cada quadrado grande vale 1 s. Para conferir: conte os batimentos (pares de pulsos) em 10 s e multiplique por 6.'
-                               :'Cada quadrado grande vale 5 s. Para conferir: conte as respirações em 30 s e multiplique por 2.';
-  showRate(); methods();
-}
-
-/* ---------- espectrograma: FFT com janela de Hann, 50 % de sobreposição, em dB re fundo de escala ---------- */
-function fft(re,im){ const n=re.length; for(let i=1,j=0;i<n;i++){ let bit=n>>1; for(;j&bit;bit>>=1) j^=bit; j^=bit; if(i<j){ let t=re[i]; re[i]=re[j]; re[j]=t; t=im[i]; im[i]=im[j]; im[j]=t; } }
-  for(let len=2;len<=n;len<<=1){ const a=-2*Math.PI/len, wr=Math.cos(a), ws=Math.sin(a);
-    for(let i=0;i<n;i+=len){ let cr=1, ci=0; for(let j=0;j<len/2;j++){ const p=i+j, q=p+len/2, vr=re[q]*cr-im[q]*ci, vi=re[q]*ci+im[q]*cr;
-      re[q]=re[p]-vr; im[q]=im[p]-vi; re[p]+=vr; im[p]+=vi; const t=cr*wr-ci*ws; ci=cr*ws+ci*wr; cr=t; } } } }
-function pushSpec(x){
-  fbuf[ffill++]=x; if(ffill<WIN) return;
-  re.fill(0); im.fill(0); for(let i=0;i<WIN;i++) re[i]=fbuf[i]*hann[i]; fft(re,im);
-  const base=sc*KD, nrm=1/((winGain*MID)**2); let mx=-200;
-  for(let k=0;k<KD;k++){ const db=10*Math.log10((re[k]*re[k]+im[k]*im[k])*nrm+1e-20); spec[base+k]=db; if(k>2&&db>mx) mx=db; }
-  specTop+= mx>specTop ? (mx-specTop)*0.3 : -0.01;
-  sc=(sc+1)%COLS; fbuf.copyWithin(0,HOP); ffill=WIN-HOP;
-}
-
-/* ---------- ouvir ---------- */
-let actx=null, aNext=0, aChunk=[], aPeak=1;
-function audioPush(x){
-  if(!actx) return; aChunk.push(x); if(aChunk.length<Math.round(FS/10)) return;
-  const n=aChunk.length; let pk=1; for(const v of aChunk) pk=Math.max(pk,Math.abs(v)); aPeak=Math.max(pk,aPeak*0.97);
-  try{ const b=actx.createBuffer(1,n,FS), d=b.getChannelData(0), g=0.6/aPeak; for(let i=0;i<n;i++) d[i]=aChunk[i]*g;
-    const now=actx.currentTime; if(aNext<now+0.02) aNext=now+0.15;
-    if(aNext-now<0.8){ const s=actx.createBufferSource(); s.buffer=b; s.connect(actx.destination); s.start(aNext); aNext+=n/FS; } }
-  catch(e){ setAudio(false); help('Este navegador não toca áudio a '+FS+' amostras/s.',true); }
-  aChunk=[];
-}
-function setAudio(on){ if(on&&!actx){ actx=new (window.AudioContext||window.webkitAudioContext)(); aNext=0; aPeak=1; } if(!on&&actx){ actx.close(); actx=null; } aChunk=[]; $('bAud').setAttribute('aria-pressed',on); $('bAud').textContent=on?'Ouvindo':'Ouvir'; }
-$('bAud').onclick=()=>{ setAudio(!actx); if(actx) help('Use fones de ouvido: o alto-falante do celular quase não reproduz sons abaixo de 150 Hz.'); };
-
-/* ---------- gravar (sinal cru, sem filtro digital) ---------- */
-let rec=null; const recs=[];
-function wavBlob(raw,fs,bits){ const n=raw.length, buf=new ArrayBuffer(44+2*n), v=new DataView(buf), w=(o,s)=>{ for(let i=0;i<s.length;i++) v.setUint8(o+i,s.charCodeAt(i)); };
-  w(0,'RIFF'); v.setUint32(4,36+2*n,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
-  v.setUint32(24,fs,true); v.setUint32(28,fs*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,2*n,true);
-  const sh=2**(16-bits); for(let i=0;i<n;i++) v.setInt16(44+2*i,Math.max(-32768,Math.min(32767,raw[i]*sh)),true);
-  return new Blob([buf],{type:'audio/wav'}); }
-function stopRec(){ if(!rec) return; const r=rec; rec=null; $('bRec').setAttribute('aria-pressed',false); $('bRec').textContent='Gravar';
-  if(r.raw.length<FS/2) return; const d=new Date(), pad=v=>String(v).padStart(2,'0');
-  const item={url:URL.createObjectURL(wavBlob(r.raw,r.fs,r.bits)),name:`ausculta_${r.mode?'coracao':'pulmao'}_${r.site.id}_${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}h${pad(d.getMinutes())}m${pad(d.getSeconds())}_${r.fs}Hz.wav`,
-    txt:`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}, ${MODES[r.mode].name.toLowerCase()}, ${r.site.n.toLowerCase()}, ${(r.raw.length/r.fs).toFixed(0)} s${rateNow?', '+rateNow+' '+MODES[r.mode].unit:''}`};
-  recs.push(item); const li=document.createElement('li'), sp=document.createElement('span'), bp=document.createElement('button'), a=document.createElement('a'), bd=document.createElement('button');
-  sp.textContent=item.txt; bp.textContent='Tocar'; bd.textContent='Baixar'; a.href=item.url; a.download=item.name; a.tabIndex=-1; a.appendChild(bd);
-  bp.onclick=()=>{ if(player){ player.pause(); } player=new Audio(item.url); player.play(); };
-  li.append(sp,bp,a); $('recs').prepend(li); }
-let player=null;
-$('bRec').onclick=()=>{ if(rec){ stopRec(); return; } if(!live()){ help('Conecte o estetoscópio antes de gravar.',true); return; }
-  rec={raw:[],fs:FS,bits:BITS,mode,site,t0:performance.now()}; $('bRec').setAttribute('aria-pressed',true); };
-
-/* ---------- processamento de cada pacote ---------- */
-function onPacket(dv){
-  if(dv.byteLength<4) return;
-  const seq=dv.getUint16(0,true); if(lastSeq!==null){ const d=(seq-lastSeq)&0xffff; if(d>1) lost+=d-1; } lastSeq=seq; pkts++;
-  const n=(dv.byteLength-2)>>1, lim=MID-3;
-  for(let i=0;i<n;i++){
-    let x=SIGNED?dv.getInt16(2+2*i,true):dv.getUint16(2+2*i,true)-MID;      // amostra centrada em zero
-    samples++; if(x<=-lim||x>=lim){ clip++; clipAt=performance.now(); }
-    if(rec){ rec.raw.push(x); if(rec.raw.length>=FS*300) stopRec(); }
-    pushSpec(dcBlk.p(x));
-    for(const f of chain) x=f.p(x);
-    audioPush(x);
-    sq+=x*x; sqN++;
-    dispAcc+=DISP; if(dispAcc>=FS){ dispAcc-=FS; wave[wi]=x; wi=(wi+1)%WAVE_N; }
-    envAcc+=ENV_HZ; if(envAcc>=FS){ envAcc-=FS; env[ei]=Math.sqrt(sq/sqN); ei=(ei+1)%ENV_N; envCnt++; sq=0; sqN=0; if(++envTick>=ENV_HZ){ envTick=0; estimate(); } }
-  }
-}
-/* ---------- o extra: frequência cardíaca ou respiratória ----------
-   Os dois métodos partem do logaritmo do envelope RMS (50 valores/s): o log impede que um estalo ou batida isolada
-   domine a conta. Parâmetros ajustados e conferidos com gravações reais (ver README, "Validação").
-   Coração: autocorrelação, atrasos de 0,4 a 1,5 s (40–150 bpm); fica com o menor atraso cujo pico chega a 70 % do maior.
-   Pulmão: frequência do maior pico do espectro do envelope entre 0,15 e 1 Hz (9–60 rpm), em janela de 12 a 30 s. */
-function acf(x,lmin,lmax){ const W=x.length; let m=0; for(let i=0;i<W;i++) m+=x[i]; m/=W; let r0=0; for(let i=0;i<W;i++){ x[i]-=m; r0+=x[i]*x[i]; }
-  const r=new Float32Array(lmax+2); if(r0<=0) return r; for(let l=Math.max(1,lmin-1);l<=lmax+1;l++){ let s=0; for(let i=0;i<W-l;i++) s+=x[i]*x[i+l]; r[l]=s/(W-l)/(r0/W); } return r; }
-function acPeak(x,lmin,lmax,rel){
-  const r=acf(x,lmin,lmax), isPk=l=>r[l]>0&&r[l]>=r[l-1]&&r[l]>=r[l+1]; let best=0, bl=0;
-  for(let l=lmin;l<=lmax;l++) if(r[l]>best&&isPk(l)){ best=r[l]; bl=l; }
-  if(!bl) return null;
-  if(rel<1) for(let l=lmin;l<bl;l++) if(r[l]>=rel*best&&isPk(l)){ bl=l; best=r[l]; break; }
-  const den=r[bl-1]-2*r[bl]+r[bl+1], off=den<0?0.5*(r[bl-1]-r[bl+1])/den:0;
-  return {lag:bl+off,r:best};
-}
-function logEnv(n,D){                                      // últimos n valores do envelope, média de D em D, em log
-  const W=Math.floor(n/D), x=new Float32Array(W); for(let i=0;i<W;i++){ let s=0; for(let j=0;j<D;j++) s+=env[(ei-W*D+i*D+j+2*ENV_N)%ENV_N]; x[i]=s/D; }
-  const med=[...x].sort((a,b)=>a-b)[W>>1], fl=0.05*med+1e-9; for(let i=0;i<W;i++) x[i]=Math.log(x[i]+fl); return x; }
-const RN=8192, rre=new Float32Array(RN), rim=new Float32Array(RN);
-function estimate(){
-  let perMin=null;
-  if(mode){ const W=10*ENV_HZ; if(envCnt<W) return;
-    const p=acPeak(logEnv(W,1),20,75,0.7); if(p&&p.r>=0.15) perMin=60*ENV_HZ/p.lag; }
-  else { const have=Math.min(envCnt,30*ENV_HZ); if(have<12*ENV_HZ) return;
-    const x=logEnv(have,1), W=x.length;
-    let sx=0, sy=0, sxx=0, sxy=0; for(let i=0;i<W;i++){ sx+=i; sy+=x[i]; sxx+=i*i; sxy+=i*x[i]; }      // tira a tendência (reta de mínimos quadrados)
-    const b=(W*sxy-sx*sy)/(W*sxx-sx*sx), a=(sy-b*sx)/W;
-    rre.fill(0); rim.fill(0); for(let i=0;i<W;i++) rre[i]=(x[i]-a-b*i)*(0.5-0.5*Math.cos(2*Math.PI*i/W)); fft(rre,rim);
-    const df=ENV_HZ/RN, k0=Math.ceil(0.15/df), k1=Math.floor(1/df), P=k=>rre[k]*rre[k]+rim[k]*rim[k]; let kb=k0, pb=0, tot=0;
-    for(let k=k0;k<=k1;k++){ const p=P(k); tot+=p; if(p>pb){ pb=p; kb=k; } }
-    if(pb>2*tot/(k1-k0+1)){ const l=P(kb-1), r=P(kb+1), den=l-2*pb+r; perMin=60*df*(kb+(den<0?0.5*(l-r)/den:0)); } }
-  if(perMin===null){ if(hist.length) hist.shift(); if(!hist.length) rateNow=null; showRate(); return; }
-  hist.push(perMin); if(hist.length>5) hist.shift();
-  rateNow=Math.round([...hist].sort((a,b)=>a-b)[hist.length>>1]); showRate();
-}
-function showRate(){ $('rate').innerHTML=live()?(rateNow?`${rateNow} <small>${MODES[mode].unit}</small>`:`<small>medindo…</small>`):''; }
-
-/* ---------- desenho ---------- */
-const PL=46, PR=6, PT=6, PB=20;
-function plot(c){ const r=c.getBoundingClientRect(), d=devicePixelRatio||1, W=Math.round(r.width*d), H=Math.round(r.height*d); if(c.width!==W||c.height!==H){ c.width=W; c.height=H; }
-  return {g:c.getContext('2d'),d,W,H,x:PL*d,y:PT*d,w:W-(PL+PR)*d,h:H-(PT+PB)*d}; }
-const label=(p,t,X,Y,al,bl)=>{ p.g.fillStyle='#5f6368'; p.g.font=`${11*p.d}px "Helvetica Neue",Helvetica,Arial,sans-serif`; p.g.textAlign=al; p.g.textBaseline=bl; p.g.fillText(t,X,Y); };
-function timeAxis(p,grid){ const {g,d,x,y,w,h}=p, T=MODES[mode].sec, major=MODES[mode].major, minor=major/5;
-  if(grid) for(let i=0;i<=T/minor+1e-6;i++){ const X=Math.round(x+i*minor/T*w)+0.5, big=i%5===0; g.strokeStyle=big?'rgba(47,143,107,.55)':'rgba(47,143,107,.2)'; g.lineWidth=big?d:Math.max(1,d*0.6); g.beginPath(); g.moveTo(X,y); g.lineTo(X,y+h); g.stroke(); }
-  const step=mode&&p.w/p.d<420?2*major:major; for(let s=0;s<=T+1e-6;s+=step) label(p,s===0?'agora':`−${s} s`,Math.min(x+w-14*d,Math.max(x+12*d,x+w-s/T*w)),y+h+5*d,'center','top'); }
-const SCALES=[0.005,0.01,0.02,0.05,0.1,0.2,0.5,1];
-function drawWave(){
-  const p=plot($('wave')), {g,d,x,y,w,h}=p; g.fillStyle='#fff'; g.fillRect(0,0,p.W,p.H);
-  let mx=0; for(let i=0;i<WAVE_N;i++){ const a=Math.abs(wave[i]); if(a>mx) mx=a; }
-  const fs=SCALES.find(s=>s*MID>=mx*1.05)||1, top=fs*MID;                    // escala em passos fixos, em % do fundo de escala do ADC
-  for(let i=0;i<=8;i++){ const Y=Math.round(y+i*h/8)+0.5, big=i%2===0; g.strokeStyle=big?'rgba(47,143,107,.55)':'rgba(47,143,107,.2)'; g.lineWidth=big?d:Math.max(1,d*0.6); g.beginPath(); g.moveTo(x,Y); g.lineTo(x+w,Y); g.stroke(); }
-  timeAxis(p,true);
-  const pc=v=>(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+' %';
-  label(p,'+'+pc(fs),x-5*d,y+2*d,'right','top'); label(p,'0',x-5*d,y+h/2,'right','middle'); label(p,'−'+pc(fs),x-5*d,y+h-2*d,'right','bottom');
-  g.strokeStyle='#000'; g.lineWidth=Math.max(1,1.1*d); g.beginPath(); const cols=Math.floor(w), per=WAVE_N/cols;
-  for(let c=0;c<cols;c++){ let lo=1e9, hi=-1e9; const a=Math.floor(c*per), b=Math.max(a+1,Math.floor((c+1)*per)); for(let i=a;i<b;i++){ const v=wave[(wi+i)%WAVE_N]; if(v<lo) lo=v; if(v>hi) hi=v; }
-    const X=x+c+0.5; g.moveTo(X,y+h/2-hi/top*h/2); g.lineTo(X,y+h/2-lo/top*h/2+0.6); }
-  g.stroke();
-}
-let img=null, busy=false;
-function drawSpec(){
-  if(busy) return; const p=plot($('spec')), {g,d,x,y,w,h}=p;
-  if(!img||img.width!==COLS||img.height!==KD) img=new ImageData(COLS,KD);
-  const D=img.data, top=Math.ceil(specTop/10)*10, lo=top-DR;                 // 60 dB de faixa, topo em passos de 10 dB
-  for(let c=0;c<COLS;c++){ const col=(sc+c)%COLS; for(let k=0;k<KD;k++){ const t=Math.max(0,Math.min(1,(spec[col*KD+k]-lo)/DR)), v=255-Math.round(255*t), q=4*((KD-1-k)*COLS+c); D[q]=D[q+1]=D[q+2]=v; D[q+3]=255; } }
-  busy=true; createImageBitmap(img).then(b=>{ busy=false; g.fillStyle='#fff'; g.fillRect(0,0,p.W,p.H); g.imageSmoothingEnabled=true; g.drawImage(b,x,y,w,h); b.close();
-    const fmax=KD*FS/NFFT, st=fmax<=500?100:200; for(let f=0;f<=fmax+1;f+=st){ const Y=Math.round(y+h-f/fmax*h)+0.5; g.strokeStyle='rgba(47,143,107,.35)'; g.lineWidth=Math.max(1,d*0.6); g.beginPath(); g.moveTo(x,Y); g.lineTo(x+w,Y); g.stroke(); label(p,f+(f?'':' Hz'),x-5*d,Math.min(y+h-6*d,Math.max(y+6*d,Y)),'right','middle'); }
-    g.strokeStyle='#000'; g.lineWidth=d; g.strokeRect(x+0.5,y+0.5,w-1,h-1); timeAxis(p,false);
-    $('dbLo').textContent=`${lo} dB (claro)`; $('dbHi').textContent=`${top} dB re fundo de escala (escuro)`; }).catch(()=>{ busy=false; });
-}
-/* Taxa de amostragem real. O oscilador do ADS1115 pode desviar até ±10 % do nominal, e todo valor em Hz, bpm ou rpm
-   depende da taxa verdadeira. O app ajusta uma reta (mínimos quadrados) ao número de amostras recebidas em função do
-   tempo; a inclinação é a taxa real. Se ela diferir mais de 1,5 % da configurada, o app passa a usar a medida.   */
-const fit=[]; let fsMeas=null;
-function trackRate(now){
-  if(!(ble||usb)){ fit.length=0; fsMeas=null; return; }
-  fit.push([now/1000,samples]); if(fit.length>30) fit.shift(); if(fit.length<10) return;
-  let sx=0, sy=0; for(const [x,y] of fit){ sx+=x; sy+=y; } const mx=sx/fit.length, my=sy/fit.length; let num=0, den=0;
-  for(const [x,y] of fit){ num+=(x-mx)*(y-my); den+=(x-mx)**2; } fsMeas=num/den;
-  if(fit.length>=15&&Math.abs(fsMeas-FS)/FS>0.015&&fsMeas>200){ const f=Math.round(fsMeas); fit.length=0; applyConfig(f,BITS,SIGNED); help(`Taxa real medida: ${f} amostras/s. O app passou a usá-la.`); }
-}
-let frame=0, lastM=0;
-function loop(){ drawWave(); if(frame++%3===0) drawSpec(); const now=performance.now(); if(now-lastM>1000){ lastM=now; trackRate(now); methods(); if(rec) $('bRec').textContent='Parar '+Math.floor((now-rec.t0)/1000)+' s'; } requestAnimationFrame(loop); }
-// Linha de método: tudo o que é preciso para reproduzir os dois gráficos
-function methods(){
-  const M=MODES[mode], el=(performance.now()-t0)/1000, sps=samples/el, on=live()&&el>3, n=v=>v.toLocaleString('pt-BR');
-  $('meth').textContent=`Método: ${n(FS)} amostras/s, ${BITS} bits; filtro Butterworth de 4ª ordem, ${hpEff()} a ${Math.round(lpEff())} Hz; espectrograma com janela de Hann de ${(1000*WIN/FS).toFixed(0)} ms e 50 % de sobreposição.`
-    +(on?` Recebido: ${n(Math.round(sps))} amostras/s, ${(100*lost/Math.max(1,pkts+lost)).toLocaleString('pt-BR',{maximumFractionDigits:1})} % de pacotes perdidos.`:'');
-  const w=[]; if(playT&&on&&Math.abs(sps-FS)/FS>0.05) w.push(`A taxa recebida (${n(Math.round(sps))}/s) não bate com a configurada (${n(FS)}/s).`);
-  if(FS<2*MODES[mode].lp/0.9) w.push(`Com ${n(FS)} amostras/s o app enxerga até ${Math.round(lpEff())} Hz; o que estiver acima disso não é captado.`);
-  if(performance.now()-clipAt<3000&&clip) w.push('Sinal saturando o ADC: reduza o ganho ou a pressão do microfone.');
-  if(on&&lost/(pkts+lost)>0.02) w.push('Perda de pacotes acima de 2 %: aproxime o celular do aparelho.');
-  $('warn').hidden=!w.length; $('warn').textContent=w.join(' ');
-}
-
-/* ---------- estado / modo / configuração ---------- */
-let dev=null, ble=false, usb=false, playT=null, playKind=null, wake=null;
-const live=()=>ble||usb||!!playT;
-function help(t,err){ $('help').textContent=t; $('help').className=err?'err':''; }
-function state(t,on){ $('state').textContent=t; $('state').className=on?'on':''; }
-async function keepAwake(on){ try{ if(on&&!wake) wake=await navigator.wakeLock?.request('screen'); if(!on&&wake){ wake.release(); wake=null; } }catch(e){} }
-function fillSites(){ $('posName').textContent=site.n; $('posTxt').textContent=site.t; }
-function setMode(m){ if(rec) stopRec(); mode=m; site=SITES[m][0]; $('bHr').setAttribute('aria-pressed',m===1); $('bResp').setAttribute('aria-pressed',m===0); fillSites(); rebuild(); if(playKind==='ex') example(); }
-$('bHr').onclick=()=>setMode(1); $('bResp').onclick=()=>setMode(0);
-function applyConfig(fs,bits,signed){ if(rec) stopRec(); FS=fs; BITS=bits; SIGNED=!!signed; MID=2**(bits-1);
-  for(const [id,v,l] of [['selFs',fs,`${fs} amostras/s`],['selBits',bits,`ADC de ${bits} bits`]]){ const s=$(id); if(![...s.options].some(o=>+o.value===v)) s.add(new Option(l,v)); s.value=v; } rebuild(); }
-$('selFs').onchange=$('selBits').onchange=()=>{ stopPlay(); applyConfig(+$('selFs').value,+$('selBits').value,SIGNED); };
-function parseInfo(dv){ if(dv.byteLength<6) return false; const fs=dv.getUint32(0,true), bits=dv.getUint8(4), sg=dv.getUint8(5)&1;
-  if(fs<200||fs>48000||bits<8||bits>16) return false; if(fs!==FS||bits!==BITS||!!sg!==SIGNED) applyConfig(fs,bits,sg); return true; }
-
-/* ---------- Bluetooth ---------- */
-async function subscribe(){
-  const srv=await (await dev.gatt.connect()).getPrimaryService(SVC);
-  try{ parseInfo(await (await srv.getCharacteristic(CH_INFO)).readValue()); }catch(e){}
-  const ch=await srv.getCharacteristic(CH_DATA); await ch.startNotifications();
-  ch.oncharacteristicvaluechanged=e=>onPacket(e.target.value);
-  rebuild(); ble=true; state('Conectado por Bluetooth',true); $('bConn').textContent='Desconectar'; $('bConn').classList.add('on'); help('Recebendo o som. Encoste o microfone no peito e toque em Ouvir.'); keepAwake(true);
-}
-async function lostLink(){ ble=false; if(!dev) return; state('Reconectando…'); help('A conexão caiu. Tentando reconectar.',true);
-  for(let i=0;i<5&&dev;i++){ await new Promise(r=>setTimeout(r,700*(i+1))); try{ await subscribe(); return; }catch(e){} }
-  dev=null; idle(); help('Não foi possível reconectar. Verifique se o aparelho está ligado e toque em Conectar.',true); }
-function idle(){ ble=false; usb=false; state('Desconectado'); $('bConn').textContent=connLabel; $('bConn').classList.remove('on'); showRate(); keepAwake(false); if(rec) stopRec(); }
-async function disconnect(){ if(dev){ const d=dev; dev=null; try{ d.gatt.disconnect(); }catch(e){} } await closeUsb(); idle(); help(firstHelp); }
-async function connectBle(){
-  try{ stopPlay(); state('Procurando…'); help('Na lista que abrir, escolha Ausculta-C3 e toque em Parear.');
-    dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]},{namePrefix:'Ausculta'}],optionalServices:[SVC]});
-    dev.addEventListener('gattserverdisconnected',lostLink); state('Conectando…'); await subscribe(); }
-  catch(e){ dev=null; idle(); help(/cancel/i.test(e.message)?firstHelp:(/bluetooth adapter|not available/i.test(e.message)?'O Bluetooth está desligado. Ligue-o e toque em Conectar.':'Não conectou: '+e.message),!/cancel/i.test(e.message)); }
-}
-
-/* ---------- cabo USB (Web Serial) ---------- */
-let port=null, rd=null, sbuf=new Uint8Array(0);
-function serialFeed(chunk){
-  const b=new Uint8Array(sbuf.length+chunk.length); b.set(sbuf); b.set(chunk,sbuf.length); let i=0;
-  while(b.length-i>=4){
-    if(b[i]!==0xA5||(b[i+1]!==0x5A&&b[i+1]!==0x5B)){ i++; continue; }
-    const len=b[i+2]; if(len<4||(len&1)){ i++; continue; }
-    if(b.length-i<len+4) break;
-    let x=0; for(let j=0;j<len;j++) x^=b[i+3+j];
-    if(x!==b[i+3+len]){ i++; continue; }
-    const dv=new DataView(b.buffer,i+3,len); b[i+1]===0x5A?onPacket(dv):parseInfo(dv); i+=len+4;
-  }
-  sbuf=b.slice(i);
-}
-async function closeUsb(){ if(!port) return; const p=port; port=null; usb=false; try{ await rd?.cancel(); }catch(e){} try{ await p.close(); }catch(e){} }
-async function connectUsb(){
-  try{ stopPlay(); port=await navigator.serial.requestPort(); await port.open({baudRate:921600,bufferSize:16384}); sbuf=new Uint8Array(0); rebuild(); usb=true;
-    state('Conectado por USB',true); $('bConn').textContent='Desconectar'; $('bConn').classList.add('on'); help('Recebendo o som pelo cabo.'); const p=port;
-    (async()=>{ try{ while(port===p&&p.readable){ rd=p.readable.getReader(); try{ for(;;){ const {value,done}=await rd.read(); if(done) break; if(value) serialFeed(value); } } finally{ rd.releaseLock(); } } }catch(e){} if(port===p){ await closeUsb(); idle(); help('O cabo foi desconectado.',true); } })(); }
-  catch(e){ port=null; if(!/No port selected/i.test(e.message)) help('Não conectou pelo cabo: '+e.message,true); }
-}
-$('bUsb').onclick=()=>{ if(!navigator.serial){ help('Conexão por cabo só funciona no Chrome ou Edge do computador.',true); return; } if(live()&&!playT) return; connectUsb(); };
-
-/* ---------- sem o aparelho: sinal de verificação, gravação de exemplo, arquivo ---------- */
-function parseWav(ab){ const v=new DataView(ab); if(v.byteLength<44||v.getUint32(0)!==0x52494646) throw new Error('não é um arquivo WAV');
-  let p=12, fs=4000, ch=1, bits=16, fmt=1, out=null;
-  while(p<v.byteLength-8){ const id=v.getUint32(p), len=v.getUint32(p+4,true);
-    if(id===0x666d7420){ fmt=v.getUint16(p+8,true); ch=v.getUint16(p+10,true); fs=v.getUint32(p+12,true); bits=v.getUint16(p+22,true); }
-    else if(id===0x64617461){ const bps=bits/8, n=Math.floor(Math.min(len,v.byteLength-p-8)/(bps*ch)); out=new Float32Array(n);
-      for(let i=0;i<n;i++){ const o=p+8+i*bps*ch; out[i]=fmt===3?v.getFloat32(o,true):bits===16?v.getInt16(o,true)/32768:bits===8?(v.getUint8(o)-128)/128:bits===24?(v.getUint8(o)|v.getUint8(o+1)<<8|v.getInt8(o+2)<<16)/8388608:v.getInt32(o,true)/2147483648; } }
-    p+=8+len+(len&1); }
-  if(!out) throw new Error('o arquivo não tem áudio PCM'); return {fs,data:out}; }
-function toFs(data,fs){                                   // reamostra para FS; ao reduzir, filtra antes em 0,45·FS
-  let d=data; if(fs>FS){ const f=[new Biquad('lp',0.45*FS,fs,Q4[0]),new Biquad('lp',0.45*FS,fs,Q4[1])]; d=new Float32Array(data.length); for(let i=0;i<data.length;i++){ let x=data[i]; for(const q of f) x=q.p(x); d[i]=x; } }
-  const n=Math.floor(d.length*FS/fs), out=new Float32Array(n); let pk=1e-9;
-  for(let i=0;i<n;i++){ const t=i*fs/FS, k=Math.floor(t), fr=t-k; out[i]=d[k]*(1-fr)+d[Math.min(k+1,d.length-1)]*fr; pk=Math.max(pk,Math.abs(out[i])); }
-  return {buf:out,pk}; }
-function play(buf,pk,kind,text){
-  stopPlay(); playKind=kind; let seq=0, pos=0, owed=0, last=performance.now(); const g=0.5*MID/pk; SIGNED=false; rebuild(); state(text); help('Tocando sem o aparelho. Para parar, toque de novo no mesmo botão.');
-  playT=setInterval(()=>{ const now=performance.now(); owed+=Math.min(0.25,(now-last)/1000)*FS; last=now; let N=Math.min(120,Math.floor(owed));
-    while(N>=20){ owed-=N; const dv=new DataView(new ArrayBuffer(2+2*N)); dv.setUint16(0,seq++&0xffff,true);
-      for(let i=0;i<N;i++){ dv.setUint16(2+2*i,Math.max(0,Math.min(2*MID-1,Math.round(MID+buf[pos]*g))),true); pos=(pos+1)%buf.length; }
-      onPacket(dv); N=Math.min(120,Math.floor(owed)); } },20);
-}
-function stopPlay(){ if(!playT) return; clearInterval(playT); playT=null; playKind=null; if(rec) stopRec(); if(!ble&&!usb){ state('Desconectado'); help(firstHelp); showRate(); } }
-const busyLink=()=>{ if(ble||usb){ help('Desconecte o aparelho para usar esta opção.',true); return true; } return false; };
-// Sinal de verificação: rajadas de 100 Hz (envoltória gaussiana, desvio de 25 ms), exatamente uma por segundo
-$('bCal').onclick=()=>{ if(playKind==='cal'){ stopPlay(); return; } if(busyLink()) return; if(mode!==1) setMode(1);
-  const n=FS*10, x=new Float32Array(n); for(let i=0;i<n;i++){ const t=i/FS, ph=(t%1)-0.5; x[i]=Math.exp(-0.5*(ph/0.025)**2)*Math.sin(2*Math.PI*100*t); }
-  play(x,1,'cal','Sinal de verificação: esperado 60 bpm e 100 Hz'); };
-async function example(){ if(busyLink()) return; const m=mode, e=window.SIM_DATA&&window.SIM_DATA[m?'heart':'lung'];
-  if(!e){ help('As gravações de exemplo ainda não foram incluídas neste app. Use o sinal de verificação.',true); return; }
-  const s=atob(e.b64), d=new Float32Array(s.length>>1); for(let i=0;i<d.length;i++){ const v=s.charCodeAt(2*i)|s.charCodeAt(2*i+1)<<8; d[i]=(v>32767?v-65536:v)/32768; }
-  const r=toFs(d,e.fs); play(r.buf,r.pk,'ex',m?'Exemplo de coração':'Exemplo de pulmão'); help('Tocando '+e.desc+'. Para parar, abra Mais opções e toque de novo em Gravação de exemplo.'); }
-$('bEx').onclick=()=>playKind==='ex'?stopPlay():example();
-$('bFile').onclick=()=>{ if(playKind==='file'){ stopPlay(); return; } if(!busyLink()) $('fWav').click(); };
-$('fWav').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
-  try{ const w=parseWav(await f.arrayBuffer()), r=toFs(w.data,w.fs); if(r.buf.length<FS) throw new Error('o arquivo tem menos de 1 s'); play(r.buf,r.pk,'file','Arquivo: '+f.name); }
-  catch(err){ help('Não foi possível abrir: '+err.message+'.',true); } };
-
-/* ---------- botão principal: escolhe sozinho o caminho que este aparelho permite ---------- */
-const ua=navigator.userAgent, isIos=/iPhone|iPad|iPod/.test(ua), isAnd=/Android/.test(ua);
-let connLabel='Conectar ao estetoscópio', firstHelp='Ligue o estetoscópio e toque em Conectar. Na lista, escolha Ausculta-C3.', connect=connectBle;
-if(!window.isSecureContext&&location.protocol!=='file:'){ connect=null; firstHelp='Esta página precisa ser aberta por https para acessar o Bluetooth.'; }
-else if(!navigator.bluetooth){
-  if(navigator.serial){ connect=connectUsb; connLabel='Conectar pelo cabo USB'; firstHelp='Este navegador não tem Bluetooth para páginas. Ligue o estetoscópio no cabo USB e toque em Conectar.'; }
-  else { connect=null; firstHelp=isIos?'O iPhone não deixa o Safari nem o Chrome usarem Bluetooth em páginas. Instale o app Bluefy na App Store e abra este mesmo endereço nele.'
-        :isAnd?'Este navegador não tem Bluetooth para páginas. Abra este mesmo endereço no Chrome.':'Este navegador não tem Bluetooth para páginas. Abra este mesmo endereço no Chrome ou no Edge.'; }
-}
-$('bConn').textContent=connLabel; $('bConn').disabled=!connect; help(firstHelp,!connect);
-$('bConn').onclick=()=>(ble||usb)?disconnect():connect();
-if(window.SIM_DATA) $('credit').textContent=' Gravações de exemplo: '+Object.values(window.SIM_DATA).map(e=>e.credit).join('; ')+'.';
-fillSites(); rebuild(); requestAnimationFrame(loop);
-if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script>
+<script src="app.js"></script>
 </body>
 </html>
