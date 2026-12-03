@@ -1,0 +1,35 @@
+[
+ {
+  "conversor": "Conversor: ADS1115 (860 amostras/s nominais, 15 bits úteis). Taxa medida pelo app: 860 amostras/s. Mede sons até 387 Hz: cobre quase todo o modo coração (25 a 400 Hz); no modo pulmão, de 387 a 1000 Hz é estimativa.",
+  "oculto": false,
+  "aviso": "",
+  "FS": 860,
+  "fsMedida": 860,
+  "picoHz": 199.9,
+  "projecao": true,
+  "caso": "ADS1115",
+  "erros": []
+ },
+ {
+  "conversor": "Conversor: ADS1015 (3.300 amostras/s nominais, 11 bits úteis). Taxa medida pelo app: 3.299 amostras/s. Mede a faixa inteira dos dois modos (até 1000 Hz).",
+  "oculto": false,
+  "aviso": "",
+  "FS": 3300,
+  "fsMedida": 3299,
+  "picoHz": 199.8,
+  "projecao": false,
+  "caso": "ADS1015",
+  "erros": []
+ },
+ {
+  "conversor": "Conversor: ADS1015 (3.300 amostras/s nominais, 11 bits úteis). Taxa medida pelo app: 861 amostras/s. Mede sons até 387 Hz: cobre quase todo o modo coração (25 a 400 Hz); no modo pulmão, de 387 a 1000 Hz é estimativa.",
+  "oculto": false,
+  "aviso": "A taxa medida (861 amostras/s) não corresponde ao conversor informado (3.300): confira o módulo e o firmware.",
+  "FS": 861,
+  "fsMedida": 861,
+  "picoHz": 200.1,
+  "projecao": true,
+  "caso": "INFO 3300 com taxa real 860",
+  "erros": []
+ }
+]

@@ -134,6 +134,7 @@ def main(icbhi, pascal, out):
                 refs[f"{kind}__{name}"] = {"ref": (a + b) / 2 if ok else None, "dur": x.size / fs}
 
     json.dump(refs, open(f"{out}/refs.json", "w"))
+    json.dump(stats, open(f"{out}/banda_e_aliasing.json", "w"), indent=1)   # um registro por gravação
     for kind in ("pulmao", "coracao"):
         rows = [r for r in stats if r["tipo"] == kind]
         print(f"{kind}: {len(rows)} gravações; com referência: {sum(1 for k, v in refs.items() if k.startswith(kind) and v['ref'])}")

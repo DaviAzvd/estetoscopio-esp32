@@ -1,0 +1,299 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\usepackage[none]{hyphenat}
+\raggedright
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\refname}{Referências}
+\newcommand{\repo}{\url{https://github.com/DaviAzvd/estetoscopio-esp32}}
+\newcommand{\arq}[1]{\texttt{#1}}
+
+\title{\textbf{ADS1115 ou ADS1015}\\[4pt]\large O que cada conversor mede no estetoscópio digital\\e a precisão prevista com cada um}
+\author{Projeto acadêmico de Engenharia Elétrica, UFMG}
+\date{3 de dezembro de 2026}
+
+\begin{document}
+\maketitle
+
+\section{O que este documento afirma e o que não afirma}
+
+O aparelho pode ser montado com dois conversores analógico-digitais de mesma placa e mesma ligação: o ADS1115, que o grupo tem em mãos, ou o ADS1015, que o grupo está tentando comprar. Este documento compara os dois e diz o que se espera de cada um.
+
+\textbf{Afirma}, com base em testes automatizados que qualquer pessoa pode repetir:
+\begin{itemize}
+\item até que frequência cada conversor mede;
+\item com que erro o aplicativo leu a frequência cardíaca e a respiratória em gravações públicas, quando essas gravações foram reamostradas nas condições de cada conversor;
+\item que o aplicativo mostra qual conversor está ligado e confere a taxa por conta própria.
+\end{itemize}
+
+\textbf{Não afirma} nada sobre o aparelho montado. Até a data deste documento:
+\begin{itemize}
+\item nenhuma medida foi feita com o microfone, o circuito analógico, o conversor e o ESP32 reais;
+\item o firmware não foi compilado nem executado em placa;
+\item todos os números das Seções~\ref{sec:banda} a~\ref{sec:proj} vêm de simulação em computador.
+\end{itemize}
+
+Os números são, portanto, uma \textbf{previsão}, e uma previsão otimista: a simulação não tem o ruído do microfone, do amplificador, do contato com a pele nem do ambiente. A Seção~\ref{sec:ficha} traz a ficha para registrar as medidas reais quando o aparelho for ligado. Se as medidas reais saírem piores, valem as medidas reais.
+
+Este não é um dispositivo médico e não serve para diagnóstico.
+
+\section{O aparelho}
+
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize,node distance=3mm,
+ box/.style={draw,minimum height=9mm,align=center,inner sep=2.5pt},
+ arr/.style={-{Latex[length=2mm]}}]
+\node[box] (mic) {Microfone};
+\node[box,right=of mic] (amp) {Amplificador};
+\node[box,right=of amp] (hp) {Passa-altas\\$\approx$ 20 Hz};
+\node[box,right=of hp] (lp) {Passa-baixas\\$\approx$ 1 kHz};
+\node[box,right=of lp] (adc) {ADS1115\\ou ADS1015};
+\node[box,right=8mm of adc] (esp) {ESP32};
+\node[box,below=6mm of esp] (app) {Aplicativo\\(telefone ou PC)};
+\draw[arr] (mic)--(amp); \draw[arr] (amp)--(hp); \draw[arr] (hp)--(lp); \draw[arr] (lp)--(adc);
+\draw[arr] (adc)--node[above]{\scriptsize I2C}(esp); \draw[arr] (esp)--node[right]{\scriptsize USB ou Bluetooth}(app);
+\end{tikzpicture}
+\end{center}
+
+O microfone capta o som do tórax. O sinal é amplificado, passa por um filtro passa-altas e por um filtro passa-baixas, e chega ao conversor. O ESP32 só lê o conversor e envia os valores crus; a filtragem digital, os gráficos, o áudio e as leituras de frequência ficam no aplicativo.
+
+As frequências de corte acima (20 Hz e 1 kHz) são os valores nominais informados pelo grupo e são os usados na simulação. \textbf{O esquemático, os valores dos componentes e o ganho do circuito montado não constam deste documento e devem ser acrescentados pelo grupo}; nenhum valor de componente foi suposto aqui.
+
+\section{Os dois conversores}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{6.2cm}p{4.2cm}p{4.2cm}@{}}
+\toprule
+ & \textbf{ADS1115} & \textbf{ADS1015} \\
+\midrule
+Resolução (folha de dados) & 16 bits & 12 bits \\
+Bits úteis com a entrada ligada entre AIN0 e GND & 15 & 11 \\
+Taxa máxima (folha de dados) & 860 amostras/s & 3300 amostras/s \\
+Tolerância da taxa (folha de dados) & $\pm$10\,\% & $\pm$10\,\% \\
+Maior frequência representável ($f_s/2$) & 430 Hz & 1650 Hz \\
+Maior frequência usada pelo aplicativo & 387 Hz & 1000 Hz \\
+Menor degrau de tensão na escala de $\pm$4,096 V & 0,125 mV & 2 mV \\
+Marcação no chip (encapsulamento VSSOP) & BOGI & BRPI \\
+\bottomrule
+\end{tabular}
+\caption{Características dos dois conversores. Fonte: folhas de dados da Texas Instruments \cite{ads111x,ads101x}; as duas últimas linhas de frequência e a do degrau são contas feitas a partir delas.}
+\end{table}
+
+\textbf{Frequência máxima.} Uma amostragem só representa frequências até a metade da taxa:
+\[ f_{max} = \frac{f_s}{2} \]
+(a maior frequência representável, $f_{max}$, é igual à taxa de amostragem, $f_s$, dividida por dois). Com 860 amostras por segundo, $f_{max} = 430$ Hz. O aplicativo usa até $0{,}45 \cdot f_s = 387$ Hz, para que o filtro digital tenha folga. Esse limite é do chip: 860 é o maior valor que o registrador de taxa do ADS1115 aceita. Não há como contorná-lo por programa.
+
+\textbf{Degrau de tensão.} O menor degrau que o conversor distingue é
+\[ \Delta V = \frac{V_{FE}}{2^{\,N}} \]
+(o degrau de tensão, $\Delta V$, é igual à tensão de fundo de escala positiva, $V_{FE}$, dividida por dois elevado ao número de bits úteis, $N$). Com $V_{FE} = 4{,}096$ V: $4{,}096/2^{15} = 0{,}125$ mV no ADS1115 e $4{,}096/2^{11} = 2$ mV no ADS1015.
+
+\textbf{Resumo da troca.} O ADS1015 é mais rápido e por isso mede a faixa inteira; em compensação, distingue degraus 16 vezes maiores, e por isso exige mais ganho analógico (Seção~\ref{sec:freq}).
+
+\textbf{Como saber qual chip está na placa.} A placa é a mesma para os dois e traz os dois nomes impressos. A marcação do chip ajuda, mas não prova: há relatos de módulos vendidos como ADS1015 com chip ADS1115. O que prova é a taxa. O firmware conta as conversões ao ligar e informa o resultado; o aplicativo mostra o conversor informado e, ao lado, a taxa que ele mesmo mediu, e avisa se as duas não combinarem (Seção~\ref{sec:ident}).
+
+\section{De onde vêm os sons usados nos testes}\label{sec:dados}
+
+Os testes usam gravações públicas feitas por terceiros com estetoscópios eletrônicos comerciais. Nenhuma foi feita com o aparelho do grupo.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{3.1cm}p{5.7cm}p{5.7cm}@{}}
+\toprule
+ & \textbf{Pulmão} & \textbf{Coração} \\
+\midrule
+Base & ICBHI 2017 Respiratory Sound Database \cite{rocha2019} & PASCAL Classifying Heart Sounds Challenge \cite{bentley2011} \\
+Gravações usadas & 25 (21 pessoas) & 65; 35 entram na contagem de acertos \\
+Critério de escolha & todas as de pessoas com diagnóstico ``saudável'', exceto as 10 gravadas na traqueia & todas as da pasta ``normal'' com 10 s ou mais \\
+Formato original & 44,1 kHz, 16 ou 24 bits, 20 s & 4 kHz, 16 bits, 10 a 28 s \\
+Valor de referência & ciclos respiratórios anotados por especialistas (arquivos da própria base) & calculado neste trabalho por dois métodos automáticos; só vale quando concordam em até 8\,\% \\
+Faixa das referências & 11 a 57 respirações/min & 61 a 133 batimentos/min \\
+\bottomrule
+\end{tabular}
+\caption{Gravações de teste. A lista completa, com o SHA-256 de cada arquivo, está em \arq{testes/gravacoes\_usadas.csv}.}
+\end{table}
+
+\textbf{O que foi conferido.}
+\begin{itemize}
+\item As gravações foram baixadas de cópias públicas no GitHub, e não dos sites oficiais; os endereços e as versões exatas estão em \arq{testes/ORIGEM\_DOS\_DADOS.md}.
+\item A cópia da base de pulmão tem 920 gravações de 126 pessoas e 6898 ciclos respiratórios anotados (1864 só com estertores, 886 só com sibilos, 506 com ambos, 3642 sem ruídos adventícios). São exatamente os totais publicados pelos autores \cite{rocha2019}.
+\item Os arquivos de teste foram gerados duas vezes a partir dos originais, em execuções separadas, e saíram idênticos byte a byte.
+\end{itemize}
+
+\textbf{O que não foi conferido.} Não foi possível comparar as cópias, arquivo por arquivo, com a distribuição oficial das duas bases.
+
+\textbf{Limitações dessas gravações.}
+\begin{itemize}
+\item As 21 pessoas saudáveis da base de pulmão têm de 3 meses a 16 anos. Crianças respiram mais rápido que adultos em repouso; os testes não cobrem a faixa de 12 a 20 respirações por minuto de um adulto tão bem quanto cobrem a de crianças.
+\item A base de coração não traz a frequência cardíaca. A referência foi calculada aqui, e as 30 gravações em que os dois métodos discordaram ficaram fora da contagem. Isso tende a excluir as gravações mais ruidosas e, portanto, a favorecer o resultado.
+\item As posições no tórax variam. Só 7 das 25 gravações de pulmão são da posição adotada no aplicativo (frente, lado direito).
+\end{itemize}
+
+\section{Como os testes foram feitos}\label{sec:metodo}
+
+Cada gravação original passa por um modelo do aparelho (\arq{testes/simular\_cadeia.py}):
+\begin{enumerate}
+\item filtro passa-altas de 20 Hz e passa-baixas de 1 kHz, ambos Butterworth de 4\textsuperscript{a} ordem, representando o circuito analógico;
+\item amostragem a 860 amostras/s (ADS1115), a 3300 (ADS1015) e a 4000 (referência), sem nenhum filtro adicional;
+\item arredondamento para 15 ou 11 bits, com o pico do sinal em 50\,\%, 5\,\% ou 1\,\% da escala.
+\end{enumerate}
+O resultado é entregue ao aplicativo real, aberto em um navegador automatizado, pela mesma função que recebe os pacotes do ESP32 (\arq{testes/gravacoes\_reais.mjs}). Lê-se então a frequência que o aplicativo mostra e compara-se com a referência.
+
+\textbf{O que o modelo não contém:} o microfone e seu ruído; o ganho, o ruído e a saturação do amplificador real; os valores reais dos filtros montados; o filtro interno do conversor; o Bluetooth real (alcance, perdas); o contato do microfone com a pele e o ruído do ambiente.
+
+\section{Resultados}
+
+\subsection{Faixa medida e aliasing}\label{sec:banda}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{8.2cm}cc@{}}
+\toprule
+ & \textbf{Pulmão} (25) & \textbf{Coração} (65) \\
+\midrule
+Fração da energia do sinal abaixo de 387 Hz, mediana (mínimo) & 98\,\% (85\,\%) & 99,7\,\% (98\,\%) \\
+Erro de aliasing a 860 amostras/s, passa-baixas de 1 kHz, mediana (pior) & $-18$ dB ($-8$ dB) & $-15$ dB ($-4$ dB) \\
+Erro de aliasing a 860 amostras/s, passa-baixas de 350 Hz, mediana (pior) & $-34$ dB ($-24$ dB) & $-32$ dB ($-23$ dB) \\
+\bottomrule
+\end{tabular}
+\caption{Efeito da taxa do ADS1115. A fração de energia é medida na faixa do modo (100 a 1000 Hz no pulmão, 25 a 400 Hz no coração). O erro de aliasing é a potência do erro dentro da faixa medida, em relação à potência do sinal. Dados por gravação em \arq{testes/banda\_e\_aliasing.json}.}
+\end{table}
+
+Com o ADS1115, quase toda a energia dos sons normais cabe na faixa medida. O problema é o que passa do filtro analógico de 1 kHz e está acima de 430 Hz: aparece como frequência falsa dentro da faixa (aliasing). Baixar o corte do passa-baixas analógico para cerca de 350 Hz reduz esse erro em aproximadamente 16 dB. Com o ADS1015, o filtro de 1 kHz já basta, porque a taxa de 3300 amostras por segundo deixa folga.
+
+\subsection{Leitura da frequência respiratória e cardíaca}\label{sec:freq}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Modo} & \textbf{Condição simulada} & \textbf{Dentro de 10\,\%} & \textbf{IC 95\,\%} & \textbf{Erro mediano} & \textbf{Pior erro} \\
+\midrule
+Pulmão & ADS1115, pico em 50\,\% da escala & 19 de 25 & 57 a 89\,\% & 3,3\,\% & 64\,\% \\
+Pulmão & ADS1015, pico em 50\,\% da escala & 18 de 25 & 52 a 86\,\% & 3,3\,\% & 69\,\% \\
+Pulmão & ADS1115, pico em 5\,\% da escala & 19 de 25 & 57 a 89\,\% & 3,3\,\% & 64\,\% \\
+Pulmão & ADS1015, pico em 5\,\% da escala & 16 de 25 & 45 a 80\,\% & 4,2\,\% & 107\,\% \\
+Pulmão & ADS1115, pico em 1\,\% da escala & 20 de 25 & 61 a 91\,\% & 3,9\,\% & 35\,\% \\
+Pulmão & ADS1015, pico em 1\,\% da escala & 13 de 25 & 33 a 70\,\% & 9,6\,\% & 127\,\% \\
+\midrule
+Coração & ADS1115, pico em 50\,\% da escala & 30 de 35 & 71 a 94\,\% & 1,1\,\% & 37\,\% \\
+Coração & ADS1015, pico em 50\,\% da escala & 31 de 35 & 74 a 95\,\% & 0,8\,\% & 31\,\% \\
+Coração & ADS1115, pico em 1\,\% da escala & 30 de 35 & 71 a 94\,\% & 1,1\,\% & 37\,\% \\
+Coração & ADS1015, pico em 1\,\% da escala & 28 de 35 & 64 a 90\,\% & 0,7\,\% & 34\,\% \\
+\bottomrule
+\end{tabular}
+\caption{Leituras do aplicativo contra a referência. ``Dentro de 10\,\%'' conta todas as gravações com referência; as que ficaram sem leitura contam como erro: as 3 gravações de coração mais curtas (10,0 a 10,3 s, no limite da janela de 10 s do aplicativo) e, na última linha, mais uma. IC 95\,\%: intervalo de Wilson para essa proporção. Erro mediano e pior erro: só entre as gravações com leitura. Dados em \arq{testes/resultados.json} e \arq{testes/resumo\_por\_conversor.json}.}
+\end{table}
+
+\textbf{Leitura honesta desta tabela.}
+\begin{itemize}
+\item \textbf{Os dois conversores empatam na leitura da frequência.} As diferenças (19 contra 18, 30 contra 31) são de uma gravação e estão muito dentro dos intervalos de confiança. Com 25 e 35 gravações, não é possível dizer que um é melhor que o outro nesse quesito.
+\item \textbf{O coração é lido melhor que o pulmão.} No coração, cerca de 6 em cada 7 leituras ficaram dentro de 10\,\%, com erro mediano perto de 1\,\%. No pulmão, cerca de 3 em cada 4, com erro mediano de 3\,\%, e houve erros grandes: em algumas gravações o aplicativo leu perto do dobro ou da metade do valor real.
+\item \textbf{O ADS1015 depende mais do ganho.} Com o pico do sinal em 1\,\% da escala (cerca de 20 mV no pino do conversor), a leitura de pulmão com o ADS1015 caiu de 18 para 13 acertos em 25; com o ADS1115, não mudou. Com o ADS1015, o ganho do amplificador deve levar o pico do sinal a pelo menos 0,1 V no pino do conversor (5\,\% da escala), e de preferência a mais.
+\item Na posição adotada no aplicativo (frente, lado direito), 6 das 7 gravações ficaram dentro de 10\,\% com os dois conversores, com pior erro de 14\,\%. São só 7 gravações: o número não sustenta, sozinho, a afirmação de que essa posição é a mais precisa.
+\end{itemize}
+
+\subsection{A faixa de 387 a 1000 Hz com o ADS1115}\label{sec:proj}
+
+Com o ADS1115, o aplicativo mede até 387 Hz. De 387 a 1000 Hz, o espectrograma do modo pulmão mostra uma \textbf{estimativa}: uma reta ajustada por mínimos quadrados ao nível medido entre 150 e 380 Hz, prolongada até 1000 Hz. Ela aparece hachurada e com o rótulo ``estimativa, não medição''. O som que se ouve e o arquivo gravado não são alterados.
+
+Comparando essa estimativa com o nível realmente medido nas mesmas 25 gravações a 4000 amostras por segundo (\arq{testes/projecao.mjs}), o erro absoluto mediano foi de 1,1 dB entre 400 e 550 Hz, 2,3 dB entre 550 e 750 Hz e 3,7 dB entre 750 e 1000 Hz; na pior gravação, 3,4, 6,8 e 10,1 dB.
+
+A estimativa descreve bem o decaimento médio de um som pulmonar normal. \textbf{Ela não pode mostrar um som que só exista acima de 387 Hz}, como um sibilo agudo: isso o ADS1115 não capta, e o aplicativo diz isso na tela. Com o ADS1015 não há estimativa: a faixa inteira é medida.
+
+\subsection{Identificação do conversor pelo aplicativo}\label{sec:ident}
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=9.6cm]{figuras/tela_ads1115.png}\hspace{8mm}
+\includegraphics[height=9.6cm]{figuras/tela_ads1015.png}
+\caption{Tela do aplicativo com a mesma gravação pública de pulmão (ICBHI, \arq{127\_1b1\_Ar\_sc\_Meditron}, referência de 27,8 respirações/min) entregue como se viesse de um ADS1115 (esquerda) e de um ADS1015 (direita). \textbf{São fluxos simulados em computador, não medições do aparelho.} Gerada por \arq{testes/telas.mjs}.}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{4.6cm}p{2.3cm}p{2.3cm}p{5.2cm}@{}}
+\toprule
+\textbf{Caso simulado} & \textbf{Taxa medida} & \textbf{Tom de 200 Hz lido em} & \textbf{O que o aplicativo mostrou} \\
+\midrule
+ADS1115 (informa 860, envia 860) & 860 & 199,9 Hz & ``ADS1115''; mede até 387 Hz \\
+ADS1015 (informa 3300, envia 3300) & 3299 & 199,8 Hz & ``ADS1015''; faixa inteira \\
+Informa 3300, envia 860 & 861 & 200,1 Hz & corrigiu a taxa e avisou que ela não corresponde ao conversor informado \\
+\bottomrule
+\end{tabular}
+\caption{Teste da identificação (\arq{testes/conversor.mjs}, resultado em \arq{testes/conversor.json}). Taxas em amostras por segundo.}
+\end{table}
+
+\section{Previsão para o aparelho montado}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{4.3cm}p{5.3cm}p{5.3cm}@{}}
+\toprule
+ & \textbf{Com o ADS1115} & \textbf{Com o ADS1015} \\
+\midrule
+Faixa medida & 25 a 387 Hz & 25 a 1000 Hz \\
+Modo coração & completo, na prática & completo \\
+Modo pulmão & medido até 387 Hz; estimado acima & medido inteiro \\
+Leitura de batimentos/min & mesma previsão nos dois: erro mediano perto de 1\,\% & \\
+Leitura de respirações/min & mesma previsão nos dois: erro mediano perto de 3\,\%, com erros grandes ocasionais & \\
+Filtro passa-baixas analógico & recomenda-se baixar para cerca de 350 Hz & 1 kHz serve \\
+Ganho analógico & pouco crítico & pico de pelo menos 0,1 V no conversor \\
+\bottomrule
+\end{tabular}
+\caption{Previsão por conversor. Vale o aviso da Seção~1: são resultados de simulação, e o aparelho real deve sair igual ou pior.}
+\end{table}
+
+Se o grupo não conseguir o ADS1015, o aparelho com o ADS1115 é um resultado válido e completo para o coração e parcial para o pulmão: mede a parte principal da energia do som pulmonar normal e declara, na própria tela, o que não mede.
+
+\section{Ficha para os testes com o aparelho}\label{sec:ficha}
+
+Para cada medida: contar manualmente a referência durante 30 s e multiplicar por 2 (pulso no punho para o coração; respirações observadas para o pulmão), ao mesmo tempo em que o aplicativo mede. Anotar o que a linha ``Conversor'' do aplicativo mostra. Registrar também as medidas que derem errado.
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{|p{1.5cm}|p{2cm}|p{1.6cm}|p{1.5cm}|p{2cm}|p{1.8cm}|p{2.2cm}|}
+\hline
+\textbf{Data e hora} & \textbf{Conversor mostrado} & \textbf{Taxa medida} & \textbf{Modo} & \textbf{Contagem manual} & \textbf{Leitura do app} & \textbf{Observações} \\ \hline
+ & & & & & & \\ \hline
+ & & & & & & \\ \hline
+ & & & & & & \\ \hline
+ & & & & & & \\ \hline
+ & & & & & & \\ \hline
+ & & & & & & \\ \hline
+\end{tabular}
+\end{table}
+
+As gravações feitas pelo aplicativo já saem com o nome do conversor e a taxa no nome do arquivo, o que permite anexá-las ao relatório como evidência.
+
+\section{Quem fez o quê}
+
+O circuito analógico (microfone, amplificador e filtros), a montagem e os testes com o aparelho são do grupo. O aplicativo, o firmware e os testes automatizados deste repositório foram escritos com auxílio de um assistente de inteligência artificial, sob orientação e revisão do grupo; isso está registrado no histórico de alterações do repositório. As gravações de teste são de terceiros, citados abaixo.
+
+Tudo o que é citado neste documento está no repositório: \repo
+
+\begin{thebibliography}{9}\small
+\bibitem{ads111x} Texas Instruments. \emph{ADS111x Ultra-Small, Low-Power, I2C-Compatible, 860-SPS, 16-Bit ADCs With Internal Reference, Oscillator, and Programmable Comparator}. Folha de dados SBAS444.
+\bibitem{ads101x} Texas Instruments. \emph{ADS101x Ultra-Small, Low-Power, I2C-Compatible, 3.3-kSPS, 12-Bit ADCs With Internal Reference, Oscillator, and Programmable Comparator}. Folha de dados SBAS473.
+\bibitem{rocha2019} B. M. Rocha et al. An open access database for the evaluation of respiratory sound classification algorithms. \emph{Physiological Measurement}, 40(3):035001, 2019. Dados: \url{https://bhichallenge.med.auth.gr/}
+\bibitem{bentley2011} P. Bentley, G. Nordehn, M. Coimbra, S. Mannor. \emph{The PASCAL Classifying Heart Sounds Challenge 2011 (CHSC2011) Results}. \url{http://www.peterjbentley.com/heartchallenge/}
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,632 @@
+[
+ {
+  "tipo": "pulmao",
+  "arq": "102_1b1_Ar_sc_Meditron",
+  "fracao_ate_387": 0.983397825351161,
+  "alias_dB_lp1000": -20.093402115801595,
+  "alias_dB_lp350": -34.074365539443335
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "123_1b1_Al_sc_Meditron",
+  "fracao_ate_387": 0.9968769698399501,
+  "alias_dB_lp1000": -29.21302792842798,
+  "alias_dB_lp350": -41.04808099339944
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "126_1b1_Al_sc_Meditron",
+  "fracao_ate_387": 0.9821484132678292,
+  "alias_dB_lp1000": -20.421202345483408,
+  "alias_dB_lp350": -34.773387978303624
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "127_1b1_Ar_sc_Meditron",
+  "fracao_ate_387": 0.9676119605541686,
+  "alias_dB_lp1000": -17.20152903578597,
+  "alias_dB_lp350": -31.25956295548349
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "136_1b1_Ar_sc_Meditron",
+  "fracao_ate_387": 0.996462782618646,
+  "alias_dB_lp1000": -28.2994666843503,
+  "alias_dB_lp350": -41.4430623842108
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "143_1b1_Al_sc_Meditron",
+  "fracao_ate_387": 0.9729387783834493,
+  "alias_dB_lp1000": -18.391495575213984,
+  "alias_dB_lp350": -32.98444556590114
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "144_1b1_Al_sc_Meditron",
+  "fracao_ate_387": 0.9868037924743633,
+  "alias_dB_lp1000": -17.663189888621854,
+  "alias_dB_lp350": -30.518136318543387
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "152_1b1_Al_sc_Meditron",
+  "fracao_ate_387": 0.9688135387064176,
+  "alias_dB_lp1000": -17.132806280605596,
+  "alias_dB_lp350": -32.10828659489911
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "153_1b1_Al_sc_Meditron",
+  "fracao_ate_387": 0.9585047113866576,
+  "alias_dB_lp1000": -16.713365009245177,
+  "alias_dB_lp350": -31.090475910149106
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "159_1b1_Al_sc_Meditron",
+  "fracao_ate_387": 0.9973216190282023,
+  "alias_dB_lp1000": -29.55372659305368,
+  "alias_dB_lp350": -42.37449166837731
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "159_1b1_Ar_sc_Meditron",
+  "fracao_ate_387": 0.9498751242380656,
+  "alias_dB_lp1000": -15.061471265696289,
+  "alias_dB_lp350": -31.96457705390172
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "159_1b1_Ll_sc_Meditron",
+  "fracao_ate_387": 0.8529940412466963,
+  "alias_dB_lp1000": -9.644302276409375,
+  "alias_dB_lp350": -25.81832578173891
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "159_1b1_Pr_sc_Meditron",
+  "fracao_ate_387": 0.8843759152201764,
+  "alias_dB_lp1000": -8.389021765524342,
+  "alias_dB_lp350": -23.726276117698696
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "171_1b1_Al_sc_Meditron",
+  "fracao_ate_387": 0.9818980335838019,
+  "alias_dB_lp1000": -19.649130734238796,
+  "alias_dB_lp350": -34.896468360174076
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "179_1b1_Al_sc_Meditron",
+  "fracao_ate_387": 0.9923660332312154,
+  "alias_dB_lp1000": -23.51214035243439,
+  "alias_dB_lp350": -38.94733909617387
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "183_1b1_Pl_sc_Meditron",
+  "fracao_ate_387": 0.9778686968969038,
+  "alias_dB_lp1000": -18.47489410069638,
+  "alias_dB_lp350": -33.598250165615866
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "184_1b1_Ar_sc_Meditron",
+  "fracao_ate_387": 0.9919790513108634,
+  "alias_dB_lp1000": -24.692955438809836,
+  "alias_dB_lp350": -37.80259107966961
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "187_1b1_Ll_sc_Meditron",
+  "fracao_ate_387": 0.9146666439407188,
+  "alias_dB_lp1000": -12.624992426126006,
+  "alias_dB_lp350": -27.497849170378814
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "194_1b1_Lr_sc_Meditron",
+  "fracao_ate_387": 0.9818323309469315,
+  "alias_dB_lp1000": -19.853342612690184,
+  "alias_dB_lp350": -35.33672700462533
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "194_1b1_Pr_sc_Meditron",
+  "fracao_ate_387": 0.9956821508708201,
+  "alias_dB_lp1000": -25.70830406642976,
+  "alias_dB_lp350": -41.140523272561076
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "202_1b1_Ar_sc_Meditron",
+  "fracao_ate_387": 0.964292663619751,
+  "alias_dB_lp1000": -16.660680648764213,
+  "alias_dB_lp350": -32.03593749571682
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "208_1b1_Ll_sc_Meditron",
+  "fracao_ate_387": 0.9756403565233683,
+  "alias_dB_lp1000": -17.718927496450966,
+  "alias_dB_lp350": -34.21753635156381
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "214_1b1_Ar_sc_Meditron",
+  "fracao_ate_387": 0.9793169061384346,
+  "alias_dB_lp1000": -19.987398357380044,
+  "alias_dB_lp350": -34.7513789641524
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "224_1b2_Al_sc_Meditron",
+  "fracao_ate_387": 0.9260881868419079,
+  "alias_dB_lp1000": -14.000019427083483,
+  "alias_dB_lp350": -29.843684397524676
+ },
+ {
+  "tipo": "pulmao",
+  "arq": "225_1b1_Pl_sc_Meditron",
+  "fracao_ate_387": 0.8933754203972446,
+  "alias_dB_lp1000": -11.46397238765265,
+  "alias_dB_lp350": -27.124892180293575
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal__140_1306519735121_A",
+  "fracao_ate_387": 0.998604225977777,
+  "alias_dB_lp1000": -18.243510959162887,
+  "alias_dB_lp350": -36.34991341486363
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal__145_1307987561278_C",
+  "fracao_ate_387": 0.999218579908946,
+  "alias_dB_lp1000": -18.747223152306535,
+  "alias_dB_lp350": -36.014713728052634
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal__146_1306778707532_D1",
+  "fracao_ate_387": 0.9990627364157534,
+  "alias_dB_lp1000": -24.23950040459198,
+  "alias_dB_lp350": -39.959701375595714
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal__150_1306776340746_C",
+  "fracao_ate_387": 0.9994464338950829,
+  "alias_dB_lp1000": -26.9682534204376,
+  "alias_dB_lp350": -42.78883953633578
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal__167_1307111318050_A",
+  "fracao_ate_387": 0.9997376956097733,
+  "alias_dB_lp1000": -20.292374954282728,
+  "alias_dB_lp350": -38.665286650318635
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal__178_1307989887769_D",
+  "fracao_ate_387": 0.9994518784958832,
+  "alias_dB_lp1000": -21.907471004921327,
+  "alias_dB_lp350": -38.498035203080526
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal__179_1307990076841_B",
+  "fracao_ate_387": 0.9992612563826784,
+  "alias_dB_lp1000": -25.909906715913003,
+  "alias_dB_lp350": -40.32888075012338
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal__184_1308073010307_B",
+  "fracao_ate_387": 0.9996446384173594,
+  "alias_dB_lp1000": -23.877322814990723,
+  "alias_dB_lp350": -40.430874201392946
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal__184_1308073010307_D",
+  "fracao_ate_387": 0.9987845130930515,
+  "alias_dB_lp1000": -22.023416436913003,
+  "alias_dB_lp350": -37.57289576712711
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal__191_1308077299430_B",
+  "fracao_ate_387": 0.9996293014339187,
+  "alias_dB_lp1000": -24.147890786912875,
+  "alias_dB_lp350": -40.01493469007137
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal__224_1308337157445_C",
+  "fracao_ate_387": 0.9995725837332687,
+  "alias_dB_lp1000": -22.966312762235688,
+  "alias_dB_lp350": -40.23395037311721
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal__294_1311681084248_A",
+  "fracao_ate_387": 0.9995500697458891,
+  "alias_dB_lp1000": -26.817902665407765,
+  "alias_dB_lp350": -42.63149066111551
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_104_1305032492469_A",
+  "fracao_ate_387": 0.9807857131839408,
+  "alias_dB_lp1000": -12.774078051876351,
+  "alias_dB_lp350": -27.169479195542934
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_105_1305033453095_A",
+  "fracao_ate_387": 0.9968169853316183,
+  "alias_dB_lp1000": -15.395229935746668,
+  "alias_dB_lp350": -31.134270950414727
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_108_1305654420093_B",
+  "fracao_ate_387": 0.9937136828318966,
+  "alias_dB_lp1000": -15.909481497056115,
+  "alias_dB_lp350": -31.682355207822333
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_109_1305653646620_A",
+  "fracao_ate_387": 0.9894283925574128,
+  "alias_dB_lp1000": -10.891024373652742,
+  "alias_dB_lp350": -26.96957301651237
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_109_1305653972028_F",
+  "fracao_ate_387": 0.9910009907013336,
+  "alias_dB_lp1000": -13.474349675993572,
+  "alias_dB_lp350": -29.43155541059921
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_117_1306262456650_A",
+  "fracao_ate_387": 0.9828675802928103,
+  "alias_dB_lp1000": -10.710283142628947,
+  "alias_dB_lp350": -26.424446996587356
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_117_1306262456650_C",
+  "fracao_ate_387": 0.9901547297536327,
+  "alias_dB_lp1000": -11.20170696174604,
+  "alias_dB_lp350": -26.4411908455699
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_117_1306262456650_D",
+  "fracao_ate_387": 0.984518340914172,
+  "alias_dB_lp1000": -9.911205964122079,
+  "alias_dB_lp350": -24.839581409424483
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_118_1306262335509_D",
+  "fracao_ate_387": 0.9974844362576849,
+  "alias_dB_lp1000": -14.714956724539562,
+  "alias_dB_lp350": -30.874307425992296
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_121_1306263877235_A",
+  "fracao_ate_387": 0.9917104271764661,
+  "alias_dB_lp1000": -10.286811481716075,
+  "alias_dB_lp350": -27.630048048225596
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_121_1306263877235_C",
+  "fracao_ate_387": 0.988043185316914,
+  "alias_dB_lp1000": -10.187278535263859,
+  "alias_dB_lp350": -24.152118829850867
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_123_1306331925797_B",
+  "fracao_ate_387": 0.9976531361463368,
+  "alias_dB_lp1000": -16.161638991293827,
+  "alias_dB_lp350": -32.31182983883079
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_125_1306332456645_C",
+  "fracao_ate_387": 0.9919177325750056,
+  "alias_dB_lp1000": -5.730457042385745,
+  "alias_dB_lp350": -23.012513690779155
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_127_1306764300147_D1",
+  "fracao_ate_387": 0.9987742214679215,
+  "alias_dB_lp1000": -12.41818881434793,
+  "alias_dB_lp350": -30.69159054633889
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_130_1306347376079_B",
+  "fracao_ate_387": 0.9984571138555896,
+  "alias_dB_lp1000": -12.689342004649793,
+  "alias_dB_lp350": -30.97597183741565
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_130_1306347376079_C",
+  "fracao_ate_387": 0.9957967005890576,
+  "alias_dB_lp1000": -7.107019828296634,
+  "alias_dB_lp350": -25.548647145584322
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_133_1306759619127_C",
+  "fracao_ate_387": 0.9985809798172656,
+  "alias_dB_lp1000": -19.111791312806297,
+  "alias_dB_lp350": -36.07752093898439
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_136_1306429977501_D1",
+  "fracao_ate_387": 0.9947963804543691,
+  "alias_dB_lp1000": -7.861678135476526,
+  "alias_dB_lp350": -27.114372543719742
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_138_1306762146980_A",
+  "fracao_ate_387": 0.9930908260505255,
+  "alias_dB_lp1000": -11.327570512774788,
+  "alias_dB_lp350": -27.511810267119962
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_139_1306519274653_D",
+  "fracao_ate_387": 0.9959957578433809,
+  "alias_dB_lp1000": -17.54719991233842,
+  "alias_dB_lp350": -33.59072190768528
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_140_1306519735121_C",
+  "fracao_ate_387": 0.9986252876423974,
+  "alias_dB_lp1000": -14.944701150304844,
+  "alias_dB_lp350": -33.90354603634469
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_142_1306763049574_A",
+  "fracao_ate_387": 0.9965914703451586,
+  "alias_dB_lp1000": -17.02000481921827,
+  "alias_dB_lp350": -33.27397245654805
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_142_1306763049574_B",
+  "fracao_ate_387": 0.9960461970383306,
+  "alias_dB_lp1000": -15.522138533810512,
+  "alias_dB_lp350": -31.552903059975343
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_143_1306763822290_A",
+  "fracao_ate_387": 0.9987861988510979,
+  "alias_dB_lp1000": -18.333440936369694,
+  "alias_dB_lp350": -34.18698065055888
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_146_1306778707532_D",
+  "fracao_ate_387": 0.9982707392946225,
+  "alias_dB_lp1000": -22.74704102695663,
+  "alias_dB_lp350": -37.45703891825736
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_147_1306523973811_B",
+  "fracao_ate_387": 0.9971773562450961,
+  "alias_dB_lp1000": -9.016038926628372,
+  "alias_dB_lp350": -26.483627116294578
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_149_1306776016110_A",
+  "fracao_ate_387": 0.9788628593403118,
+  "alias_dB_lp1000": -7.978968657797307,
+  "alias_dB_lp350": -24.340122367834898
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_151_1306779785624_C",
+  "fracao_ate_387": 0.9949885058387217,
+  "alias_dB_lp1000": -10.717961691735509,
+  "alias_dB_lp350": -28.51177224330757
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_155_1306935902813_A",
+  "fracao_ate_387": 0.998163534533395,
+  "alias_dB_lp1000": -14.57546402835101,
+  "alias_dB_lp350": -32.4937625230122
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_157_1306937583792_A",
+  "fracao_ate_387": 0.9966613549124708,
+  "alias_dB_lp1000": -11.375941752204335,
+  "alias_dB_lp350": -31.587438006660108
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_157_1306937583792_B",
+  "fracao_ate_387": 0.9967723232242561,
+  "alias_dB_lp1000": -16.742193305460077,
+  "alias_dB_lp350": -32.57784806600631
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_158_1306947254705_D",
+  "fracao_ate_387": 0.9984388530865095,
+  "alias_dB_lp1000": -14.865498785210951,
+  "alias_dB_lp350": -32.183269862129805
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_167_1307111318050_B",
+  "fracao_ate_387": 0.9985689938420024,
+  "alias_dB_lp1000": -19.646030431061444,
+  "alias_dB_lp350": -37.57173688950973
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_181_1308052613891_A",
+  "fracao_ate_387": 0.9875903551167399,
+  "alias_dB_lp1000": -4.4515452592454325,
+  "alias_dB_lp350": -22.92019970110904
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_182_1308053371395_B",
+  "fracao_ate_387": 0.9968764888628115,
+  "alias_dB_lp1000": -8.528917640390068,
+  "alias_dB_lp350": -27.606847798188635
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_188_1308074301731_A",
+  "fracao_ate_387": 0.9988026378866749,
+  "alias_dB_lp1000": -14.683264611799034,
+  "alias_dB_lp350": -34.03046079935822
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_207_1308159792607_D",
+  "fracao_ate_387": 0.9980516639921836,
+  "alias_dB_lp1000": -15.205371705676594,
+  "alias_dB_lp350": -32.4412175764672
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_216_1308245839516_D",
+  "fracao_ate_387": 0.9955290007554601,
+  "alias_dB_lp1000": -13.81359984394802,
+  "alias_dB_lp350": -29.53344309438497
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_246_1309199278902_D",
+  "fracao_ate_387": 0.9998491087047473,
+  "alias_dB_lp1000": -27.215643254606945,
+  "alias_dB_lp350": -44.06970017216679
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_258_1309352253234_A",
+  "fracao_ate_387": 0.9995340683121743,
+  "alias_dB_lp1000": -17.206555047826733,
+  "alias_dB_lp350": -36.11486676319972
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_264_1309356143724_B",
+  "fracao_ate_387": 0.9916537117560479,
+  "alias_dB_lp1000": -11.529926020690164,
+  "alias_dB_lp350": -27.997414936702256
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_264_1309356143724_C",
+  "fracao_ate_387": 0.99599558404839,
+  "alias_dB_lp1000": -14.899584889121712,
+  "alias_dB_lp350": -31.872471714686625
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_264_1309356143724_D",
+  "fracao_ate_387": 0.9942903776336586,
+  "alias_dB_lp1000": -15.43124209488134,
+  "alias_dB_lp350": -28.324340021693732
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_270_1309369533040_A",
+  "fracao_ate_387": 0.998190677706242,
+  "alias_dB_lp1000": -18.57121947391071,
+  "alias_dB_lp350": -35.60947982295233
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_270_1309369533040_B",
+  "fracao_ate_387": 0.9997628045304694,
+  "alias_dB_lp1000": -21.72553655371332,
+  "alias_dB_lp350": -39.198928634300614
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_271_1309369876160_A",
+  "fracao_ate_387": 0.9793080278811023,
+  "alias_dB_lp1000": -7.828691553836611,
+  "alias_dB_lp350": -23.16515909457649
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_271_1309369876160_C",
+  "fracao_ate_387": 0.9904179388517845,
+  "alias_dB_lp1000": -10.018567758289231,
+  "alias_dB_lp350": -24.596391722391505
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_271_1309369876160_D",
+  "fracao_ate_387": 0.9934311505582559,
+  "alias_dB_lp1000": -15.112121159886325,
+  "alias_dB_lp350": -30.0780522780886
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_278_1311163365896_B",
+  "fracao_ate_387": 0.9973246956677183,
+  "alias_dB_lp1000": -15.833661633425995,
+  "alias_dB_lp350": -32.975809588953084
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_284_1311168471850_A",
+  "fracao_ate_387": 0.9981497526486485,
+  "alias_dB_lp1000": -13.901260031138339,
+  "alias_dB_lp350": -32.8741174900578
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_284_1311168471850_B",
+  "fracao_ate_387": 0.990151617797088,
+  "alias_dB_lp1000": -14.85652289259227,
+  "alias_dB_lp350": -29.12064247973124
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_296_1311682952647_C",
+  "fracao_ate_387": 0.9978611455826327,
+  "alias_dB_lp1000": -14.629171747919937,
+  "alias_dB_lp350": -31.555527694431724
+ },
+ {
+  "tipo": "coracao",
+  "arq": "normal_noisynormal_296_1311682952647_D",
+  "fracao_ate_387": 0.9970180931408446,
+  "alias_dB_lp1000": -17.242674667411258,
+  "alias_dB_lp350": -31.870036249500235
+ }
+]

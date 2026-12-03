@@ -53,6 +53,7 @@ button:disabled { border-color: var(--rule); color: var(--mut); cursor: default;
 #bConn:disabled { background: #fff; }
 #help { font-size: 14px; color: var(--mut); margin: 8px 0 18px; min-height: 20px; }
 #help.err { color: var(--rec); }
+#adc { font-size: 13px; color: var(--ink); margin: -10px 0 18px; padding: 8px 10px; border: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
 
 /* ---------- o que ouvir, ouvir, gravar ---------- */
 .row { display: flex; gap: 8px; flex-wrap: wrap; }

@@ -6,15 +6,23 @@ Estetoscópio digital experimental. Um ESP32 (C3 Super Mini ou DevKit) lê um mi
 
 **Instruções (2 páginas):** [docs/ausculta_instrucoes.pdf](docs/ausculta_instrucoes.pdf)
 
+**ADS1115 ou ADS1015: o que cada um mede e a precisão prevista:** [docs/ausculta_conversores.pdf](docs/ausculta_conversores.pdf)
+
 **Relatório técnico (fórmulas, tabelas completas dos testes):** [docs/ausculta_relatorio_tecnico.pdf](docs/ausculta_relatorio_tecnico.pdf)
 
 > Projeto acadêmico (Engenharia Elétrica, UFMG). Não é dispositivo médico e não deve ser usado para diagnóstico.
 
-## Estado
+## Estado: o que é medido, o que é simulado e o que falta
 
-- **Aplicativo:** testado em navegador com sinais de taxa conhecida e com 60 gravações reais passadas por um modelo do circuito e do conversor, nas taxas do ADS1115 e do ADS1015.
+- **Aplicativo:** testado em navegador com sinais de taxa conhecida e com gravações públicas de coração e pulmão (feitas por terceiros) passadas por um modelo do circuito e do conversor, nas taxas do ADS1115 e do ADS1015.
+- **Todos os números de precisão deste repositório vêm dessa simulação.** São uma previsão, e otimista: a simulação não tem o ruído do microfone, do amplificador nem do contato com a pele.
 - **Firmware:** escrito e revisado, mas ainda não compilado nem executado em placa.
-- **Aparelho montado:** ainda não testado. A lista de verificação da primeira ligação está nas instruções.
+- **Aparelho montado:** ainda não testado. Nenhuma medida foi feita com o microfone, o circuito e o conversor reais. A ficha para registrar essas medidas está no documento dos conversores.
+- **Conversor do grupo:** o módulo em mãos é um ADS1115 (marcação `BOGI`). O ADS1015 é a alternativa, se for encontrado.
+
+## Quem fez o quê
+
+O circuito analógico (microfone, amplificador, filtros passa-altas e passa-baixas), a montagem e os testes com o aparelho são do grupo. O aplicativo, o firmware e os testes automatizados foram escritos com auxílio de um assistente de inteligência artificial, sob orientação e revisão do grupo, como mostra o histórico de alterações. As gravações de teste são de terceiros ([origem e conferência](testes/ORIGEM_DOS_DADOS.md)).
 
 ## O que o aplicativo faz
 
@@ -50,8 +58,8 @@ No Android, "Adicionar à tela inicial" instala o aplicativo, que passa a abrir 
 | `index.html`, `estilo.css`, `app.js` | O aplicativo. Todo o processamento está em `app.js`, comentado seção por seção. |
 | `sw.js`, `manifest.json`, `icon*` | Instalação na tela inicial e uso sem internet. |
 | `firmware/esp32c3_ausculta/` | Firmware (Arduino). Instruções de gravação e ligação no cabeçalho do arquivo. |
-| `docs/` | Instruções (2 páginas), relatório técnico, fontes LaTeX e QR code. |
-| `testes/` | Programas de teste e resultados. |
+| `docs/` | Instruções (2 páginas), comparação dos conversores, relatório técnico, fontes LaTeX e QR code. |
+| `testes/` | Programas de teste, resultados por gravação, lista das gravações com SHA-256 e origem dos dados. |
 | `.github/workflows/pages.yml` | Publica o aplicativo no GitHub Pages a cada envio para `main`. |
 
 ## Montagem em resumo
@@ -64,7 +72,7 @@ No Android, "Adicionar à tela inicial" instala o aplicativo, que passa a abrir 
 | ADDR | GND | GND |
 | A0 | saída do circuito analógico, polarizada em metade de VDD | idem |
 
-**ADS1015 ou ADS1115.** Os dois têm a mesma pinagem e vêm na mesma placa ("GY-ADS1115/ADS1015"). O firmware detecta qual está ligado medindo a taxa de conversão na partida, e o aplicativo mostra o resultado na linha "Método". No chip: marcação `BRPI` = ADS1015, `BOGI` = ADS1115.
+**ADS1015 ou ADS1115.** Os dois têm a mesma pinagem e vêm na mesma placa ("GY-ADS1115/ADS1015"). O firmware detecta qual está ligado medindo a taxa de conversão na partida. O aplicativo mostra, na linha "Conversor", o chip informado e a taxa que ele mesmo mediu, e avisa se as duas não combinarem. No chip: marcação `BRPI` = ADS1015, `BOGI` = ADS1115; a marcação ajuda, mas o que prova é a taxa medida, porque há módulos vendidos como ADS1015 com chip ADS1115.
 
 | | ADS1015 | ADS1115 |
 |---|---|---|
@@ -73,14 +81,18 @@ No Android, "Adicionar à tela inicial" instala o aplicativo, que passa a abrir 
 | Banda medida | até 1000 Hz | até 387 Hz; daí a 1000 Hz o espectrograma mostra uma estimativa, hachurada |
 | Filtro analógico de 1 kHz | serve como está | precisa cair para ~350 Hz (capacitores × 2,9) |
 
-## Resultados dos testes
+## Resultados dos testes (simulação com gravações públicas)
 
-| | Gravações | Com leitura | Erro até 10 % | Erro mediano |
+| | Gravações | Com leitura | Erro até 10 % (IC 95 %) | Erro mediano |
 |---|---|---|---|---|
-| Frequência respiratória (ICBHI, anotada por especialistas) | 25 | 25 | 19 | 3,3 % |
-| Frequência cardíaca (PASCAL, referência por dois métodos) | 35 | 32 | 30 | 1,1 % |
-| Respiratória, na taxa e resolução do ADS1015 | 25 | 25 | 18 | 3,3 % |
-| Cardíaca, na taxa e resolução do ADS1015 | 35 | 32 | 31 | 0,8 % |
+| Respiratória, ADS1115 (860 amostras/s, 15 bits) | 25 | 25 | 19 (57 a 89 %) | 3,3 % |
+| Respiratória, ADS1015 (3300 amostras/s, 11 bits) | 25 | 25 | 18 (52 a 86 %) | 3,3 % |
+| Cardíaca, ADS1115 | 35 | 32 | 30 (71 a 94 %) | 1,1 % |
+| Cardíaca, ADS1015 | 35 | 32 | 31 (74 a 95 %) | 0,8 % |
+
+Na leitura da frequência os dois conversores empatam: a diferença é de uma gravação. O que muda é a faixa medida (387 Hz contra 1000 Hz) e a sensibilidade ao ganho: com o sinal muito fraco (pico em 1 % da escala), a leitura respiratória com o ADS1015 cai para 13 de 25, e com o ADS1115 não muda.
+
+Referências: no pulmão, ciclos anotados por especialistas na base ICBHI (pessoas saudáveis, todas crianças ou adolescentes). No coração, a base PASCAL não traz a frequência; ela foi calculada aqui por dois métodos, e só as 35 gravações (de 65) em que eles concordaram entram na conta, o que favorece o resultado.
 
 **Estimativa acima de 387 Hz** (ADS1115, pulmão): o nível do espectro medido de 150 a 380 Hz é prolongado até 1000 Hz por uma reta de mínimos quadrados (dB contra log da frequência). Contra o conteúdo verdadeiro das 25 gravações, o erro absoluto mediano foi de 1,1 dB (400–550 Hz), 2,3 dB (550–750 Hz) e 3,7 dB (750–1000 Hz). É uma estimativa do fundo da respiração: um som que só exista acima de 387 Hz não aparece.
 

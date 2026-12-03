@@ -3,7 +3,7 @@
    nova (e atualiza a cópia guardada); sem internet, usa a cópia. Assim uma correção
    publicada no GitHub Pages chega ao celular na abertura seguinte.
    Ao mudar a lista de arquivos, troque o nome do cache para descartar o antigo. */
-const CACHE = "ausculta-v10";
+const CACHE = "ausculta-v11";
 const FILES = ["./", "./index.html", "./estilo.css", "./app.js", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {

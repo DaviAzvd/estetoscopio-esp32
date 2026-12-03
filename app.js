@@ -101,6 +101,7 @@ let BITS = 15;
 let SIGNED = false;
 let MID = 2 ** (BITS - 1);
 let infoKey = ""; // último INFO aplicado, para não reconfigurar a cada repetição
+let adcInfo = null; // { fs, bits } informados pelo aparelho; null sem aparelho conectado
 
 let mode = 1; // 1 = coração, 0 = pulmão
 
@@ -713,7 +714,8 @@ function startRec() {
     help("Conecte o estetoscópio antes de gravar.", true);
     return;
   }
-  rec = { raw: [], fs: FS, bits: BITS, mode, t0: performance.now() };
+  const known = ble || usb ? adcKnown(adcInfo) : null;
+  rec = { raw: [], fs: FS, bits: BITS, mode, t0: performance.now(), adc: known ? known.name : "" };
   $("bRec").setAttribute("aria-pressed", true);
 }
 
@@ -736,13 +738,14 @@ function stopRec() {
   const text = document.createElement("span");
   text.textContent =
     `${clock}, ${M.name.toLowerCase()}, ${M.pos.n.toLowerCase()}, ${fmt(r.raw.length / r.fs)} s` +
+    (r.adc ? `, ${r.adc}` : "") +
     (rateNow ? `, ${rateNow} ${M.unit}` : "");
   const bPlay = document.createElement("button");
   bPlay.textContent = "Tocar";
   bPlay.onclick = () => playRecording(item);
   const link = document.createElement("a");
   link.href = URL.createObjectURL(wavBlob(r.raw, r.fs, r.bits));
-  link.download = `ausculta_${r.mode ? "coracao" : "pulmao"}_${M.pos.id}_${stamp}_${r.fs}Hz.wav`;
+  link.download = `ausculta_${r.mode ? "coracao" : "pulmao"}_${M.pos.id}_${stamp}_${r.adc ? r.adc + "_" : ""}${r.fs}Hz.wav`;
   link.textContent = "Baixar";
   link.className = "btn";
   li.append(text, bPlay, link);
@@ -961,11 +964,13 @@ function drawSpec() {
    um tom de 100 Hz apareceu em 99,8 Hz.                                                 */
 const fit = [];
 let fsMeas = null;
+let fsSeen = null; // última taxa medida com pelo menos 15 s de dados; vale até desconectar
 
 function trackRate(now) {
   if (!(ble || usb)) {
     fit.length = 0;
     fsMeas = null;
+    fsSeen = null;
     return;
   }
   fit.push([now / 1000, sentSamples]);
@@ -985,6 +990,7 @@ function trackRate(now) {
     den += (x - mx) ** 2;
   }
   fsMeas = num / den;
+  if (fit.length >= 15 && fsMeas > 200) fsSeen = fsMeas;
 
   if (fit.length >= 15 && fsMeas > 200 && Math.abs(fsMeas - FS) / FS > 0.015) {
     const f = Math.round(fsMeas);
@@ -1018,6 +1024,13 @@ function methods() {
   if (clip && performance.now() - clipAt < 3000) {
     warn.push("Sinal saturando o ADC: reduza o ganho ou a pressão do microfone.");
   }
+  // Taxa medida muito longe da nominal do conversor informado (tolerância do chip: ±10 %)
+  if (adcInfo && (ble || usb) && fsSeen && Math.abs(fsSeen - adcInfo.fs) / adcInfo.fs > 0.15) {
+    warn.push(
+      `A taxa medida (${fmt(fsSeen)} amostras/s) não corresponde ao conversor informado (${fmt(adcInfo.fs)}): ` +
+        "confira o módulo e o firmware."
+    );
+  }
   if (on && lossPct > 2) {
     warn.push("Perda de pacotes acima de 2 %: aproxime o celular do aparelho.");
   }
@@ -1036,6 +1049,7 @@ function loop() {
     lastTick = now;
     trackRate(now);
     methods();
+    adcLine();
     if (rec) $("bRec").textContent = "Parar " + Math.floor((now - rec.t0) / 1000) + " s";
   }
   requestAnimationFrame(loop);
@@ -1115,6 +1129,7 @@ function parseInfo(dv) {
   if (key !== infoKey) {
     infoKey = key;
     lastMissed = null;
+    adcInfo = { fs, bits };
     applyConfig(fs, bits, signed);
   }
   // Contador de conversões que o ESP não conseguiu ler (firmware versão 5 em diante)
@@ -1129,6 +1144,45 @@ function parseInfo(dv) {
   return true;
 }
 
+/* -------------------------------------------------------------------------------------
+   Qual conversor está ligado
+   -------------------------------------------------------------------------------------
+   O ADS1115 e o ADS1015 usam a mesma placa e os mesmos registradores; o que os distingue
+   é a taxa: 860 ou 3300 conversões por segundo. O firmware conta as conversões ao ligar e
+   informa no INFO a taxa nominal e os bits úteis. O app NÃO adivinha o chip: mostra o que
+   o aparelho informou e, ao lado, a taxa que o próprio app mediu no enlace (trackRate).
+   Se as duas não combinarem, avisa. Isso importa porque há módulos vendidos como ADS1015
+   que trazem um ADS1115: a marcação da placa não prova nada, a taxa medida prova.        */
+const ADCS = [
+  { name: "ADS1115", fs: 860, bits: 15 },
+  { name: "ADS1015", fs: 3300, bits: 11 },
+];
+
+function adcKnown(info) {
+  return info ? ADCS.find((a) => a.fs === info.fs && a.bits === info.bits) || null : null;
+}
+
+/* Linha "Conversor": só aparece com o aparelho conectado. */
+function adcLine() {
+  const el = $("adc");
+  if (!adcInfo || !(ble || usb)) {
+    el.hidden = true;
+    return;
+  }
+  const known = adcKnown(adcInfo);
+  const top = Math.min(1000, 0.45 * FS); // maior frequência medida com a taxa em uso
+  let text = known
+    ? `Conversor: ${known.name} (${fmt(known.fs)} amostras/s nominais, ${known.bits} bits úteis).`
+    : `Conversor não reconhecido: o aparelho informou ${fmt(adcInfo.fs)} amostras/s e ${adcInfo.bits} bits.`;
+  text += fsSeen ? ` Taxa medida pelo app: ${fmt(fsSeen)} amostras/s.` : " Medindo a taxa (15 s)…";
+  text +=
+    top >= 1000
+      ? " Mede a faixa inteira dos dois modos (até 1000 Hz)."
+      : ` Mede sons até ${fmt(top)} Hz: cobre quase todo o modo coração (25 a 400 Hz); no modo pulmão, de ${fmt(top)} a 1000 Hz é estimativa.`;
+  el.textContent = text;
+  el.hidden = false;
+}
+
 function connected(text, helpText) {
   state(text, true);
   $("bConn").textContent = "Desconectar";
@@ -1141,6 +1195,8 @@ function idle() {
   ble = false;
   usb = false;
   infoKey = "";
+  adcInfo = null;
+  adcLine();
   state("Desconectado");
   $("bConn").textContent = connLabel;
   $("bConn").classList.remove("on");
