@@ -1,5 +1,5 @@
 /* =====================================================================================
-   AUSCULTA — aplicativo web do estetoscópio digital (ESP32 + ADS1015 ou ADS1115)
+   AUSCULTA — aplicativo web do estetoscópio digital (ESP32-C3, conversor interno)
    Projeto acadêmico, Engenharia Elétrica, UFMG. Não é dispositivo médico.
 
    O QUE ESTE ARQUIVO FAZ
@@ -94,7 +94,7 @@ const fmt = (v, digits = 0) => v.toLocaleString("pt-BR", { maximumFractionDigits
    2. ESTADO DO PROGRAMA
    ===================================================================================== */
 
-/* Configuração do ADC. Valores iniciais para o ADS1115 em modo simples; são substituídos
+/* Configuração do conversor. Os valores iniciais são provisórios: são substituídos
    pelo INFO lido do aparelho. MID é o meio da escala (valor que corresponde a 0 V de sinal). */
 let FS = 860; // amostras por segundo em uso (nominal ou medida)
 let BITS = 15;
@@ -195,8 +195,8 @@ const Q4 = [0.5412, 1.3066];
 const butter4 = (type, f, fs) => [new Biquad(type, f, fs, Q4[0]), new Biquad(type, f, fs, Q4[1])];
 
 /* Limite superior efetivo do filtro: nunca acima de 45 % da taxa de amostragem.
-   Com o ADS1115 (860 amostras/s) isso dá 387 Hz. Nas gravações de teste, 98 % (mediana)
-   da energia do som pulmonar entre 100 e 1000 Hz está abaixo desse limite.              */
+   Com o ESP32-C3 a 4000 amostras/s o limite fica em 1800 Hz, acima do passa-baixas
+   analógico de 993 Hz: a banda inteira do circuito é medida.                            */
 const lpEff = () => Math.min(MODES[mode].lp, 0.45 * FS);
 
 /* Recria filtros e memórias. Chamada sempre que muda o modo, a taxa ou a origem do
@@ -586,7 +586,7 @@ function showRate() {
    ===================================================================================== */
 
 /* O navegador não reproduz áudio abaixo de alguns milhares de amostras por segundo, e o
-   ADS1115 entrega 860. Por isso o sinal é reamostrado por um fator inteiro U até pelo
+   aparelho entrega 4000. Por isso o sinal é reamostrado por um fator inteiro U até pelo
    menos 8000 amostras/s: interpolação linear seguida de um passa-baixas de 4ª ordem em
    0,45·FS, que remove as imagens espectrais criadas pela interpolação.
    Um controle automático de ganho leva o pico para 60 % da escala.
@@ -1081,7 +1081,7 @@ function drawSpec() {
    9. TAXA REAL DE AMOSTRAGEM, LINHA DE MÉTODO E AVISOS
    ===================================================================================== */
 
-/* O oscilador interno do ADS1115 pode desviar até ±10 % da taxa nominal (datasheet), e
+/* A taxa real de amostragem do aparelho pode diferir da nominal, e
    todo valor em Hz, bpm ou rpm depende da taxa verdadeira. O app mede essa taxa: guarda,
    uma vez por segundo, o par (tempo, amostras produzidas pelo aparelho) e ajusta uma reta
    por mínimos quadrados; a inclinação é a taxa real em amostras por segundo.
@@ -1279,15 +1279,11 @@ function parseInfo(dv) {
 /* -------------------------------------------------------------------------------------
    Qual conversor está ligado
    -------------------------------------------------------------------------------------
-   O ADS1115 e o ADS1015 usam a mesma placa e os mesmos registradores; o que os distingue
-   é a taxa: 860 ou 3300 conversões por segundo. O firmware conta as conversões ao ligar e
-   informa no INFO a taxa nominal e os bits úteis. O app NÃO adivinha o chip: mostra o que
-   o aparelho informou e, ao lado, a taxa que o próprio app mediu no enlace (trackRate).
-   Se as duas não combinarem, avisa. Isso importa porque há módulos vendidos como ADS1015
-   que trazem um ADS1115: a marcação da placa não prova nada, a taxa medida prova.        */
+   O aparelho usa o conversor interno do ESP32-C3 (12 bits, 4000 amostras por segundo).
+   O firmware informa no INFO a taxa nominal e os bits úteis. O app mostra o que o aparelho
+   informou e, ao lado, a taxa que o próprio app mediu no enlace (trackRate). Se as duas
+   não combinarem, avisa.                                                                 */
 const ADCS = [
-  { name: "ADS1115", fs: 860, bits: 15 },
-  { name: "ADS1015", fs: 3300, bits: 11 },
   { name: "ADC interno do ESP32-C3", fs: 4000, bits: 12 },
 ];
 

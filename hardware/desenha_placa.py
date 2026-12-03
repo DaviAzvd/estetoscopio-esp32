@@ -144,12 +144,11 @@ for j, nomes, lado in (('J4', N4, 'B'), ('J5', N5, 'C')):
 x4 = [P[f'J4.{i}'][0] for i in range(1, 9)]; y4 = P['J4.1'][1]; y5 = P['J5.1'][1]
 ax.add_patch(Rectangle((min(x4) - 2, y5 - 1.6), max(x4) - min(x4) + 6.5, y4 - y5 + 3.2, fc='#e0f2f1', ec='k', lw=0.7, zorder=1))
 ax.text((min(x4) + max(x4)) / 2, (y4 + y5) / 2, 'ESP32-C3\nSuper Mini\nUSB-C à direita', fontsize=5.2, ha='center', va='center', fontweight='bold')
-N3 = ['VDD', 'GND', 'SCL', 'SDA', 'ADDR', 'ALRT', 'A0', 'A1', 'A2', 'A3']
 ks = [f'J3.{i}' for i in range(1, 11)]
 caixa(ks, '', 0, 0)
-ax.text(P['J3.1'][0] - 2.6, (P['J3.1'][1] + P['J3.10'][1]) / 2, 'J3: soquete do ADS (vazio)', fontsize=5.6, rotation=90, ha='right', va='center', fontweight='bold')
+ax.text(P['J3.1'][0] - 2.6, (P['J3.1'][1] + P['J3.10'][1]) / 2, 'J3: sem uso (não montar nada)', fontsize=5.6, rotation=90, ha='right', va='center', fontweight='bold')
 for i in range(1, 11):
-    ilha(f'J3.{i}', i == 1); rede(f'J3.{i}', 'D', f'{i} {N3[i - 1]} =', dx=1.0)
+    ilha(f'J3.{i}', i == 1); rede(f'J3.{i}', 'D', f'{i} =', dx=1.0)
 xj, yj = P['J3.1']
 ax.text(xj - 1.0, yj + 3.0, 'nas fotos há solda espalhada nesta\nponta do J3: conferir pino 1 contra 2', fontsize=4.6, ha='center', va='top', color='#b71c1c')
 
@@ -167,7 +166,7 @@ for n, (a, b) in JP.items():
 (xa, ya), (xb, yb) = P['RPOL1.1'], P['J4.4']
 assert pr['RPOL1.1'] == pr['J4.4'] == 'AIN0'
 ax.plot([xa, xb], [ya, yb], color='#00e600', lw=2.6, alpha=0.9, zorder=1, solid_capstyle='round')
-ax.text(106, (ya + yb) / 2 + 12, 'JP4 (fio vermelho\nnas fotos): sinal\nAIN0 direto ao IO4.\nNo guia ia ao pino 7\n(A0) do J3.', fontsize=5, color='#007a00', fontweight='bold',
+ax.text(106, (ya + yb) / 2 + 12, 'JP4 (fio vermelho\nnas fotos): sinal\nAIN0 direto ao IO4\ndo ESP32-C3.', fontsize=5, color='#007a00', fontweight='bold',
         ha='left', va='center', bbox=dict(fc='white', ec='none', pad=0.5, alpha=0.9), zorder=6)
 
 # ---------------------------------------------------------------- títulos dos blocos

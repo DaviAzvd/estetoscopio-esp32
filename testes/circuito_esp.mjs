@@ -1,4 +1,4 @@
-// Teste de ponta a ponta do aparelho SEM o ADS: cada gravação pública foi passada pelo circuito no
+// Teste de ponta a ponta do aparelho (ESP32-C3 direto): cada gravação pública foi passada pelo circuito no
 // simulador ngspice (hardware/simula_spice.py) e convertida em códigos de 12 bits a 4000 amostras/s,
 // como o conversor interno do ESP32-C3 entregaria. Aqui os códigos entram no aplicativo pela mesma
 // função onPacket usada pelo aparelho, e a frequência mostrada é comparada com a referência.

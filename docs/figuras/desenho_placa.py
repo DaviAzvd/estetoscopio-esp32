@@ -11,7 +11,7 @@ from matplotlib.patches import Rectangle, Circle, FancyBboxPatch
 
 fig, ax = plt.subplots(figsize=(16.5, 10.4))
 ax.set_xlim(0, 165); ax.set_ylim(111, -4); ax.set_aspect("equal"); ax.axis("off")
-PAD = "#b3261e"; JP = "#c2185b"
+PAD = "#b3261e"; JP = "#00c800"
 
 def Y(y):
     """Abre espaço entre os CIs e as fileiras de baixo, e entre as duas faixas da placa."""
@@ -82,7 +82,7 @@ block(51.5, 1, 51, 50.5, "#a5d6a7", "2  Passa-altas 19,4 Hz (U1)")
 block(103, 1, 61, 50.5, "#ffcc80", "3  Passa-baixas 993 Hz (U2)")
 block(1, 53, 26, 27, "#ce93d8", "Alimentação ±12 V", top=True)
 block(29, 65, 35, 35, "#80cbc4", "ESP32-C3 (USB-C para baixo)", top=True)
-block(88, 84, 36, 15.5, "#f48fb1", "ADS (J3): não usado")
+block(88, 84, 36, 15.5, "#e0e0e0", "J3: sem uso")
 block(112, 53, 52, 30, "#bcaaa4", "4  Condicionamento", top=True)
 
 # ---------------------------------------------------------------- bloco 1: amplificação
@@ -160,8 +160,8 @@ T(40, 92.6, "J4", fontsize=7.5, ha="center", va="top", fontweight="bold")
 T(55.3, 92.6, "J5", fontsize=7.5, ha="center", va="top", fontweight="bold")
 T(46.5, 96.3, "furo quadrado = pino 1 (5V no J4, IO5 no J5)", fontsize=5.8, ha="center", va="center")
 
-# ---------------------------------------------------------------- ADS (J3)
-for i, n in enumerate(["VDD", "GND", "SCL", "SDA", "ADDR", "ALRT", "A0", "A1", "A2", "A3"]):
+# ---------------------------------------------------------------- J3 (sem uso)
+for i, n in enumerate(["3V3", "GND", "IO7", "IO6", "GND", "IO4", "livre", "VREF", "livre", "livre"]):
     x = 95 + 2.55 * i
     pad(x, 91, i == 0)
     T(x, 89.4, f"{i + 1} {n}", fontsize=5.8, rotation=90, ha="center", va="bottom")
@@ -193,17 +193,13 @@ jp((112.9, 35), (123, 42.6), "JP9", dx=-2.6, dy=1.3)
 jp((123, 42.6), (129.3, 29.8), "JP10", dx=3.4, dy=1.5)
 jp((132.5, 35), (126.75, 29.8), "JP11", dx=4.6, dy=-0.4)
 jp((20.2, 29.8), (27.85, 22.2), "JP12", dx=7.2)
-# JP4 no estado atual: do RPOL1 direto ao IO4 do ESP (o guia levava ao A0 do J3)
-ax.plot([134.7, 100, 62, 40], [Y(72), Y(76.5), Y(61), Y(82.4)], color="#2e7d32", lw=2.0, zorder=1, alpha=0.85)
-T(86, 67, "JP4 atual: sinal AIN0 direto ao IO4 do ESP", fontsize=7, color="#2e7d32",
+# JP4: do RPOL1 direto ao IO4 do ESP
+ax.plot([134.7, 100, 62, 40], [Y(72), Y(76.5), Y(61), Y(82.4)], color="#00e600", lw=2.6, zorder=1, alpha=0.85)
+T(86, 67, "JP4: sinal AIN0 direto ao IO4 do ESP", fontsize=7, color="#2e7d32",
         fontweight="bold", ha="center", bbox=dict(fc="white", ec="none", pad=0.5, alpha=0.9), zorder=6)
-ax.plot([134.7, 110.3], [Y(72), Y(91)], color=JP, lw=1.2, ls=":", zorder=1)
-T(103, 81, "JP4 do guia (até A0): removido", fontsize=6, color=JP, ha="center",
-        bbox=dict(fc="white", ec="none", pad=0.3, alpha=0.9), zorder=6)
-
 ax.text(82, -2, "ESTETOSCÓPIO DIGITAL: Grupo 2, EEE025 UFMG, placa de face simples, vista pelo lado dos componentes",
         fontsize=8.5, ha="center", va="center", fontweight="bold")
-ax.text(82, 109, "Furo quadrado = pino 1.  Círculo verde = ponto de teste (TP).  Linha rosa = jumper pelo lado do cobre.  "
+ax.text(82, 109, "Furo quadrado = pino 1.  Círculo verde = ponto de teste (TP).  Linha verde = jumper pelo lado do cobre.  "
         "Azul = valor da peça.", fontsize=7.5, ha="center", va="center")
 
 fig.savefig("desenho_placa.pdf", bbox_inches="tight", pad_inches=0.05)

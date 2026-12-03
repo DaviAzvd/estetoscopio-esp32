@@ -57,7 +57,7 @@ def conn(n, nomes):
     return (f'(symbol "est:CON{n}" (pin_names (offset 0.508)) (in_bom yes) (on_board yes) {props("J", f"CON{n}")} '
             f'(symbol "CON{n}_0_1" (rectangle (start -3.81 {h / 2}) (end 8.89 {-h / 2}) {ST} (fill (type background)))) (symbol "CON{n}_1_1" {ps}))')
 CONS = {'J1': ['MIC+', 'GND'], 'J2': ['+12V', 'GND', '-12V'],
-        'J3': ['VDD', 'GND', 'SCL', 'SDA', 'ADDR', 'ALRT', 'A0', 'A1', 'A2', 'A3'],
+        'J3': ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
         'J4': ['5V', 'GND', '3V3', 'IO4', 'IO3', 'IO2', 'IO1', 'IO0'], 'J5': ['IO5', 'IO6', 'IO7', 'IO8', 'IO9', 'IO10', 'IO20', 'IO21']}
 # cada conector tem nomes de pino próprios: um símbolo por conector
 for j, nomes in CONS.items():
@@ -144,18 +144,18 @@ texto('4 Condicionamento: acoplamento, polarizacao em 1,65 V e grampo', 215, 122
 fileira(['COUT1', 'RS1', 'RPOL1', 'D1', 'D2', 'R1', 'R2', 'CREF1'], 220, 145)
 poe('TP', 'TP7', 'AIN0', 370, 141); poe('TP', 'TP8', 'VREF', 385, 141)
 
-texto('5 Conectores: fonte, ESP32-C3 Super Mini e soquete do ADS (vazio)', 215, 177)
+texto('5 Conectores: fonte, ESP32-C3 Super Mini e J3 (sem uso)', 215, 177)
 poe('J2', 'J2', VAL['J2'], 235, 200); poe('TP', 'TP9', 'GND', 262, 196); poe('TP', 'TP10', 'GND', 277, 196)
 poe('J4', 'J4', VAL['J4'], 305, 205); poe('J5', 'J5', VAL['J5'], 345, 205); poe('J3', 'J3', VAL['J3'], 385, 207)
 
-texto('Estado: conversor interno do ESP32-C3. O sinal AIN0 chega ao IO4 (J4 pino 4) pelo jumper JP4.', 20, 205, 1.8)
+texto('Sem conversor externo: o ESP32-C3 mede o sinal AIN0 direto no IO4 (J4 pino 4), pelo jumper JP4.', 20, 205, 1.8)
 texto('Ligacoes extraidas da imagem do cobre e dos 12 jumpers do guia de soldagem; valores do guia.', 20, 211, 1.8)
 texto('Pinos com o mesmo rotulo estao ligados. Jumpers JP1 a JP12 nao sao pecas: unem pontos da mesma rede.', 20, 217, 1.8)
 texto('Pino 1 das pecas de dois terminais = furo de baixo no desenho do guia (D: catodo; COUT1: +).', 20, 223, 1.8)
 
 usados = sorted({l.split('"')[1].split(':')[1] for l in corpo if l.startswith('(symbol (lib_id')})
 sch = (f'(kicad_sch (version 20230121) (generator eeschema)\n  (uuid {RAIZ})\n  (paper "A3")\n'
-       f'  (title_block (title "Estetoscopio digital: circuito analogico e ESP32-C3") (date "2026-12-03") (rev "conversor interno") '
+       f'  (title_block (title "Estetoscopio digital: circuito analogico e ESP32-C3") (date "2026-12-03") (rev "ESP32-C3 direto") '
        f'(company "Grupo 2, EEE025, UFMG"))\n  (lib_symbols\n    ' + '\n    '.join(LIB[k] for k in usados) + '\n  )\n  '
        + '\n  '.join(corpo) + '\n  (sheet_instances (path "/" (page "1")))\n)\n')
 open(os.path.join(AQUI, 'estetoscopio.kicad_sch'), 'w', encoding='utf8').write(sch)

@@ -36,7 +36,7 @@
 \item \textbf{Posição e nome de cada ilha:} lidos do mapa do \emph{Guia de soldagem} (Bruno, 1/12/2026) e levados para a imagem do cobre por uma transformação afim ajustada em 158 furos (erro mediano de 0,4 pixel). As 172 ilhas nomeadas têm furo correspondente no cobre.
 \item \textbf{Ligações:} componentes conexos do cobre na imagem do layout (preto = cobre). Cada ilha recebe a rede do cobre que a envolve. Depois entram os 12 jumpers da tabela do guia.
 \item \textbf{Valores:} os do guia.
-\item \textbf{Estado representado:} conversor interno do ESP32-C3; o JP4 liga a rede AIN0 ao IO4 (J4 pino 4) em vez do A0 do J3.
+\item \textbf{Estado representado:} sem conversor externo; o ESP32-C3 mede o sinal no IO4 (J4 pino 4), aonde chega o JP4. O conector J3 fica sem uso.
 \end{enumerate}
 Arquivos, na pasta \texttt{hardware/} do repositório: \texttt{extrai\_netlist\_do\_cobre.py}, \texttt{netlist.py}, \texttt{netlist\_atual.json}, \texttt{estetoscopio.kicad\_sch} (KiCad 7 ou mais novo), \texttt{estetoscopio.cir} (SPICE), \texttt{simula.py}, \texttt{resultados\_simulacao.json}, \texttt{desenha\_esquematico.py}, \texttt{confere\_esquematico.py}.
 
@@ -50,7 +50,7 @@ Arquivos, na pasta \texttt{hardware/} do repositório: \texttt{extrai\_netlist\_
 \end{landscape}
 
 \section*{2. Lista de ligações (netlist)}
-Formato: peça.pino. Nas peças de dois terminais, o pino 1 é o furo de baixo no desenho do guia (no diodo, o catodo; no COUT1, o positivo). Conectores: J1 (1 MIC+, 2 GND); J2 (1 +12 V, 2 GND, 3 $-$12 V); J3 (1 VDD a 10 A3); J4 (1 5V, 2 GND, 3 3V3, 4 IO4, 5 IO3, 6 IO2, 7 IO1, 8 IO0); J5 (1 IO5, 2 IO6, 3 IO7, 4 IO8, 5 IO9, 6 IO10, 7 IO20, 8 IO21).
+Formato: peça.pino. Nas peças de dois terminais, o pino 1 é o furo de baixo no desenho do guia (no diodo, o catodo; no COUT1, o positivo). Conectores: J1 (1 MIC+, 2 GND); J2 (1 +12 V, 2 GND, 3 $-$12 V); J3 (1 a 10, sem uso); J4 (1 5V, 2 GND, 3 3V3, 4 IO4, 5 IO3, 6 IO2, 7 IO1, 8 IO0); J5 (1 IO5, 2 IO6, 3 IO7, 4 IO8, 5 IO9, 6 IO10, 7 IO20, 8 IO21).
 
 {\small
 \begin{longtable}{@{}lp{14.6cm}@{}}
@@ -71,8 +71,8 @@ HP1\_FB & RA1.1, RB1.2, U1.2 \\
 HP2\_A & C21.2, C22.1, R21.1 \\
 HP2\_B & C22.2, R22.1, U1.5 \\
 HP2\_FB & RA2.1, RB24.2, U1.6 \\
-IO6\_SDA & J3.4, J5.2 \\
-IO7\_SCL & J3.3, J5.3 \\
+IO6 & J3.4, J5.2 \\
+IO7 & J3.3, J5.3 \\
 LP1\_A & C31.1, R31.2, R32.1 \\
 LP1\_B & C32.1, R32.2, U2.3 \\
 LP1\_FB & RA3.1, RB3.2, U2.2 \\
@@ -145,9 +145,9 @@ Simulado & 7 & 70 & 100 & 100 & 99 & 90 & 68 & 17 & 5 \\
 \section*{4. Pontos fracos de projeto encontrados}
 \begin{enumerate}
 \item \textbf{A alimentação do microfone vem direto do 3,3 V do ESP, sem filtro.} O RBIAS1 liga a rede +3V3 à rede MIC. Qualquer ruído no 3,3 V entra no microfone e é amplificado junto com o som. Simulado, com o microfone como circuito aberto (pior caso): o ruído do 3,3 V chega a AIN0 multiplicado por 130 em 100 Hz e por 128 em 500 Hz. Um ruído de 1 mV no 3,3 V vira cerca de 0,13 V no conversor. O rádio do ESP consome corrente em pulsos, o que costuma aparecer no 3,3 V; \emph{o ruído real desse 3,3 V não foi medido}. Correção sugerida (não testada): trocar o RBIAS1 por dois resistores de 1,1 k$\Omega$ em série e ligar um capacitor de 100 $\mu$F do ponto do meio ao GND, o que corta o ruído acima de cerca de 3 Hz.
-\item \textbf{O ganho é alto para o conversor interno.} O ganho total é de 133 vezes e o sinal repousa em 1,65 V, mas o conversor do ESP só mede até cerca de 2,5 V. A excursão positiva útil é de 0,85 V: o sinal satura acima de 12,8 mV pico a pico no microfone. O projeto foi dimensionado para o ADS1015, que mede a diferença entre A0 e A1 (VREF). Correções possíveis: R1 de 16 k$\Omega$ no lugar de 10 k$\Omega$ (VREF passa a 1,27 V e o limite sobe para cerca de 18,5 mV), ou RG1 de 10 k$\Omega$ (o ganho do primeiro estágio cai de 20,6 para 11).
+\item \textbf{O ganho é alto para o conversor interno.} O ganho total é de 133 vezes e o sinal repousa em 1,65 V, mas o conversor do ESP só mede até cerca de 2,5 V. A excursão positiva útil é de 0,85 V: o sinal satura acima de 12,8 mV pico a pico no microfone. O projeto original previa um conversor externo de entrada diferencial, com faixa maior. Correções possíveis: R1 de 16 k$\Omega$ no lugar de 10 k$\Omega$ (VREF passa a 1,27 V e o limite sobe para cerca de 18,5 mV), ou RG1 de 10 k$\Omega$ (o ganho do primeiro estágio cai de 20,6 para 11).
 \item \textbf{O grampo de proteção deixa passar tensão acima do limite do pino.} Com D1 e D2 do tipo 1N4148, o pino pode chegar a cerca de 3,9 V e a -0,6 V antes de os diodos conduzirem, e não há resistor entre os diodos e o pino (o RS1 fica antes deles). O limite absoluto usual do pino do ESP32-C3 é de $-$0,3 V a 3,6 V (conferir na folha de dados). Isso só ocorre com sinal muito forte ou ao ligar a fonte. Correção simples: resistor de 1 k$\Omega$ em série no fio do JP4 até o IO4, ou diodos BAT85, que o guia já aceita.
-\item \textbf{A trilha do IO4 termina no soquete J3, ao lado de um pino de GND.} O IO4 vai por trilha ao pino 6 (ALRT) do J3; o pino 5 (ADDR) é GND. Uma ponte de solda entre os pinos 5 e 6 do J3 leva o sinal ao GND e o aplicativo mostra traço parado. Não é erro para o projeto original, mas passou a importar quando o IO4 virou a entrada do sinal.
+\item \textbf{A trilha do IO4 termina no soquete J3, ao lado de um pino de GND.} O IO4 vai por trilha ao pino 6 do J3; o pino 5 é GND. Uma ponte de solda entre os pinos 5 e 6 do J3 leva o sinal ao GND e o aplicativo mostra traço parado. Não é erro para o projeto original, mas passou a importar quando o IO4 virou a entrada do sinal.
 \end{enumerate}
 Observações menores: não há capacitor grande (eletrolítico) nas linhas de $\pm$12 V nem proteção contra inversão da fonte; o R4 só carrega a saída do U3 quando o RV1 é um fio, como o guia já informa.
 
@@ -163,15 +163,15 @@ Par vizinho no J3 & Redes & Efeito de uma ponte de solda \\
 3 e 4 & IO7 e IO6 & nenhum com o firmware atual \\
 4 e 5 & IO6 e GND & nenhum com o firmware atual \\
 5 e 6 & GND e IO4/AIN0 & \textbf{sinal em curto com o GND}: leitura parada em zero \\
-6 e 7 & IO4/AIN0 e A0 & nenhum (o A0 ficou solto depois de mudar o JP4) \\
-7 e 8 & A0 e VREF & nenhum \\
+6 e 7 & IO4/AIN0 e pino livre & nenhum \\
+7 e 8 & pino livre e VREF & nenhum \\
 \bottomrule
 \end{tabular}
 
 \textbf{Teste:} placa desligada, ESP fora, multímetro em continuidade entre os pinos 1 e 2 do J3 (ou entre 3V3 e GND no J4) e entre os pinos 5 e 6 do J3 (ou entre IO4 e GND no J4). Nenhum pode apitar.
 
-\section*{6. Teste no simulador de circuitos ngspice, sem o ADS}
-O circuito completo (microfone, U3, U1, U2, condicionamento e pino IO4 do ESP32-C3) foi simulado no \textbf{ngspice 42}, com um modelo do LM358 que inclui saturação da saída, taxa de subida de 0,3 V/$\mu$s, produto ganho-banda de cerca de 1 MHz e corrente de polarização de 45 nA; diodos 1N4148; e o pino do ESP com 10 pF e diodos de proteção genéricos. O microfone é uma fonte ideal. Arquivos: \texttt{hardware/estetoscopio\_sem\_ads.cir} (roda direto: \texttt{ngspice -b estetoscopio\_sem\_ads.cir}), \texttt{spice\_circuito.py}, \texttt{simula\_spice.py}, \texttt{resultados\_spice.json}.
+\section*{6. Teste no simulador de circuitos ngspice}
+O circuito completo (microfone, U3, U1, U2, condicionamento e pino IO4 do ESP32-C3) foi simulado no \textbf{ngspice 42}, com um modelo do LM358 que inclui saturação da saída, taxa de subida de 0,3 V/$\mu$s, produto ganho-banda de cerca de 1 MHz e corrente de polarização de 45 nA; diodos 1N4148; e o pino do ESP com 10 pF e diodos de proteção genéricos. O microfone é uma fonte ideal. Arquivos: \texttt{hardware/estetoscopio\_completo.cir} (roda direto: \texttt{ngspice -b estetoscopio\_completo.cir}), \texttt{spice\_circuito.py}, \texttt{simula\_spice.py}, \texttt{resultados\_spice.json}.
 
 \begin{tabular}{@{}lr@{}}
 \toprule
@@ -204,7 +204,7 @@ Cadeia ideal (teste anterior, 16 bits) & 31 de 35 & & 18 de 25 & \\
 \bottomrule
 \end{tabular}
 
-\textbf{Conclusão: pelo projeto, o aparelho sem o ADS deve funcionar}, com desempenho igual ao da cadeia ideal quando o pico no microfone fica entre cerca de 5 e 20 mV. Com sinal fraco (1 mV), a leitura do pulmão piora. O que o teste não cobre: o microfone real e seu nível de saída, o ruído real do conversor do ESP e do 3,3 V, e os defeitos de montagem da placa.
+\textbf{Conclusão: pelo projeto, o aparelho (amplificação, filtros e ESP32-C3) deve funcionar}, com desempenho igual ao da cadeia ideal quando o pico no microfone fica entre cerca de 5 e 20 mV. Com sinal fraco (1 mV), a leitura do pulmão piora. O que o teste não cobre: o microfone real e seu nível de saída, o ruído real do conversor do ESP e do 3,3 V, e os defeitos de montagem da placa.
 
 \section*{7. O que não foi verificado}
 \begin{itemize}

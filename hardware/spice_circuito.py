@@ -1,4 +1,4 @@
-"""Netlist SPICE completa do aparelho sem o ADS: microfone -> amplificação -> filtros ->
+"""Netlist SPICE completa do aparelho (sem conversor externo): microfone -> amplificação -> filtros ->
 condicionamento -> pino IO4 do ESP32-C3. Gerada da netlist extraída do cobre (netlist.py).
 
 Modelos (simplificados e declarados):
@@ -38,7 +38,7 @@ Rout o out 100
 def circuito(vos=None):
     """Linhas da netlist (sem fontes de sinal nem análise). vos: dict U?A/U?B -> offset em volts."""
     vos = vos or {}
-    L = ['* Estetoscopio sem ADS: gerado por spice_circuito.py a partir da netlist do cobre', MODELOS]
+    L = ['* Estetoscopio (ESP32-C3 direto, sem conversor externo): gerado por spice_circuito.py a partir da netlist do cobre', MODELOS]
     refs = sorted({p.split('.')[0] for p in pr})
     for r in refs:
         v = VAL.get(r)

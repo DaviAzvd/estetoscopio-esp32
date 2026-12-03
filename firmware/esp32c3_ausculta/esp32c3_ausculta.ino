@@ -13,9 +13,9 @@
 
    LIGAÇÃO
      Sinal do circuito (ponto AIN0)  ->  GPIO4 do ESP32-C3 (canal 4 do ADC1)
-   Na placa do grupo o AIN0 chega ao furo A0 do soquete J3 (onde ficava o módulo ADS), e o
-   furo ALRT do mesmo soquete já tem trilha até o GPIO4. Basta um pedaço de fio ligando os
-   furos ALRT e A0 do soquete J3, que são vizinhos. O módulo ADS não é usado.
+   Na placa do grupo o jumper JP4 leva o ponto AIN0 (perna de baixo do RPOL1, ou o ponto
+   de teste TP7) direto ao IO4, que é o pino 4 do conector J4. O conector J3 fica sem uso.
+   Não há conversor externo.
    O sinal deve estar polarizado em cerca de 1,65 V e limitado entre 0 e 3,3 V. Com a
    atenuação de 11 dB o conversor mede até cerca de 2,5 V: acima disso satura.
 

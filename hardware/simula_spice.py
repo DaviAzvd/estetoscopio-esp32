@@ -1,4 +1,4 @@
-"""Testes do aparelho SEM o ADS no simulador de circuitos ngspice (microfone -> U3 -> U1 -> U2 ->
+"""Testes do aparelho sem conversor externo, no simulador de circuitos ngspice (microfone -> U3 -> U1 -> U2 ->
 condicionamento -> pino IO4 do ESP32-C3 -> conversor interno de 12 bits a 4000 amostras/s).
 
 Uso:

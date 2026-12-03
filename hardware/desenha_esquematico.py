@@ -177,7 +177,7 @@ assert pr['RB41.1'] == 'PB' and pr['RB44.2'] == 'LP2_FB' and pr['RB41.2'] == pr[
 no(PB, 'TP6 PB')
 
 x6 = PB[0] + 2.8
-titulo((x6, Y2 + 4.9), '4  CONDICIONAMENTO')
+titulo((x6, Y2 + 4.9), '4  CONDICIONAMENTO E ESP32-C3')
 W(PB, (x6, PB[1]))
 d.add(elm.Capacitor2(polar=True).at((x6 + 2.6, PB[1])).left().length(2.6).label('COUT1\n10 µ (+ à direita)', loc='bot')); chk('COUT1', 'PB', 'COUT_RS')
 assert pr['COUT1.1'] == 'COUT_RS'
@@ -188,10 +188,16 @@ d.add(elm.Vdd().label('+3V3'))
 d.add(elm.Diode().at((AIN[0], AIN[1] - 2.6)).up().length(2.6).label('D2', loc='bot')); assert pr['D2.1'] == 'AIN0' and pr['D2.2'] == 'GND'; usados['D2'] = True
 d.add(elm.Ground().at((AIN[0], AIN[1] - 2.6)))
 W(AIN, (AIN[0] + 2.2, AIN[1])); no((AIN[0] + 2.2, AIN[1]))
-d.add(elm.Resistor().at((AIN[0] + 2.2, AIN[1])).down().length(2.6).label(rot('RPOL1'))); chk('RPOL1', 'AIN0', 'VREF')
+d.add(elm.Resistor().at((AIN[0] + 2.2, AIN[1])).down().length(2.6).label(rot('RPOL1'), loc='bot')); chk('RPOL1', 'AIN0', 'VREF')
 V = (AIN[0] + 2.2, AIN[1] - 2.6); no(V, 'TP8 VREF', 'right')
-J((AIN[0] + 2.2, AIN[1]), (AIN[0] + 5.6, AIN[1]), 'JP4')               # RPOL1 pino 1 -> IO4
-d.add(elm.Label().at((AIN[0] + 5.75, AIN[1])).label('IO4 do ESP32-C3\n(J4 pino 4)', halign='left', fontsize=12))
+J((AIN[0] + 2.2, AIN[1]), (AIN[0] + 7.4, AIN[1]), 'JP4')               # RPOL1 pino 1 -> IO4
+esp = d.add(elm.Ic(pins=[elm.IcPin(name='IO4 (ADC)', side='left', pin='J4.4'), elm.IcPin(name='3V3', side='left', pin='J4.3'),
+                         elm.IcPin(name='GND', side='left', pin='J4.2'), elm.IcPin(name='USB-C', side='right'), elm.IcPin(name='Bluetooth', side='right')],
+                   size=(5.2, 4.6), pinspacing=1.3, leadlen=0.9).anchor('inL1').at((AIN[0] + 7.4, AIN[1])).label('ESP32-C3\nSuper Mini', loc='top', fontsize=13))
+d.add(elm.Label().at((esp.inL2[0] - 0.15, esp.inL2[1])).label('+3V3', halign='right', fontsize=11))
+d.add(elm.Label().at((esp.inL3[0] - 0.15, esp.inL3[1])).label('GND', halign='right', fontsize=11))
+d.add(elm.Label().at((esp.inR1[0] + 0.2, esp.inR1[1])).label('→ computador', halign='left', fontsize=11))
+d.add(elm.Label().at((esp.inR2[0] + 0.2, esp.inR2[1])).label('→ celular', halign='left', fontsize=11))
 assert pr['J4.4'] == 'AIN0' and pr['RPOL1.1'] == 'AIN0'
 W(V, (V[0], V[1] - 0.8))
 xv = V[0]
@@ -224,10 +230,9 @@ for x, u, cp, cn in ((xs[0], 'U3', 'CD5', 'CD6'), (xs[1], 'U1', 'CD1', 'CD2'), (
     d.add(elm.Label().at((x + 2.6, yn - 0.75)).label(f'{u} pino 4', halign='left', fontsize=11.5))
 d.add(elm.Ground().at((xs[2] + 3.4, yg)).right())
 d.add(elm.Label().at((27.0, Y3 + 1.2)).label(
-    'ESP32-C3 Super Mini (J4, J5): o 3V3 (J4 pino 3) alimenta RBIAS1, R1 e D1; GND = J4 pino 2;\n'
-    'IO4 (J4 pino 4) recebe o sinal AIN0 pelo JP4; o 5V não é usado pela placa.\n'
-    'Soquete J3 do ADS (vazio): 1 VDD = +3V3, 2 GND, 3 SCL = IO7, 4 SDA = IO6, 5 ADDR = GND,\n'
-    '6 ALRT = IO4, 7 A0 (solto), 8 A1 = VREF, 9 e 10 livres.\n'
+    'ESP32-C3 Super Mini (J4, J5): mede o sinal AIN0 direto no IO4 (J4 pino 4), com o conversor interno\n'
+    'de 12 bits, a 4000 amostras por segundo. Não há conversor externo.\n'
+    'O 3V3 do ESP (J4 pino 3) alimenta RBIAS1, R1 e D1; GND = J4 pino 2; o 5V não é usado pela placa.\n'
     'LM358: 1 saída A, 2 entrada − A, 3 entrada + A, 4 −12 V, 5 entrada + B, 6 entrada − B, 7 saída B, 8 +12 V.\n'
     'Em roxo, em cada ponto de teste: tensão contínua esperada | tensão alternada pico a pico\n'
     'com 10 mV pico a pico, 200 Hz, aplicados no TP1 (valores da simulação do projeto).\n'
@@ -263,7 +268,7 @@ tw = 21
 ax.add_patch(Rectangle((x1 - tw, y0), tw, 1.9, fc='white', ec='k', lw=0.9, zorder=10))
 ax.plot([x1 - tw, x1], [y0 + 0.95, y0 + 0.95], color='k', lw=0.5, zorder=11)
 ax.text(x1 - tw + 0.3, y0 + 1.42, 'ESTETOSCÓPIO DIGITAL: circuito analógico até o ESP32-C3', fontsize=12.5, fontweight='bold', va='center', zorder=11)
-ax.text(x1 - tw + 0.3, y0 + 0.47, 'Grupo 2, EEE025 UFMG  |  folha 1/2  |  3/12/2026  |  rev.: conversor interno', fontsize=11, va='center', zorder=11)
+ax.text(x1 - tw + 0.3, y0 + 0.47, 'Grupo 2, EEE025 UFMG  |  esquemático  |  3/12/2026  |  rev.: ESP32-C3 direto, sem conversor externo', fontsize=11, va='center', zorder=11)
 fig.fig.set_size_inches((x1 - x0) * 0.42, (y1 - y0) * 0.42)
 fig.fig.savefig('esquematico.pdf', bbox_inches='tight', pad_inches=0.05)
 fig.fig.savefig('esquematico.png', dpi=110, bbox_inches='tight', pad_inches=0.05)

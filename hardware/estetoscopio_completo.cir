@@ -1,4 +1,4 @@
-* Estetoscopio sem ADS: gerado por spice_circuito.py a partir da netlist do cobre
+* Estetoscopio (ESP32-C3 direto, sem conversor externo): gerado por spice_circuito.py a partir da netlist do cobre
 
 .subckt LM358M inp inn vp vn out params: vos=0
 Rin inp inn 2Meg

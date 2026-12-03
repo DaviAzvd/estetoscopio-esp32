@@ -46,8 +46,8 @@
 
 \section*{1. Estado atual da montagem}
 \begin{itemize}
-\item O módulo ADS foi retirado. O firmware lê o sinal com o conversor interno do ESP32-C3 no \textbf{GPIO4 (IO4)}, a 4000 amostras por segundo, 12 bits, faixa de 0 a cerca de 2,5 V.
-\item O jumper JP4 do guia (RPOL1 até o furo A0 do J3) foi substituído por um fio do mesmo ponto (rede AIN0) até o IO4 do ESP.
+\item Não há conversor externo. O firmware lê o sinal com o conversor interno do ESP32-C3 no \textbf{GPIO4 (IO4)}, a 4000 amostras por segundo, 12 bits, faixa de 0 a cerca de 2,5 V.
+\item O jumper JP4 liga o RPOL1 (rede AIN0) direto ao IO4 do ESP. O conector J3 fica sem uso.
 \item \M\ Com o ESP32-C3 encaixado nos soquetes J4 e J5, o computador deixa de enxergá-lo pela USB; fora da placa, ele funciona. Há solda unindo ilhas vizinhas na região do J3. A causa exata não foi medida; a Seção 5 traz o teste que a localiza.
 \end{itemize}
 
@@ -80,21 +80,22 @@ J2 (alimentação)\G & 1 (furo quadrado) & +12 V \\
 J4 (ESP32-C3)\G & 1 (furo quadrado) & 5V \\
  & 2 & GND \\
  & 3 & 3V3 \\
- & 4 & \textbf{IO4: entrada do sinal AIN0 (conversor interno)}. A trilha deste pino termina no furo ALRT do J3\Ll \\
+ & 4 & \textbf{IO4: entrada do sinal AIN0 (conversor interno)}. A trilha deste pino termina no pino 6 do J3\Ll \\
  & 5, 6, 7, 8 & IO3, IO2, IO1, IO0: livres \\
 J5 (ESP32-C3)\G & 1 (furo quadrado) & IO5: livre \\
- & 2 & IO6: trilha até SDA do J3\Ll; não usado pelo firmware atual \\
- & 3 & IO7: trilha até SCL do J3\Ll; não usado pelo firmware atual \\
+ & 2 & IO6: trilha até o pino 4 do J3\Ll; não usado pelo firmware \\
+ & 3 & IO7: trilha até o pino 3 do J3\Ll; não usado pelo firmware \\
  & 4 & IO8: LED da placa do ESP \\
  & 5 & IO9: botão BOOT \\
  & 6, 7, 8 & IO10, IO20, IO21: livres \\
-J3 (ADS, vazio)\G & 1 (furo quadrado) & VDD, ligado ao 3V3\Ll \\
+J3 (sem uso)\G & 1 (furo quadrado) & ligado ao 3V3\Ll \\
  & 2 & GND \\
- & 3, 4 & SCL (IO7) e SDA (IO6)\Ll \\
- & 5 & ADDR, ligado ao GND\Ll \\
- & 6 & ALRT, ligado ao IO4\Ll \\
- & 7 & A0: era o destino do JP4 do guia \\
- & 8, 9, 10 & A1, A2, A3: sem uso \\
+ & 3, 4 & ligados ao IO7 e ao IO6\Ll \\
+ & 5 & ligado ao GND\Ll \\
+ & 6 & ligado ao IO4 (rede AIN0)\Ll \\
+ & 7 & livre \\
+ & 8 & ligado ao VREF\Ll \\
+ & 9, 10 & livres \\
 \bottomrule
 \end{tabular}
 
@@ -147,7 +148,7 @@ Jumper & De & Até & Rede \\
 JP1 & CD3 pino 1 & U1 pino 8 & +12 V \\
 JP2 & CD1 pino 1 & U3 pino 8 & +12 V \\
 JP3 & U3 pino 8 & J2 pino 1 & +12 V \\
-JP4 & RPOL1 pino 1 & \textbf{IO4 do ESP}* & AIN0 \\
+JP4 & RPOL1 pino 1 & \textbf{IO4 do ESP (J4 pino 4)} & AIN0 \\
 JP5 & C11 pino 1 & TP2 & AMP \\
 JP6 & R12 pino 1 & C12 pino 2 & HP1\_B \\
 JP7 & RB21 pino 1 & TP4 & HP2 \\
@@ -159,8 +160,6 @@ JP12 & U3 pino 1 & U3 pino 5 & PRE \\
 \bottomrule
 \end{tabular}
 \end{minipage}
-
-{\small * No guia, o JP4 ia até o pino 7 (A0) do J3.}
 
 \section*{4. Teste de cada componente}
 
@@ -275,11 +274,11 @@ Sinal em silêncio & observar o traço no aplicativo & traço quase reto, sem av
 \end{tabular}
 
 \section*{5. Localizar o defeito que derruba o ESP}
-Com o ESP e o ADS fora da placa, a placa desligada e o multímetro em continuidade:
+Com o ESP fora da placa, a placa desligada e o multímetro em continuidade:
 \begin{enumerate}
 \item J4: 3V3 contra GND; 5V contra GND; IO4 contra GND; IO4 contra 3V3. Nenhum pode apitar.
 \item J5: IO6 contra IO7; IO8 e IO9 contra GND. Nenhum pode apitar (IO9 em nível baixo na partida impede o ESP de iniciar o programa).
-\item J3: cada furo contra o vizinho. Só pode apitar o par GND e ADDR, que são ligados por trilha\Ll.
+\item J3: cada furo contra o vizinho. Só podem apitar entre si os pinos 2 e 5, ambos GND\Ll.
 \end{enumerate}
 O par que apitar indevidamente é a ponte de solda a remover. Enquanto ela existir, o ESP deve ficar fora dos soquetes, ligado por três fios: \textbf{IO4 ao sinal AIN0}, \textbf{GND ao GND} e \textbf{3V3 ao 3V3 da placa} (este último só depois de confirmar o item 1).
 

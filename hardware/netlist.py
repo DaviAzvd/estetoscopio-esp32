@@ -3,7 +3,7 @@
 Origem das ligações: netlist_bruto.json, extraído da imagem do cobre por
 extrai_netlist_do_cobre.py (componentes conexos do cobre + 12 jumpers do guia de soldagem).
 Origem dos valores: guia de soldagem (Bruno, 1/12/2026).
-Estado representado: conversor interno do ESP32-C3; o JP4 vai do RPOL1 ao IO4 (J4 pino 4).
+Estado representado: sem conversor externo; o ESP32-C3 lê o sinal no IO4 (J4 pino 4), aonde chega o JP4.
 """
 import json, os
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -17,7 +17,7 @@ VAL = {'RBIAS1': '2.2k', 'R3': '100k', 'RF1': '100k', 'RG1': '5.1k', 'R4': '10k'
        'C32': '100n', 'C41': '100n', 'C42': '100n', 'RA3': '10k', 'RB3': '1.5k', 'RA4': '10k', 'RB41': '10k',
        'RB42': '1k', 'RB43': '1k', 'RB44': '330', 'CREF1': '1u', 'R1': '10k', 'R2': '10k', 'RPOL1': '47k',
        'RS1': '1k', 'COUT1': '10u', 'D1': '1N4148', 'D2': '1N4148', 'U1': 'LM358', 'U2': 'LM358', 'U3': 'LM358',
-       'J1': 'Microfone', 'J2': 'Fonte +-12V', 'J3': 'ADS (vazio)', 'J4': 'ESP32-C3 esq', 'J5': 'ESP32-C3 dir'}
+       'J1': 'Microfone', 'J2': 'Fonte +-12V', 'J3': 'sem uso', 'J4': 'ESP32-C3 esq', 'J5': 'ESP32-C3 dir'}
 
 # nome de cada rede: escolhido por um pino que só ela contém
 NOME = {'J2.2': 'GND', 'J2.1': '+12V', 'J2.3': '-12V', 'J4.3': '+3V3', 'J1.1': 'MIC', 'U3.3': 'U3_INP',
@@ -26,10 +26,10 @@ NOME = {'J2.2': 'GND', 'J2.1': '+12V', 'J2.3': '-12V', 'J4.3': '+3V3', 'J1.1': '
         'U1.7': 'PA', 'RB22.1': 'RB2_1', 'RB23.1': 'RB2_2', 'RB24.1': 'RB2_3', 'R32.1': 'LP1_A', 'U2.3': 'LP1_B',
         'U2.2': 'LP1_FB', 'U2.1': 'PB1', 'R42.1': 'LP2_A', 'U2.5': 'LP2_B', 'U2.6': 'LP2_FB', 'U2.7': 'PB',
         'RB42.1': 'RB4_1', 'RB43.1': 'RB4_2', 'RB44.1': 'RB4_3', 'COUT1.1': 'COUT_RS', 'TP7.1': 'AIN0',
-        'TP8.1': 'VREF', 'J4.4': 'IO4', 'J5.2': 'IO6_SDA', 'J5.3': 'IO7_SCL'}
+        'TP8.1': 'VREF', 'J4.4': 'IO4', 'J5.2': 'IO6', 'J5.3': 'IO7'}
 
 def carrega(estado='atual'):
-    """estado='guia': JP4 até o A0 do J3 (como no guia). estado='atual': JP4 até o IO4."""
+    """estado='guia': JP4 até o pino 7 do J3 (como no guia de soldagem). estado='atual': JP4 até o IO4."""
     nets = {}
     for pinos in bruto:
         nome = next((NOME[p] for p in pinos if p in NOME), None)

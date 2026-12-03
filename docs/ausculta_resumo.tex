@@ -1,0 +1,115 @@
+\documentclass[9pt,a4paper]{extarticle}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=1.1cm]{geometry}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{pdflscape}
+\usepackage{enumitem}
+\usepackage[none]{hyphenat}
+\raggedright
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=0pt,topsep=1pt,leftmargin=*}
+\renewcommand{\arraystretch}{1.08}
+\pagestyle{empty}
+\begin{document}
+{\LARGE\textbf{Ausculta: resumo do projeto}}\hfill{\small Estetoscópio digital, Grupo 2, EEE025 UFMG \textbar{} 3/12/2026 \textbar{} folha 1/3}
+
+\vspace{1pt}\hrule\vspace{5pt}
+\begin{minipage}[t]{0.385\textwidth}
+\vspace{0pt}
+\includegraphics[width=\linewidth]{figuras/foto_geral.jpg}
+
+{\footnotesize \textbf{Figura 1.} Placa montada, lado dos componentes (foto do grupo), com os blocos marcados.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.585\textwidth}
+\vspace{0pt}
+\textbf{O que é.} Um estetoscópio digital: o som captado pelo microfone é amplificado, filtrado e medido \textbf{diretamente pelo ESP32-C3 Super Mini}, sem conversor externo. O ESP envia as amostras por USB ou Bluetooth a um aplicativo web, que mostra a frequência do som e os batimentos ou respirações por minuto.
+
+\textbf{Caminho do sinal.} Microfone (J1) $\rightarrow$ amplificação (U3) $\rightarrow$ passa-altas (U1) $\rightarrow$ passa-baixas (U2) $\rightarrow$ condicionamento $\rightarrow$ pino IO4 do ESP32-C3 (conversor interno de 12 bits, 4000 amostras por segundo).
+
+\vspace{2pt}
+{\footnotesize
+\begin{tabular}{@{}lp{2.9cm}p{4.9cm}@{}}
+\toprule
+Bloco & Peças principais & Função e valor de projeto \\
+\midrule
+1 Amplificação & U3, RF1, RG1 & ganho de 20,6 vezes \\
+2 Passa-altas & U1, 82 k$\Omega$, 100 nF & Butterworth de 4\textsuperscript{a} ordem, 19,4 Hz, ganho 2,57 \\
+3 Passa-baixas & U2, 1,6 k$\Omega$, 100 nF & Butterworth de 4\textsuperscript{a} ordem, 993 Hz, ganho 2,57 \\
+4 Condicionamento & COUT1, RS1, RPOL1, D1, D2, R1, R2 & tira a componente contínua, centra o sinal em 1,65 V e limita a excursão \\
+5 ESP32-C3 & J4, J5 & mede no IO4; alimenta com 3,3 V o microfone e a referência \\
+Alimentação & J2 & $\pm$12 V para os três LM358 \\
+\bottomrule
+\end{tabular}}
+
+\vspace{3pt}
+\textbf{Como o esquemático foi obtido.} Da imagem do cobre da placa (172 ilhas, 52 redes), cruzada com os nomes e valores do guia de soldagem do grupo e com os 12 jumpers. A verificação de regras elétricas não achou erro de ligação.
+
+\textbf{Estado da placa montada (3/12/2026).} O ESP32-C3 funciona sozinho, mas para de responder quando encaixado na placa. Hipótese a medir: ponte de solda entre os pinos 1 (3,3 V) e 2 (GND) do J3, que não é usado. Nenhum som real foi registrado pelo aparelho até esta data.
+\end{minipage}
+
+\vspace{6pt}
+\textbf{Simulações no ngspice 42} (arquivos em \texttt{hardware/}: \texttt{sim\_passa\_altas.cir}, \texttt{sim\_passa\_baixas.cir}, \texttt{sim\_cadeia.cir}; cada um roda com \texttt{ngspice -b arquivo})
+
+\begin{center}
+\includegraphics[width=0.80\linewidth]{figuras/simulacoes.pdf}
+\end{center}
+\vspace{-8pt}
+{\footnotesize \textbf{Figura 2.} Resposta em frequência simulada. (a) Só o passa-altas, da rede AMP à rede PA. (b) Só o passa-baixas, da rede PA à rede PB. (c) Tudo menos o ESP32-C3, do microfone à rede AIN0. Círculos: pontos de $-$3 dB. Modelo do LM358 simplificado (100 dB, cerca de 1 MHz, 0,3 V/$\mu$s, saída limitada); microfone como fonte ideal.
+
+\vspace{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Simulação & Ganho na banda & Corte a $-$3 dB & Em 10 Hz & Em 2 kHz & Em 4 kHz \\
+\midrule
+Passa-altas (U1) & 2,57 vezes & 19,4 Hz & -23,1 dB & 0,0 dB & 0,0 dB \\
+Passa-baixas (U2) & 2,57 vezes & 993 Hz & 0,0 dB & -24,3 dB & -48,4 dB \\
+Tudo menos o ESP & 133 vezes & 19,4 e 971 Hz & -23,2 dB & -25,8 dB & -52,5 dB \\
+\bottomrule
+\end{tabular}}
+
+\vspace{4pt}
+\textbf{O que as simulações mostram.}
+\begin{itemize}
+\item Os dois filtros cortam onde o projeto previa (19,4 Hz e 993 Hz) e a banda é plana. Com 10 mV pico a pico no microfone, chegam 1,33 V pico a pico ao ESP, em torno de 1,65 V, sem distorção.
+\item \textbf{Teste de ponta a ponta:} 60 gravações públicas de referência passaram pelo circuito simulado, pelo conversor de 12 bits e pelo aplicativo. Com pico de 5 mV no microfone, a frequência saiu a até 10\,\% da referência em 32 de 35 gravações de coração e 18 de 25 de pulmão, o mesmo resultado da cadeia ideal.
+\item \textbf{Conclusão: pelo projeto, o aparelho deve funcionar só com amplificação, filtros e ESP32-C3.}
+\end{itemize}
+\textbf{Pontos de atenção.} (1) O sinal satura acima de cerca de 13 mV pico a pico no microfone, porque o conversor do ESP mede até 2,5 V. (2) Com sinal forte demais e ao ligar a fonte, o pino IO4 sai da faixa de $-$0,3 a 3,6 V (simulado: $-$0,7 a 4,0 V); um resistor de 1 k$\Omega$ em série no fio do JP4 resolve. (3) O microfone é alimentado pelo 3,3 V do ESP sem filtro, e o ruído desse 3,3 V é amplificado cerca de 130 vezes. \textbf{Limites:} nada aqui foi medido na placa montada; o microfone real, o ruído real do ESP e os defeitos de montagem não entram na simulação.
+
+\begin{landscape}
+\begin{center}
+\includegraphics[width=\linewidth,height=18.4cm,keepaspectratio]{figuras/esquematico.pdf}
+\end{center}
+\end{landscape}
+
+{\Large\textbf{Diagrama completo da placa}} \hfill {\small Grupo 2, EEE025 UFMG \textbar{} 3/12/2026 \textbar{} folha 3/3}
+
+\vspace{1pt}\hrule\vspace{2pt}
+\begin{center}
+\includegraphics[width=\linewidth,height=21.8cm,keepaspectratio]{figuras/placa.pdf}
+\end{center}
+\vspace{-8pt}
+{\footnotesize
+\begin{tabular}{@{}lp{5.6cm}l@{\hspace{8pt}}lp{3.6cm}l@{}}
+\toprule
+Valor & Peças & Cores & Valor & Peças & Marca \\
+\midrule
+330 $\Omega$ & RB24, RB44 & laranja, laranja, marrom & 100 nF & C11 a C42 (8), CD1 a CD6 & 104 \\
+1 k$\Omega$ & RB22, RB23, RB42, RB43, RS1 & marrom, preto, vermelho & 470 pF & CF1 & 471 \\
+1,5 k$\Omega$ & RB1, RB3 & marrom, verde, vermelho & 1 $\mu$F & C1, CREF1 & 105 \\
+1,6 k$\Omega$ & R31, R32, R41, R42 & marrom, azul, vermelho & 10 $\mu$F & COUT1 (eletrolítico) & $+$ no lado do RS1 \\
+2,2 k$\Omega$ & RBIAS1 & vermelho, vermelho, vermelho & 1N4148 & D1, D2 & 0,5 a 0,7 V direto \\
+5,1 k$\Omega$ & RG1 & verde, marrom, vermelho & fio & RV1 (3 furos), CG1 & continuidade \\
+10 k$\Omega$ & RA1 a RA4, RB21, RB41, R1, R2, R4 (opcional) & marrom, preto, laranja & 47 k$\Omega$ & RPOL1 & amarelo, violeta, laranja \\
+82 k$\Omega$ & R11, R12, R21, R22 & cinza, vermelho, laranja & 100 k$\Omega$ & R3, RF1 & marrom, preto, amarelo \\
+\bottomrule
+\end{tabular}
+
+\textbf{Como medir.} Resistências com a placa desligada e os CIs fora do soquete: o valor lido pode ser menor que o nominal, nunca maior que o nominal mais 5\,\%. Tensões com a ponta preta no TP9 ou TP10. Alimentação: +12 V no pino 8 e $-$12 V no pino 4 de cada CI; 3,3 V no pino 3 do J4. Continuidade que \emph{não} pode existir: 3V3 contra GND e IO4 contra GND no J4; pino 1 contra 2 e pino 5 contra 6 no J3. As 172 ilhas receberam o nome da rede pela netlist extraída do cobre; desenho fora de escala, na posição das fotos.}
+\end{document}

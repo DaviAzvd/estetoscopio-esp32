@@ -1,0 +1,56 @@
+{
+ "simulador": "ngspice 42",
+ "modelo_do_LM358": "simplificado: 100 dB, ~0,96 MHz, 0,3 V/us, saida limitada",
+ "passa_altas": {
+  "arquivo": "sim_passa_altas.cir",
+  "entrada": "AMP",
+  "saida": "PA",
+  "ganho_na_banda_200Hz": 2.567,
+  "ganho_na_banda_dB": 8.19,
+  "corte_-3dB_Hz": [
+   19.44
+  ],
+  "relativo_ao_ganho_da_banda_dB": {
+   "10 Hz": -23.1,
+   "100 Hz": -0.0,
+   "2000 Hz": 0.0,
+   "4000 Hz": -0.0
+  },
+  "pico_acima_da_banda_dB": 0.0
+ },
+ "passa_baixas": {
+  "arquivo": "sim_passa_baixas.cir",
+  "entrada": "PA",
+  "saida": "PB",
+  "ganho_na_banda_200Hz": 2.568,
+  "ganho_na_banda_dB": 8.19,
+  "corte_-3dB_Hz": [
+   993.21
+  ],
+  "relativo_ao_ganho_da_banda_dB": {
+   "10 Hz": -0.0,
+   "100 Hz": -0.0,
+   "2000 Hz": -24.3,
+   "4000 Hz": -48.4
+  },
+  "pico_acima_da_banda_dB": 0.0
+ },
+ "cadeia": {
+  "arquivo": "sim_cadeia.cir",
+  "entrada": "MIC",
+  "saida": "AIN0",
+  "ganho_na_banda_200Hz": 132.745,
+  "ganho_na_banda_dB": 42.46,
+  "corte_-3dB_Hz": [
+   19.45,
+   971.28
+  ],
+  "relativo_ao_ganho_da_banda_dB": {
+   "10 Hz": -23.2,
+   "100 Hz": 0.0,
+   "2000 Hz": -25.8,
+   "4000 Hz": -52.5
+  },
+  "pico_acima_da_banda_dB": 0.012
+ }
+}

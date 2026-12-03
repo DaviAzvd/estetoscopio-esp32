@@ -1,0 +1,56 @@
+* Passa-baixas (U2): entrada na rede PA, saida na rede PB
+* Gerado por simula_filtros.py. Rodar: ngspice -b <arquivo>
+
+.subckt LM358M inp inn vp vn out params: vos=0
+Rin inp inn 2Meg
+Ibp 0 inp 45n
+Ibn 0 inn 45n
+B1 0 y I = 40u*tanh((v(inp)-v(inn)+{vos})/50m)
+Ro y 0 125Meg
+Cc y 0 133p
+Vhi hi vp DC -1.5
+Vlo lo vn DC 0.05
+Dh y hi DCL
+Dl lo y DCL
+Eo o 0 y 0 1
+Rout o out 100
+.ends
+.model DCL D(Is=1e-12 N=0.05)
+.model D1N4148 D(Is=2.52n Rs=0.568 N=1.752 Cjo=4p M=0.4 tt=20n)
+.model DESD D(Is=1e-14 N=1 Rs=50)
+
+R31 PA LP1_A 1.6k
+R32 LP1_A LP1_B 1.6k
+C31 LP1_A PB1 100n
+C32 LP1_B 0 100n
+RA3 LP1_FB 0 10k
+RB3 PB1 LP1_FB 1.5k
+R41 PB1 LP2_A 1.6k
+R42 LP2_A LP2_B 1.6k
+C41 LP2_A PB 100n
+C42 LP2_B 0 100n
+RA4 LP2_FB 0 10k
+RB41 PB RB4_1 10k
+RB42 RB4_1 RB4_2 1k
+RB43 RB4_2 RB4_3 1k
+RB44 RB4_3 LP2_FB 330
+CD3 P12V 0 100n
+CD4 N12V 0 100n
+XU2A LP1_B LP1_FB P12V N12V PB1 LM358M vos=0
+XU2B LP2_B LP2_FB P12V N12V PB LM358M vos=0
+VP12 P12V 0 DC 12
+VN12 N12V 0 DC -12
+VIN PA 0 DC 0 AC 1
+.control
+ac dec 200 1 20k
+meas ac ganho_banda find vm(pb) at=200
+let lim = ganho_banda/sqrt(2)
+meas ac corte_fall when vm(pb)=lim fall=1
+meas ac g10 find vm(pb) at=10
+meas ac g100 find vm(pb) at=100
+meas ac g2000 find vm(pb) at=2000
+meas ac g4000 find vm(pb) at=4000
+meas ac gmax max vm(pb)
+wrdata curva_passa_baixas.txt vdb(pb) vp(pb)
+.endc
+.end
