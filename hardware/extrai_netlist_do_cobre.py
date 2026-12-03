@@ -118,5 +118,6 @@ for k in pins:
     nets.setdefault(find(k), []).append(k)
 out = sorted(nets.values(), key=lambda v: (-len(v), v))
 json.dump({'nets': out, 'gnd_label': gnd, 'labels': {k: int(v) for k, v in lbl.items()}}, open('netlist_bruto.json', 'w'), indent=1)
+json.dump({k: [round(float(v[0]), 1), round(float(v[1]), 1)] for k, v in pins.items()}, open('ilhas_posicao_no_guia.json', 'w'), indent=0)
 for v in out:
     print(len(v), ' '.join(sorted(v)))

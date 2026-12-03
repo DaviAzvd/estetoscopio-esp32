@@ -1,0 +1,49 @@
+\documentclass[9pt,a4paper]{extarticle}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=1.0cm]{geometry}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{pdflscape}
+\usepackage[none]{hyphenat}
+\raggedright
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.05}
+\pagestyle{empty}
+\begin{document}
+\begin{landscape}
+\begin{center}
+\includegraphics[width=\linewidth,height=18.7cm,keepaspectratio]{figuras/esquematico.pdf}
+\end{center}
+\end{landscape}
+
+{\Large\textbf{Ausculta: diagrama completo da placa} \normalsize\hfill Grupo 2, EEE025 UFMG \textbar{} 3/12/2026 \textbar{} folha 2/2}
+
+\vspace{1pt}\hrule\vspace{2pt}
+\begin{center}
+\includegraphics[width=\linewidth,height=21.6cm,keepaspectratio]{figuras/placa.pdf}
+\end{center}
+\vspace{-8pt}
+{\footnotesize
+\begin{tabular}{@{}lp{5.6cm}l@{\hspace{8pt}}lp{3.6cm}l@{}}
+\toprule
+Valor & Peças & Cores & Valor & Peças & Marca \\
+\midrule
+330 $\Omega$ & RB24, RB44 & laranja, laranja, marrom & 100 nF & C11 a C42 (8), CD1 a CD6 & 104 \\
+1 k$\Omega$ & RB22, RB23, RB42, RB43, RS1 & marrom, preto, vermelho & 470 pF & CF1 & 471 \\
+1,5 k$\Omega$ & RB1, RB3 & marrom, verde, vermelho & 1 $\mu$F & C1, CREF1 & 105 \\
+1,6 k$\Omega$ & R31, R32, R41, R42 & marrom, azul, vermelho & 10 $\mu$F & COUT1 (eletrolítico) & $+$ no lado do RS1 \\
+2,2 k$\Omega$ & RBIAS1 & vermelho, vermelho, vermelho & 1N4148 & D1, D2 & 0,5 a 0,7 V direto \\
+5,1 k$\Omega$ & RG1 & verde, marrom, vermelho & fio & RV1 (3 furos), CG1 & continuidade \\
+10 k$\Omega$ & RA1 a RA4, RB21, RB41, R1, R2, R4 (opcional) & marrom, preto, laranja & 47 k$\Omega$ & RPOL1 & amarelo, violeta, laranja \\
+82 k$\Omega$ & R11, R12, R21, R22 & cinza, vermelho, laranja & 100 k$\Omega$ & R3, RF1 & marrom, preto, amarelo \\
+\bottomrule
+\end{tabular}
+
+\textbf{Como medir.} Resistências com a placa desligada e os CIs fora do soquete: o valor lido pode ser menor que o nominal (caminhos em paralelo), nunca maior que o nominal mais 5\,\%. Tensões com a ponta preta no TP9 ou TP10. Alimentação: +12 V no pino 8 e $-$12 V no pino 4 de cada CI; 3,3 V no pino 3 do J4. Continuidade que \emph{não} pode existir: 3V3 contra GND e IO4 contra GND no J4; pino 1 contra 2 e pino 5 contra 6 no J3.
+\textbf{Origem e teste.} As 172 ilhas receberam o nome da rede pela netlist extraída do cobre (o programa falha se alguma ficar sem nome ou se um jumper unir redes diferentes). Posição na orientação das fotos; o fio vermelho (JP4) e a solda no J3 vêm das fotos. Folha 1: cada peça e cada jumper do esquemático são conferidos contra a mesma netlist.}
+\end{document}
