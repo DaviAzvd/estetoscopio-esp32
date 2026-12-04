@@ -1,0 +1,55 @@
+* Passa-baixas (U2): entrada na rede PA, saida na rede PB
+* Gerado por simula_filtros.py. Rodar: ngspice -b <arquivo>
+
+.subckt LM358M inp inn vp vn out params: vos=0
+Rin inp inn 2Meg
+Ibp 0 inp 45n
+Ibn 0 inn 45n
+B1 0 y I = 40u*tanh((v(inp)-v(inn)+{vos})/50m)
+Ro y 0 125Meg
+Cc y 0 133p
+Vhi hi vp DC -1.5
+Vlo lo vn DC 0.05
+Dh y hi DCL
+Dl lo y DCL
+Eo o 0 y 0 1
+Rout o out 100
+.ends
+.model DCL D(Is=1e-12 N=0.05)
+.model D1N4148 D(Is=2.52n Rs=0.568 N=1.752 Cjo=4p M=0.4 tt=20n)
+.model DESD D(Is=1e-14 N=1 Rs=50)
+
+R31 PA LP1_A 1.6k
+R32 LP1_A LP1_B 1.6k
+C31 LP1_A PB1 100n
+C32 LP1_B 0 100n
+RA3 LP1_FB 0 10k
+RB3 PB1 LP1_FB 1.5k
+R41 PB1 LP2_A 1.6k
+R42 LP2_A LP2_B 1.6k
+C41 LP2_A PB 100n
+C42 LP2_B 0 100n
+RA4 LP2_FB 0 10k
+RB41 PB RB4_1 10k
+RB42 RB4_1 RB4_2 1k
+RB43 RB4_2 RB4_3 1k
+RB44 RB4_3 LP2_FB 330
+CD3 P12V 0 100n
+CD4 N12V 0 100n
+XU2A LP1_B LP1_FB P12V N12V PB1 LM358M vos=0
+XU2B LP2_B LP2_FB P12V N12V PB LM358M vos=0
+VP12 P12V 0 DC 12
+VN12 N12V 0 DC -12
+VIN PA 0 DC 0 AC 1
+.control
+set hcopydevtype=postscript
+set hcopypscolor=1
+set hcopypstxcolor=0
+set hcopywidth=1000
+set hcopyheight=620
+set hcopyfontsize=13
+ac dec 100 1 20k
+set units=degrees
+hardcopy 4_passa_baixas_fase_graus.ps vp(pb) title "Passa-baixas (U2): fase em graus" xlabel "frequencia (Hz)" ylabel "graus"
+.endc
+.end

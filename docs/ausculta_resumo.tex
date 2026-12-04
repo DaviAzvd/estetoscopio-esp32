@@ -17,7 +17,7 @@
 \renewcommand{\arraystretch}{1.08}
 \pagestyle{empty}
 \begin{document}
-{\LARGE\textbf{Ausculta: resumo do projeto}}\hfill{\small Estetoscópio digital, Grupo 2, EEE025 UFMG \textbar{} 3/12/2026 \textbar{} folha 1/3}
+{\LARGE\textbf{Ausculta: resumo do projeto}}\hfill{\small Estetoscópio digital, Grupo 2, EEE025 UFMG \textbar{} 3/12/2026 \textbar{} folha 1/5}
 
 \vspace{1pt}\hrule\vspace{5pt}
 \begin{minipage}[t]{0.385\textwidth}
@@ -50,7 +50,7 @@ Alimentação & J2 & $\pm$12 V para os três LM358 \\
 \vspace{3pt}
 \textbf{Como o esquemático foi obtido.} Da imagem do cobre da placa (172 ilhas, 52 redes), cruzada com os nomes e valores do guia de soldagem do grupo e com os 12 jumpers. A verificação de regras elétricas não achou erro de ligação.
 
-\textbf{Estado da placa montada (3/12/2026).} O ESP32-C3 funciona sozinho, mas para de responder quando encaixado na placa. Hipótese a medir: ponte de solda entre os pinos 1 (3,3 V) e 2 (GND) do J3, que não é usado. Nenhum som real foi registrado pelo aparelho até esta data.
+\textbf{Estado da placa montada (3/12/2026).} O ESP32-C3 funciona sozinho, mas para de responder quando encaixado na placa. Hipótese a medir: ponte de solda entre os pinos 1 (3,3 V) e 2 (GND) do J3, que não é usado. Em 26/11/2026 o circuito analógico foi visto respondendo no osciloscópio a um tom de 1000 Hz (folha 4). Nenhum som foi registrado pelo ESP e pelo aplicativo até esta data.
 \end{minipage}
 
 \vspace{6pt}
@@ -80,7 +80,7 @@ Tudo menos o ESP & 133 vezes & 19,4 e 971 Hz & -23,2 dB & -25,8 dB & -52,5 dB \\
 \item \textbf{Teste de ponta a ponta:} 60 gravações públicas de referência passaram pelo circuito simulado, pelo conversor de 12 bits e pelo aplicativo. Com pico de 5 mV no microfone, a frequência saiu a até 10\,\% da referência em 32 de 35 gravações de coração e 18 de 25 de pulmão, o mesmo resultado da cadeia ideal.
 \item \textbf{Conclusão: pelo projeto, o aparelho deve funcionar só com amplificação, filtros e ESP32-C3.}
 \end{itemize}
-\textbf{Pontos de atenção.} (1) O sinal satura acima de cerca de 13 mV pico a pico no microfone, porque o conversor do ESP mede até 2,5 V. (2) Com sinal forte demais e ao ligar a fonte, o pino IO4 sai da faixa de $-$0,3 a 3,6 V (simulado: $-$0,7 a 4,0 V); um resistor de 1 k$\Omega$ em série no fio do JP4 resolve. (3) O microfone é alimentado pelo 3,3 V do ESP sem filtro, e o ruído desse 3,3 V é amplificado cerca de 130 vezes. \textbf{Limites:} nada aqui foi medido na placa montada; o microfone real, o ruído real do ESP e os defeitos de montagem não entram na simulação.
+\textbf{Pontos de atenção.} (1) O sinal satura acima de cerca de 13 mV pico a pico no microfone, porque o conversor do ESP mede até 2,5 V. (2) Com sinal forte demais e ao ligar a fonte, o pino IO4 sai da faixa de $-$0,3 a 3,6 V (simulado: $-$0,7 a 4,0 V); um resistor de 1 k$\Omega$ em série no fio do JP4 resolve. (3) O microfone é alimentado pelo 3,3 V do ESP sem filtro, e o ruído desse 3,3 V é amplificado cerca de 130 vezes. \textbf{Limites:} fora a observação no osciloscópio da folha 4, nada aqui foi medido na placa montada; o microfone real, o ruído real do ESP e os defeitos de montagem não entram na simulação.
 
 \begin{landscape}
 \begin{center}
@@ -88,7 +88,7 @@ Tudo menos o ESP & 133 vezes & 19,4 e 971 Hz & -23,2 dB & -25,8 dB & -52,5 dB \\
 \end{center}
 \end{landscape}
 
-{\Large\textbf{Diagrama completo da placa}} \hfill {\small Grupo 2, EEE025 UFMG \textbar{} 3/12/2026 \textbar{} folha 3/3}
+{\Large\textbf{Diagrama completo da placa}} \hfill {\small Grupo 2, EEE025 UFMG \textbar{} 3/12/2026 \textbar{} folha 3/5}
 
 \vspace{1pt}\hrule\vspace{2pt}
 \begin{center}
@@ -112,4 +112,100 @@ Valor & Peças & Cores & Valor & Peças & Marca \\
 \end{tabular}
 
 \textbf{Como medir.} Resistências com a placa desligada e os CIs fora do soquete: o valor lido pode ser menor que o nominal, nunca maior que o nominal mais 5\,\%. Tensões com a ponta preta no TP9 ou TP10. Alimentação: +12 V no pino 8 e $-$12 V no pino 4 de cada CI; 3,3 V no pino 3 do J4. Continuidade que \emph{não} pode existir: 3V3 contra GND e IO4 contra GND no J4; pino 1 contra 2 e pino 5 contra 6 no J3. As 172 ilhas receberam o nome da rede pela netlist extraída do cobre; desenho fora de escala, na posição das fotos.}
+
+\newpage
+{\Large\textbf{Fotos do projeto}} \hfill {\small Grupo 2, EEE025 UFMG \textbar{} 3/12/2026 \textbar{} folha 4/5}
+
+\vspace{1pt}\hrule\vspace{5pt}
+{\footnotesize
+\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\centering
+\includegraphics[width=\linewidth]{figuras/fotos/08_layout_do_cobre.png}\\[1pt]
+\textbf{1.} Layout do cobre (arte usada para imprimir a placa). Preto = cobre.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\centering
+\includegraphics[width=\linewidth,height=5.6cm,keepaspectratio]{figuras/fotos/01_layout_impresso_e_bancada.jpg}\\[1pt]
+\textbf{2.} Na bancada: layout impresso, guia de soldagem no celular e placa em montagem.
+\end{minipage}
+
+\vspace{6pt}
+\begin{minipage}[t]{0.24\textwidth}\vspace{0pt}\centering
+\includegraphics[width=\linewidth,height=6.1cm,keepaspectratio]{figuras/fotos/07_video_placa_corroida.jpg}\\[1pt]
+\textbf{3.} Placa depois da corrosão (quadro do vídeo do grupo).
+\end{minipage}\hfill
+\begin{minipage}[t]{0.24\textwidth}\vspace{0pt}\centering
+\includegraphics[width=\linewidth,height=6.1cm,keepaspectratio]{figuras/fotos/02_placa_lado_da_solda.jpg}\\[1pt]
+\textbf{4.} Lado da solda, com os jumpers de fio.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.24\textwidth}\vspace{0pt}\centering
+\includegraphics[width=\linewidth,height=6.1cm,keepaspectratio]{figuras/fotos/04_placa_lado_dos_componentes.jpg}\\[1pt]
+\textbf{5.} Lado dos componentes, placa montada.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.24\textwidth}\vspace{0pt}\centering
+\includegraphics[width=\linewidth,height=6.1cm,keepaspectratio]{figuras/fotos/03_placa_com_esp32.jpg}\\[1pt]
+\textbf{6.} ESP32-C3 Super Mini sobre a posição dos seus conectores.
+\end{minipage}
+
+\vspace{8pt}
+\begin{minipage}[t]{0.24\textwidth}\vspace{0pt}\centering
+\includegraphics[width=\linewidth,height=6.6cm,keepaspectratio]{figuras/fotos/05_video_tom_de_1000Hz_na_campanula.jpg}\\[1pt]
+\textbf{7.} Teste de 26/11/2026: tom de 1000 Hz tocado no celular junto à campânula.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.24\textwidth}\vspace{0pt}\centering
+\includegraphics[width=\linewidth,height=6.6cm,keepaspectratio]{figuras/fotos/06_video_osciloscopio_senoide_1kHz.jpg}\\[1pt]
+\textbf{8.} No mesmo teste, o osciloscópio (Tektronix TDS 1001B) mostra uma senoide de 1,00 kHz com 7,8 V pico a pico.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\vspace{0pt}
+\normalsize\textbf{O que as fotos 7 e 8 mostram.} São quadros de um vídeo do grupo. Com um tom de 1000 Hz na campânula, o circuito analógico entregou uma senoide limpa na mesma frequência: é a única observação do circuito real neste resumo.
+
+\textbf{O que elas não mostram.} O vídeo não registra em que ponto do circuito a ponta do osciloscópio estava nem o volume do tom, então o ganho real não pode ser tirado dali. Se a medida for na saída dos filtros, 7,8 V pico a pico está acima do que o ESP32-C3 consegue medir (cerca de 1,7 V pico a pico em torno de 1,65 V): para o ESP, esse volume saturaria.
+
+\textbf{Origem das imagens.} Fotos e vídeo feitos pelo grupo, sem retoque. A foto 5 aparece na folha 1 com os blocos marcados.
+\end{minipage}}
+
+\newpage
+{\Large\textbf{Gráficos originais do ngspice}} \hfill {\small Grupo 2, EEE025 UFMG \textbar{} 3/12/2026 \textbar{} folha 5/5}
+
+\vspace{1pt}\hrule\vspace{4pt}
+{\footnotesize Os gráficos abaixo foram desenhados pelo próprio ngspice 42 (comando \texttt{hardcopy}), sem retoque: o programa \texttt{hardware/plota\_ngspice.py} só chama o simulador e converte a saída em imagem. Em \texttt{hardware/ngspice\_original/} está, ao lado de cada gráfico, o arquivo \texttt{.cir} exato que o gerou.
+
+\vspace{4pt}
+\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\centering
+\includegraphics[width=0.93\linewidth]{../hardware/ngspice_original/1_passa_altas_ganho_dB.png}\\[1pt]
+\textbf{A.} Passa-altas (U1), sozinho: ganho em dB.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\centering
+\includegraphics[width=0.93\linewidth]{../hardware/ngspice_original/3_passa_baixas_ganho_dB.png}\\[1pt]
+\textbf{B.} Passa-baixas (U2), sozinho: ganho em dB.
+\end{minipage}
+
+\vspace{5pt}
+\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\centering
+\includegraphics[width=0.93\linewidth]{../hardware/ngspice_original/2_passa_altas_fase_graus.png}\\[1pt]
+\textbf{C.} Passa-altas: fase em graus.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\centering
+\includegraphics[width=0.93\linewidth]{../hardware/ngspice_original/4_passa_baixas_fase_graus.png}\\[1pt]
+\textbf{D.} Passa-baixas: fase em graus.
+\end{minipage}
+
+\vspace{5pt}
+\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\centering
+\includegraphics[width=0.93\linewidth]{../hardware/ngspice_original/5_cadeia_ganho_dB.png}\\[1pt]
+\textbf{E.} Tudo menos o ESP (do microfone a AIN0): ganho em dB.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\centering
+\includegraphics[width=0.93\linewidth]{../hardware/ngspice_original/6_cadeia_no_tempo_10mVpp_200Hz.png}\\[1pt]
+\textbf{F.} Tudo menos o ESP, no tempo: 10 mV pico a pico, 200 Hz, no microfone. Curvas: AMP, PA, PB e AIN0.
+\end{minipage}
+
+\vspace{5pt}
+\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\centering
+\includegraphics[width=0.93\linewidth]{../hardware/ngspice_original/7_cadeia_no_tempo_1kHz.png}\\[1pt]
+\textbf{G.} Tudo menos o ESP, no tempo: 10 mV pico a pico, 1 kHz. Curvas: PB e AIN0.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}
+\normalsize\textbf{Leitura.} Em A e B a banda de passagem fica em +8,2 dB (ganho de 2,57) e a queda é de 80 dB por década, como se espera de filtros de 4\textsuperscript{a} ordem. Em E a banda fica em +42,5 dB (ganho de 133). Em F, AIN0 oscila em torno de 1,65 V, dentro da faixa do ESP. Em G, a 1 kHz, a amplitude já é menor: é o corte do passa-baixas.
+
+\textbf{Limite.} São simulações do projeto, com modelo simplificado do LM358; não são medidas da placa.
+\end{minipage}}
 \end{document}

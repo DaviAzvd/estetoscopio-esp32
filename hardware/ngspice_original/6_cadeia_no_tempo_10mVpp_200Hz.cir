@@ -1,0 +1,95 @@
+* Cadeia completa sem o ESP32-C3: entrada na rede MIC, saida na rede AIN0
+* Gerado por simula_filtros.py. Rodar: ngspice -b <arquivo>
+
+.subckt LM358M inp inn vp vn out params: vos=0
+Rin inp inn 2Meg
+Ibp 0 inp 45n
+Ibn 0 inn 45n
+B1 0 y I = 40u*tanh((v(inp)-v(inn)+{vos})/50m)
+Ro y 0 125Meg
+Cc y 0 133p
+Vhi hi vp DC -1.5
+Vlo lo vn DC 0.05
+Dh y hi DCL
+Dl lo y DCL
+Eo o 0 y 0 1
+Rout o out 100
+.ends
+.model DCL D(Is=1e-12 N=0.05)
+.model D1N4148 D(Is=2.52n Rs=0.568 N=1.752 Cjo=4p M=0.4 tt=20n)
+.model DESD D(Is=1e-14 N=1 Rs=50)
+
+RBIAS1 P3V3 MIC 2.2k
+C1 MIC U3_INP 1u
+R3 U3_INP 0 100k
+RF1 PRE U3_INN 100k
+CF1 PRE U3_INN 470p
+RG1 U3_INN RG_CG 5.1k
+RCG1 RG_CG 0 1m
+RRV1 U3B_INN AMP 1m
+R4 U3B_INN 0 10k
+CD5 P12V 0 100n
+CD6 N12V 0 100n
+C11 AMP HP1_A 100n
+C12 HP1_A HP1_B 100n
+R11 HP1_A PA1 82k
+R12 HP1_B 0 82k
+RA1 HP1_FB 0 10k
+RB1 PA1 HP1_FB 1.5k
+C21 PA1 HP2_A 100n
+C22 HP2_A HP2_B 100n
+R21 HP2_A PA 82k
+R22 HP2_B 0 82k
+RA2 HP2_FB 0 10k
+RB21 PA RB2_1 10k
+RB22 RB2_1 RB2_2 1k
+RB23 RB2_2 RB2_3 1k
+RB24 RB2_3 HP2_FB 330
+CD1 P12V 0 100n
+CD2 N12V 0 100n
+R31 PA LP1_A 1.6k
+R32 LP1_A LP1_B 1.6k
+C31 LP1_A PB1 100n
+C32 LP1_B 0 100n
+RA3 LP1_FB 0 10k
+RB3 PB1 LP1_FB 1.5k
+R41 PB1 LP2_A 1.6k
+R42 LP2_A LP2_B 1.6k
+C41 LP2_A PB 100n
+C42 LP2_B 0 100n
+RA4 LP2_FB 0 10k
+RB41 PB RB4_1 10k
+RB42 RB4_1 RB4_2 1k
+RB43 RB4_2 RB4_3 1k
+RB44 RB4_3 LP2_FB 330
+CD3 P12V 0 100n
+CD4 N12V 0 100n
+COUT1 COUT_RS PB 10u
+RS1 COUT_RS AIN0 1k
+RPOL1 AIN0 VREF 47k
+D1 AIN0 P3V3 D1N4148
+D2 0 AIN0 D1N4148
+R1 P3V3 VREF 10k
+R2 VREF 0 10k
+CREF1 VREF 0 1u
+XU3A U3_INP U3_INN P12V N12V PRE LM358M vos=0
+XU3B PRE U3B_INN P12V N12V AMP LM358M vos=0
+XU1A HP1_B HP1_FB P12V N12V PA1 LM358M vos=0
+XU1B HP2_B HP2_FB P12V N12V PA LM358M vos=0
+XU2A LP1_B LP1_FB P12V N12V PB1 LM358M vos=0
+XU2B LP2_B LP2_FB P12V N12V PB LM358M vos=0
+VP12 P12V 0 DC 12
+VN12 N12V 0 DC -12
+V3V3 P3V3 0 DC 3.3
+VIN MIC 0 DC 2 SIN(2 5m 200)
+.control
+set hcopydevtype=postscript
+set hcopypscolor=1
+set hcopypstxcolor=0
+set hcopywidth=1000
+set hcopyheight=620
+set hcopyfontsize=13
+tran 20u 0.53 0.5 20u
+hardcopy 6_cadeia_no_tempo_10mVpp_200Hz.ps v(amp) v(pa) v(pb) v(ain0) title "Tudo menos o ESP: 10 mV pico a pico, 200 Hz, no microfone" xlabel "tempo (s)" ylabel "V"
+.endc
+.end
