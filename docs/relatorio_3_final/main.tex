@@ -296,6 +296,17 @@ Cadeia completa & 133\,V/V & 19,4 e 971\,Hz & \(-52{,}5\)\,dB \\
 \fonte{Elaboração própria (ngspice 42).}
 \end{figure}
 
+\textbf{Aplicativo:} a Figura~\ref{fig:app} mostra o painel de visualização do aplicativo (\url{https://daviazvd.github.io/estetoscopio-esp32/}) ao reproduzir duas das gravações públicas de teste~[9][10]. Na de coração, cuja referência é de 90 batimentos por minuto, o painel indicou 90\,bpm e pico em 47\,Hz. Na de pulmão, com 38 respirações por minuto segundo as anotações da base, indicou 38 e pico em 128\,Hz. Em outra gravação de coração reproduzida (referência de 94\,bpm), o painel indicava 65\,bpm ao fim dos 11\,s. São gravações de terceiros, e não sons captados pelo aparelho.
+
+\begin{figure*}[t]
+\caption{Painel de visualização do aplicativo ao reproduzir gravações públicas de teste: coração (esquerda) e pulmão (direita). De cima para baixo: frequência de pico, espectrograma, forma de onda e frequência cardíaca ou respiratória.}
+\label{fig:app}
+\centering
+\includegraphics[height=10.5cm]{app_coracao.png}\hspace{0.6cm}
+\includegraphics[height=10.5cm]{app_pulmao.png}
+\fonte{Elaboração própria (capturas de tela do aplicativo).}
+\end{figure*}
+
 \textbf{Placa montada, circuito analógico:} no teste de 26/11/2026 (Figura~\ref{fig:teste}), o osciloscópio mostrou uma senoide de 1,00\,kHz com 7,8\,V de pico a pico. O ponto do circuito em que a ponta de prova estava e o volume do tom não foram registrados.
 
 \begin{figure}[H]
