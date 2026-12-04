@@ -17,7 +17,7 @@
 \renewcommand{\arraystretch}{1.08}
 \pagestyle{empty}
 \begin{document}
-{\LARGE\textbf{Ausculta: resumo do projeto}}\hfill{\small Estetoscópio digital, Grupo 2, EEE025 UFMG \textbar{} 3/12/2026 \textbar{} folha 1/5}
+{\LARGE\textbf{Ausculta: resumo do projeto}}\hfill{\small Estetoscópio digital, Grupo 2, EEE025 UFMG \textbar{} 3/12/2026 \textbar{} folha 1/4}
 
 \vspace{1pt}\hrule\vspace{5pt}
 \begin{minipage}[t]{0.385\textwidth}
@@ -54,15 +54,24 @@ Alimentação & J2 & $\pm$12 V para os três LM358 \\
 \end{minipage}
 
 \vspace{6pt}
-\textbf{Simulações no ngspice 42} (arquivos em \texttt{hardware/}: \texttt{sim\_passa\_altas.cir}, \texttt{sim\_passa\_baixas.cir}, \texttt{sim\_cadeia.cir}; cada um roda com \texttt{ngspice -b arquivo})
-
-\begin{center}
-\includegraphics[width=0.80\linewidth]{figuras/simulacoes.pdf}
-\end{center}
-\vspace{-8pt}
-{\footnotesize \textbf{Figura 2.} Resposta em frequência simulada. (a) Só o passa-altas, da rede AMP à rede PA. (b) Só o passa-baixas, da rede PA à rede PB. (c) Tudo menos o ESP32-C3, do microfone à rede AIN0. Círculos: pontos de $-$3 dB. Modelo do LM358 simplificado (100 dB, cerca de 1 MHz, 0,3 V/$\mu$s, saída limitada); microfone como fonte ideal.
+\textbf{Simulações no ngspice 42: gráficos originais do programa} (comando \texttt{hardcopy}, sem retoque; arquivos \texttt{.cir} em \texttt{hardware/ngspice\_original/})
 
 \vspace{3pt}
+\begin{minipage}[t]{0.325\textwidth}\vspace{0pt}\centering
+\includegraphics[width=\linewidth]{../hardware/ngspice_original/1_passa_altas_ganho_dB.png}\\[1pt]
+{\footnotesize \textbf{A.} Só o passa-altas (U1): ganho em dB.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.325\textwidth}\vspace{0pt}\centering
+\includegraphics[width=\linewidth]{../hardware/ngspice_original/3_passa_baixas_ganho_dB.png}\\[1pt]
+{\footnotesize \textbf{B.} Só o passa-baixas (U2): ganho em dB.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.325\textwidth}\vspace{0pt}\centering
+\includegraphics[width=\linewidth]{../hardware/ngspice_original/5_cadeia_ganho_dB.png}\\[1pt]
+{\footnotesize \textbf{C.} Tudo menos o ESP (microfone a AIN0): ganho em dB.}
+\end{minipage}
+
+\vspace{6pt}
+{\footnotesize
 \begin{tabular}{@{}lccccc@{}}
 \toprule
 Simulação & Ganho na banda & Corte a $-$3 dB & Em 10 Hz & Em 2 kHz & Em 4 kHz \\
@@ -73,14 +82,12 @@ Tudo menos o ESP & 133 vezes & 19,4 e 971 Hz & -23,2 dB & -25,8 dB & -52,5 dB \\
 \bottomrule
 \end{tabular}}
 
-\vspace{4pt}
-\textbf{O que as simulações mostram.}
-\begin{itemize}
-\item Os dois filtros cortam onde o projeto previa (19,4 Hz e 993 Hz) e a banda é plana. Com 10 mV pico a pico no microfone, chegam 1,33 V pico a pico ao ESP, em torno de 1,65 V, sem distorção.
-\item \textbf{Teste de ponta a ponta:} 60 gravações públicas de referência passaram pelo circuito simulado, pelo conversor de 12 bits e pelo aplicativo. Com pico de 5 mV no microfone, a frequência saiu a até 10\,\% da referência em 32 de 35 gravações de coração e 18 de 25 de pulmão, o mesmo resultado da cadeia ideal.
-\item \textbf{Conclusão: pelo projeto, o aparelho deve funcionar só com amplificação, filtros e ESP32-C3.}
-\end{itemize}
-\textbf{Pontos de atenção.} (1) O sinal satura acima de cerca de 13 mV pico a pico no microfone, porque o conversor do ESP mede até 2,5 V. (2) Com sinal forte demais e ao ligar a fonte, o pino IO4 sai da faixa de $-$0,3 a 3,6 V (simulado: $-$0,7 a 4,0 V); um resistor de 1 k$\Omega$ em série no fio do JP4 resolve. (3) O microfone é alimentado pelo 3,3 V do ESP sem filtro, e o ruído desse 3,3 V é amplificado cerca de 130 vezes. \textbf{Limites:} fora a observação no osciloscópio da folha 4, nada aqui foi medido na placa montada; o microfone real, o ruído real do ESP e os defeitos de montagem não entram na simulação.
+\vspace{5pt}
+\textbf{Resultado.} Os filtros cortam onde o projeto previa. Com 10 mV pico a pico no microfone chegam 1,33 V pico a pico ao ESP, em torno de 1,65 V. Em teste simulado de ponta a ponta com 60 gravações públicas, o aplicativo acertou a frequência (até 10\,\% da referência) em 32 de 35 gravações de coração e 18 de 25 de pulmão. \textbf{Pelo projeto, o aparelho deve funcionar só com amplificação, filtros e ESP32-C3.}
+
+\textbf{Pontos de atenção.} (1) O sinal satura acima de cerca de 13 mV pico a pico no microfone. (2) Com sinal forte demais o pino IO4 sai da faixa permitida; 1 k$\Omega$ em série no fio do JP4 resolve. (3) O 3,3 V do ESP alimenta o microfone sem filtro.
+
+\textbf{Limites.} Fora a observação no osciloscópio (folha 4), nada aqui foi medido na placa montada; o modelo do LM358 é simplificado e o microfone é uma fonte ideal.
 
 \begin{landscape}
 \begin{center}
@@ -88,7 +95,7 @@ Tudo menos o ESP & 133 vezes & 19,4 e 971 Hz & -23,2 dB & -25,8 dB & -52,5 dB \\
 \end{center}
 \end{landscape}
 
-{\Large\textbf{Diagrama completo da placa}} \hfill {\small Grupo 2, EEE025 UFMG \textbar{} 3/12/2026 \textbar{} folha 3/5}
+{\Large\textbf{Diagrama completo da placa}} \hfill {\small Grupo 2, EEE025 UFMG \textbar{} 3/12/2026 \textbar{} folha 3/4}
 
 \vspace{1pt}\hrule\vspace{2pt}
 \begin{center}
@@ -114,7 +121,7 @@ Valor & Peças & Cores & Valor & Peças & Marca \\
 \textbf{Como medir.} Resistências com a placa desligada e os CIs fora do soquete: o valor lido pode ser menor que o nominal, nunca maior que o nominal mais 5\,\%. Tensões com a ponta preta no TP9 ou TP10. Alimentação: +12 V no pino 8 e $-$12 V no pino 4 de cada CI; 3,3 V no pino 3 do J4. Continuidade que \emph{não} pode existir: 3V3 contra GND e IO4 contra GND no J4; pino 1 contra 2 e pino 5 contra 6 no J3. As 172 ilhas receberam o nome da rede pela netlist extraída do cobre; desenho fora de escala, na posição das fotos.}
 
 \newpage
-{\Large\textbf{Fotos do projeto}} \hfill {\small Grupo 2, EEE025 UFMG \textbar{} 3/12/2026 \textbar{} folha 4/5}
+{\Large\textbf{Fotos do projeto}} \hfill {\small Grupo 2, EEE025 UFMG \textbar{} 3/12/2026 \textbar{} folha 4/4}
 
 \vspace{1pt}\hrule\vspace{5pt}
 {\footnotesize
@@ -162,50 +169,4 @@ Valor & Peças & Cores & Valor & Peças & Marca \\
 \textbf{Origem das imagens.} Fotos e vídeo feitos pelo grupo, sem retoque. A foto 5 aparece na folha 1 com os blocos marcados.
 \end{minipage}}
 
-\newpage
-{\Large\textbf{Gráficos originais do ngspice}} \hfill {\small Grupo 2, EEE025 UFMG \textbar{} 3/12/2026 \textbar{} folha 5/5}
-
-\vspace{1pt}\hrule\vspace{4pt}
-{\footnotesize Os gráficos abaixo foram desenhados pelo próprio ngspice 42 (comando \texttt{hardcopy}), sem retoque: o programa \texttt{hardware/plota\_ngspice.py} só chama o simulador e converte a saída em imagem. Em \texttt{hardware/ngspice\_original/} está, ao lado de cada gráfico, o arquivo \texttt{.cir} exato que o gerou.
-
-\vspace{4pt}
-\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\centering
-\includegraphics[width=0.93\linewidth]{../hardware/ngspice_original/1_passa_altas_ganho_dB.png}\\[1pt]
-\textbf{A.} Passa-altas (U1), sozinho: ganho em dB.
-\end{minipage}\hfill
-\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\centering
-\includegraphics[width=0.93\linewidth]{../hardware/ngspice_original/3_passa_baixas_ganho_dB.png}\\[1pt]
-\textbf{B.} Passa-baixas (U2), sozinho: ganho em dB.
-\end{minipage}
-
-\vspace{5pt}
-\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\centering
-\includegraphics[width=0.93\linewidth]{../hardware/ngspice_original/2_passa_altas_fase_graus.png}\\[1pt]
-\textbf{C.} Passa-altas: fase em graus.
-\end{minipage}\hfill
-\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\centering
-\includegraphics[width=0.93\linewidth]{../hardware/ngspice_original/4_passa_baixas_fase_graus.png}\\[1pt]
-\textbf{D.} Passa-baixas: fase em graus.
-\end{minipage}
-
-\vspace{5pt}
-\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\centering
-\includegraphics[width=0.93\linewidth]{../hardware/ngspice_original/5_cadeia_ganho_dB.png}\\[1pt]
-\textbf{E.} Tudo menos o ESP (do microfone a AIN0): ganho em dB.
-\end{minipage}\hfill
-\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\centering
-\includegraphics[width=0.93\linewidth]{../hardware/ngspice_original/6_cadeia_no_tempo_10mVpp_200Hz.png}\\[1pt]
-\textbf{F.} Tudo menos o ESP, no tempo: 10 mV pico a pico, 200 Hz, no microfone. Curvas: AMP, PA, PB e AIN0.
-\end{minipage}
-
-\vspace{5pt}
-\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\centering
-\includegraphics[width=0.93\linewidth]{../hardware/ngspice_original/7_cadeia_no_tempo_1kHz.png}\\[1pt]
-\textbf{G.} Tudo menos o ESP, no tempo: 10 mV pico a pico, 1 kHz. Curvas: PB e AIN0.
-\end{minipage}\hfill
-\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}
-\normalsize\textbf{Leitura.} Em A e B a banda de passagem fica em +8,2 dB (ganho de 2,57) e a queda é de 80 dB por década, como se espera de filtros de 4\textsuperscript{a} ordem. Em E a banda fica em +42,5 dB (ganho de 133). Em F, AIN0 oscila em torno de 1,65 V, dentro da faixa do ESP. Em G, a 1 kHz, a amplitude já é menor: é o corte do passa-baixas.
-
-\textbf{Limite.} São simulações do projeto, com modelo simplificado do LM358; não são medidas da placa.
-\end{minipage}}
 \end{document}

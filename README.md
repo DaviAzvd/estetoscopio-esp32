@@ -4,7 +4,7 @@ Estetoscópio digital experimental. O som do microfone é amplificado e filtrado
 
 **Aplicativo:** https://daviazvd.github.io/estetoscopio-esp32/
 
-**Resumo do projeto em 5 folhas (foto com os blocos, simulações, esquemático, diagrama da placa, fotos da construção e gráficos originais do ngspice):** [docs/ausculta_resumo.pdf](docs/ausculta_resumo.pdf)
+**Resumo do projeto em 4 folhas (blocos e gráficos originais do ngspice, esquemático, diagrama da placa, fotos da construção):** [docs/ausculta_resumo.pdf](docs/ausculta_resumo.pdf)
 
 **Esquemático, netlist extraída do cobre, verificação e simulações (6 páginas):** [docs/ausculta_esquematico_e_verificacao.pdf](docs/ausculta_esquematico_e_verificacao.pdf)
 
@@ -62,7 +62,7 @@ A linha "Conversor" do aplicativo deve mostrar "ADC interno do ESP32-C3, 4.000 a
 | `index.html`, `estilo.css`, `app.js` | O aplicativo. Todo o processamento está em `app.js`, comentado seção por seção. |
 | `firmware/esp32c3_ausculta/` | Firmware (Arduino). Instruções de gravação e ligação no cabeçalho do arquivo. |
 | `hardware/` | Netlist extraída do cobre, esquemático (desenho, KiCad e SPICE), simulações no ngspice e os programas que geram tudo. |
-| `docs/` | Resumo em 5 folhas, fotos do projeto, relatório de verificação, pinagem e testes, fontes LaTeX. |
+| `docs/` | Resumo em 4 folhas, fotos do projeto, relatório de verificação, pinagem e testes, fontes LaTeX. |
 | `testes/` | Testes do aplicativo, teste de ponta a ponta com o circuito simulado, lista das gravações com SHA-256 e origem dos dados. |
 | `historico/` | Documentos e testes de uma versão anterior, que usava um conversor externo. Não descrevem o aparelho atual. |
 

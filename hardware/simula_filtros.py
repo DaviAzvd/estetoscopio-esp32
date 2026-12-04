@@ -2,7 +2,7 @@
   sim_passa_altas.cir   : só o bloco do U1 (entrada AMP, saída PA)
   sim_passa_baixas.cir  : só o bloco do U2 (entrada PA, saída PB)
   sim_cadeia.cir        : tudo menos o ESP32-C3 (entrada MIC, saída AIN0)
-Gera os arquivos, roda o ngspice, grava resultados_filtros.json e a figura simulacoes.png.
+Gera os arquivos, roda o ngspice, grava resultados_filtros.json. Os gráficos são os do próprio ngspice (plota_ngspice.py).
 As ligações vêm da netlist extraída do cobre; os valores, do guia de soldagem."""
 import json, os, subprocess, tempfile
 import numpy as np
@@ -61,4 +61,3 @@ for nome, c in CASOS.items():
     curvas[nome] = (a[:, 0], a[:, 1] - 20 * np.log10(g), np.degrees(a[:, 3]))
 json.dump(res, open('resultados_filtros.json', 'w'), indent=1, ensure_ascii=False)
 print(json.dumps(res, indent=1, ensure_ascii=False))
-np.savez('curvas_filtros.npz', **{f'{k}_{n}': v for k, c in curvas.items() for n, v in zip(('f', 'db', 'fase'), c)})
