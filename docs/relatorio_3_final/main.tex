@@ -77,6 +77,8 @@
 \newcommand{\pmV}[1]{\(\pm\)#1\,V}
 \newcommand{\negrito}[1]{\textbf{#1}}
 
+% Trechos que o grupo ainda vai completar ou corrigir (em vermelho)
+\newcommand{\completar}[1]{{\color{red}#1}}
 \sloppy
 \raggedbottom
 \emergencystretch=1.5em
@@ -92,7 +94,7 @@
 }]
 \thispagestyle{fancy}
 
-\noindent\textbf{Resumo:} Este trabalho apresenta o desenvolvimento de um estetoscópio digital para captação, filtragem e transmissão sem fio de sons cardíacos (20\,Hz a 150\,Hz) e pulmonares (100\,Hz a 1000\,Hz), e registra todo o processo, inclusive o que não funcionou. O sinal de um microfone de eletreto passa por amplificação (20,6\,V/V), por filtros ativos passa-altas e passa-baixas Butterworth de 4ª ordem (Sallen-Key) e por um deslocamento de nível para 1,65\,V. O projeto previa um conversor A/D externo ligado a um ESP32-C3 Super Mini, que envia as amostras por Bluetooth a um aplicativo. Os filtros, medidos em protoboard, tiveram ganho de 2,53\,V/V, a menos de 4\,\% do calculado, e cortes dentro dos intervalos previstos. As simulações no LTspice e no ngspice confirmaram o projeto: ganho total de 133\,V/V e banda de 19,4\,Hz a 971\,Hz. Na placa, o circuito analógico respondeu a um tom de 1000\,Hz no osciloscópio, mas a montagem apresentou curtos entre trilhas. Depois das correções, as trilhas do conversor externo continuaram em curto; o firmware foi reescrito para usar só o conversor interno do ESP32-C3, e ainda assim o módulo deixava de responder quando encaixado na placa. Como cada retrabalho passou a danificar as trilhas e não havia tempo hábil para remontar o circuito, o conjunto completo não chegou a registrar som.
+\noindent\textbf{Resumo:} Este trabalho apresenta o desenvolvimento de um estetoscópio digital para captação, filtragem e transmissão sem fio de sons cardíacos (20\,Hz a 150\,Hz) e pulmonares (100\,Hz a 1000\,Hz), e registra todo o processo, inclusive o que não funcionou. O sinal de um microfone de eletreto passa por amplificação (20,6\,V/V), por filtros ativos passa-altas e passa-baixas Butterworth de 4ª ordem (Sallen-Key) e por um deslocamento de nível para 1,65\,V. O projeto previa um conversor A/D externo ligado a um ESP32-C3 Super Mini, que envia as amostras por Bluetooth a um aplicativo. Os filtros, medidos em protoboard, tiveram ganho de 2,53\,V/V, a menos de 4\,\% do calculado, e cortes dentro dos intervalos previstos. As simulações no LTspice e no ngspice confirmaram o projeto: ganho total de 133\,V/V e banda de 19,4\,Hz a 971\,Hz. \completar{A completar: como o esquemático e a placa foram desenhados e confeccionados.} Na placa, o circuito analógico respondeu a um tom de 1000\,Hz no osciloscópio, mas a montagem apresentou curtos entre trilhas. Depois das correções, as trilhas do conversor externo continuaram em curto; o firmware foi reescrito para usar só o conversor interno do ESP32-C3, e ainda assim o módulo deixava de responder quando encaixado na placa. Como cada retrabalho passou a danificar as trilhas e não havia tempo hábil para remontar o circuito, o conjunto completo não chegou a registrar som.
 
 \vspace{10pt}
 \noindent\textbf{Palavras-chave:} Estetoscópio digital, sons cardíacos, sons pulmonares, filtros Sallen-Key, ADS1015, ESP32-C3.
@@ -120,7 +122,15 @@ Este é o terceiro relatório do grupo: o primeiro tratou da caracterização de
 
 \section{Materiais e métodos}
 
-O aparelho tem seis blocos: captação, amplificação, passa-altas, passa-baixas, condicionamento de nível e conversão com transmissão sem fio. O esquemático completo e os demais arquivos do projeto estão em~[8].
+O aparelho tem seis blocos: captação, amplificação, passa-altas, passa-baixas, condicionamento de nível e conversão com transmissão sem fio. A Figura~\ref{fig:esquematico} mostra o circuito simulado no ngspice; os arquivos do projeto estão em~[8]. \completar{A completar: como o esquemático da placa foi desenhado (programa usado, quem desenhou, quando).}
+
+\begin{figure*}[t]
+\caption{Esquemático do circuito simulado no ngspice, do microfone ao ESP32-C3, desenhado a partir da mesma lista de ligações da simulação. Junto aos pontos de teste (TP) estão a tensão contínua e a tensão alternada de pico a pico obtidas na simulação com 10\,mV de pico a pico em 200\,Hz no microfone. JP1 a JP12 são os jumpers da placa.}
+\label{fig:esquematico}
+\centering
+\includegraphics[width=\textwidth]{esquematico_simulado.png}
+\fonte{Elaboração própria.}
+\end{figure*}
 
 \subsection{1. Captação e Amplificação}
 
@@ -179,7 +189,7 @@ O firmware do ESP32-C3 (ambiente Arduino, biblioteca NimBLE) teve duas versões.
 
 \subsection{5. Construção da Placa}
 
-O circuito foi montado em placa de face simples, a partir do layout do cobre desenhado pelo grupo (Figura~\ref{fig:construcao}). O layout prevê 12 pontes de fio, soldadas pelo lado do cobre. Os três LM358 ficam em soquetes, e o ESP32-C3 é encaixado em duas barras de pinos.
+\completar{A completar: descrição da confecção da placa. Rascunho: o circuito foi montado em placa de face simples, a partir do layout do cobre desenhado pelo grupo (Figura~\ref{fig:construcao}). O layout prevê 12 pontes de fio, soldadas pelo lado do cobre. Os três LM358 ficam em soquetes, e o ESP32-C3 é encaixado em duas barras de pinos. Falta informar: programa usado no layout, onde e como a placa foi confeccionada, datas e quem soldou.}
 
 \begin{figure*}[t]
 \caption{Construção da placa: layout do cobre (preto = cobre), layout impresso na bancada, placa após a corrosão, lado da solda com os jumpers, lado dos componentes e placa com o ESP32-C3 Super Mini.}
@@ -299,7 +309,7 @@ Cadeia completa & 133\,V/V & 19,4 e 971\,Hz & \(-52{,}5\)\,dB \\
 
 \textbf{Placa montada, integração:}
 \begin{enumerate}
- \item Foram encontrados curtos entre trilhas e ilhas vizinhas, corrigidos um a um com retrabalho de solda e com fios. Ao final, o grupo havia soldado nove jumpers de fio na placa.
+ \item Foram encontrados curtos entre trilhas e ilhas vizinhas, corrigidos um a um com retrabalho de solda e com fios. \completar{A completar: quantos jumpers e fios de correção foram soldados (rascunho: nove) e em que pontos.}
  \item Com o conversor externo, o conjunto não funcionou: as trilhas do conector do conversor estavam em curto, e a solda entre elas não pôde ser removida sem danificar o cobre.
  \item O conversor externo foi dispensado: o firmware foi reescrito para o conversor interno do ESP32-C3, e a ligação do sinal ao pino IO4 foi refeita para contornar o conector.
  \item Em 03/12/2026, o ESP32-C3 funcionava sozinho, ligado ao computador, mas deixava de responder quando encaixado na placa, em três tentativas.
