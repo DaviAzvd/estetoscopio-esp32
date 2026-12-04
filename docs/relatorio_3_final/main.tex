@@ -1,0 +1,554 @@
+% =====================================================================================
+% RELATÓRIO FINAL -- ESTETOSCÓPIO DIGITAL
+% EEE 025 Instrumentação Biomédica (UFMG) -- Grupo 2
+%
+% Mesma formatação dos relatórios 1 (AmpOps) e 2 (Filtros):
+% A4, margens laterais de 2 cm, cabeçalho centralizado em todas as páginas,
+% título em 14 pt, autores em 12 pt, corpo em Times 10 pt em duas colunas
+% (separação de 1 cm), legendas acima de figuras e tabelas e "Fonte" abaixo em 8 pt.
+%
+% Overleaf: Novo projeto > Enviar projeto > selecionar o .zip. Compilador: pdfLaTeX.
+%
+% Relatório 3 (final do projeto), 03/12/2026.
+% =====================================================================================
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{mathptmx} % Times no texto e nas fórmulas
+\usepackage[scaled=0.92]{helvet} % Arial/Helvetica para as linhas "Fonte:"
+\usepackage[a4paper,left=2cm,right=2cm,top=3.7cm,bottom=2.5cm,
+ headheight=50pt,headsep=14pt]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figuras/}}
+
+% Aviso de versão preliminar: trocar para \rascunhofalse na versão final
+\newif\ifrascunho
+\rascunhofalse
+
+% ----------------------------- Página e cabeçalho -----------------------------------
+\setlength{\columnsep}{1cm}
+\setlength{\parindent}{0.5cm}
+\setlength{\parskip}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[C]{\parbox{\textwidth}{\centering
+ {\fontsize{11}{13}\selectfont EEE 025 Instrumentação Biomédica -- Turma TTA -- Prof. Renan Fernandes Kozan}\\
+ {\fontsize{11}{13}\selectfont Universidade Federal de Minas Gerais -- UFMG -- Escola de Engenharia -- Curso de Graduação em Engenharia de Controle e Automação, Belo Horizonte -- 03/12/2026}\ifrascunho\\
+ {\fontsize{9}{11}\selectfont\color{red}\bfseries VERSÃO PRELIMINAR -- INCOMPLETA -- FALTA CONFERIR}\fi}}
+
+% ----------------------------- Títulos de seção --------------------------------------
+\titleformat{\section}{\normalfont\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{12pt}{10pt}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\itshape}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\setcounter{secnumdepth}{0}
+
+% ----------------------------- Legendas ----------------------------------------------
+\captionsetup{font=normalsize,labelfont=normalfont,labelsep=colon,
+ justification=raggedright,singlelinecheck=false,skip=6pt}
+\captionsetup[figure]{name=Figura,position=top}
+\captionsetup[table]{name=Tabela,position=top}
+\newcommand{\fonte}[1]{\par\vspace{2pt}{\raggedright\sffamily\fontsize{8}{9.5}\selectfont Fonte: #1\par}}
+
+% ----------------------------- Listas -------------------------------------------------
+\setlist[itemize]{leftmargin=1.2cm,itemsep=1pt,topsep=4pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=0.6cm,itemsep=1pt,topsep=4pt,parsep=0pt}
+
+% ----------------------------- Atalhos ------------------------------------------------
+\newcommand{\ohm}{\(\Omega\)}
+\newcommand{\kohm}{k\(\Omega\)}
+\newcommand{\uF}{\(\mu\)F}
+\newcommand{\grau}{\(^{\circ}\)}
+\newcommand{\pmV}[1]{\(\pm\)#1\,V}
+\newcommand{\negrito}[1]{\textbf{#1}}
+% Campo a preencher pelo grupo (aparece em vermelho no PDF):
+\newcommand{\preencher}[1]{\textcolor{red}{\textbf{[PREENCHER: #1]}}}
+% Trecho já escrito que o grupo ainda precisa conferir (aparece em laranja no PDF):
+\definecolor{laranja}{RGB}{200,90,0}
+\newcommand{\conferir}[1]{\textcolor{laranja}{\textbf{[CONFERIR: #1]}}}
+
+
+\sloppy
+\raggedbottom
+\emergencystretch=1.5em
+
+\begin{document}
+
+% ====================================== TÍTULO ========================================
+\twocolumn[{%
+\centering
+{\fontsize{14}{17}\selectfont\bfseries ESTETOSCÓPIO DIGITAL MICROCONTROLADO PARA AUSCULTA CARDÍACA E PULMONAR COM TRANSMISSÃO SEM FIO\par}
+\vspace{14pt}
+{\fontsize{12}{14.5}\selectfont Bruno Palhari Santos -- 2024027231, Davi Braga Padilha Azevedo -- 2023061746, Felipe Henrique Ferraz -- 2021070780, Pamela Huacca Arce -- 2026551280, Vitória Maria Guerreiro Marçal -- 2022098980, Vitória de Paula Braga -- 2021086512\par}
+\vspace{10pt}
+\ifrascunho
+{\color{red}\fbox{\parbox{0.92\textwidth}{\centering\small\textbf{VERSÃO PRELIMINAR -- RELATÓRIO INCOMPLETO.} Falta o grupo conferir os trechos marcados com \textbf{[CONFERIR]} e escrever os marcados com \textbf{[PREENCHER]}. A lista completa está na seção ``Pendências desta versão'', no fim do texto. Retirar este aviso na versão final.}}\par}
+\vspace{10pt}
+\fi
+}]
+\thispagestyle{fancy}
+
+% ====================================== RESUMO ========================================
+\noindent\textbf{Resumo:} Este trabalho apresenta o desenvolvimento de um estetoscópio digital microcontrolado voltado à captação, filtragem e transmissão sem fio de sons cardíacos (20\,Hz a 150\,Hz) e pulmonares (100\,Hz a 1000\,Hz), e registra todo o processo, inclusive o que não funcionou. O sistema utiliza uma campânula acoplada a um microfone de eletreto WM-61A, cujo sinal passa por um estágio de amplificação (20,6\,V/V), por filtros ativos passa-altas e passa-baixas Butterworth de 4ª ordem em topologia Sallen-Key e por um deslocamento de nível DC para 1,65\,V. O projeto previa um conversor A/D externo da família ADS1x15 ligado a um ESP32-C3 Super Mini, que envia as amostras por Bluetooth Low Energy (BLE) ou USB a um aplicativo web, responsável pela filtragem digital, pelo espectrograma e pela estimativa das frequências cardíaca e respiratória. Na caracterização dos filtros em protoboard, as frequências de corte calculadas com os valores reais dos componentes foram de 18,7\,Hz e 1030\,Hz, e o ganho medido na banda foi de 2,53\,V/V, a menos de 4\,\% do calculado. As simulações do circuito completo confirmaram o projeto: ganho total de 133\,V/V e banda de 19,4\,Hz a 971\,Hz. Em teste simulado de ponta a ponta com 60 gravações públicas, o aplicativo estimou a frequência com erro de até 10\,\% em 32 de 35 gravações de coração e em 18 de 25 de pulmão. Na placa de face simples, o circuito analógico respondeu a um tom de 1000\,Hz no osciloscópio, mas a montagem apresentou curtos entre trilhas. Depois das correções, as trilhas do conector do conversor externo continuaram em curto; o firmware foi então reescrito para usar apenas o conversor interno do ESP32-C3 (12 bits, 4000 amostras por segundo), e ainda assim o módulo deixava de responder quando encaixado na placa. Como cada retrabalho passou a danificar as trilhas e não havia tempo hábil para remontar o circuito, o conjunto completo não chegou a registrar som. O modelo teórico foi validado por medição dos filtros e por simulação; a falha ocorreu na placa montada, e os erros são discutidos.
+
+\vspace{10pt}
+\noindent\textbf{Palavras-chave:} Estetoscópio digital, sons cardíacos, sons pulmonares, filtros Sallen-Key, ADS1015, ESP32-C3, Bluetooth Low Energy.
+
+% ==================================== INTRODUÇÃO ======================================
+\section{Introdução}
+
+A auscultação de sons corporais é uma técnica clínica fundamental para diagnosticar patologias cardíacas e respiratórias. Contudo, devido à baixa amplitude dos sinais acústicos gerados pelos órgãos internos, o uso adequado do estetoscópio mecânico convencional requer elevada prática e experiência do profissional de saúde. Nesse cenário, o desenvolvimento de estetoscópios digitais possibilita amplificar e filtrar seletivamente os sinais biológicos, facilitando a identificação de eventuais distúrbios~[1].
+
+Clinicamente, os sons cardíacos concentram-se entre 20\,Hz e 150\,Hz, enquanto os sons pulmonares abrangem de 100\,Hz a 1000\,Hz. Para condicionar esses sinais antes da digitalização, filtros ativos são essenciais para rejeitar ruídos fora da banda, reduzir o efeito de \textit{aliasing} e fornecer ganho sem carregamento entre estágios. A aproximação Butterworth destaca-se pela banda de passagem plana, enquanto a topologia Sallen-Key (KRC) viabiliza células de 2ª ordem estáveis com poucos componentes~[2][3].
+
+Neste contexto, este trabalho apresenta o projeto, a montagem em placa e a avaliação de um estetoscópio digital para captação, filtragem e transmissão sem fio de sons cardíacos e pulmonares. O sistema integra uma campânula com microfone WM-61A, um estágio de amplificação, filtros ativos passa-altas (20\,Hz) e passa-baixas (1\,kHz) Butterworth de 4ª ordem em topologia Sallen-Key, condicionamento de nível DC e um microcontrolador ESP32-C3 Super Mini, que transmite o sinal digitalizado por Bluetooth Low Energy (BLE). A digitalização foi projetada para um conversor A/D externo e, depois dos problemas na placa, passou para o conversor interno do microcontrolador. A filtragem digital por modo, a visualização e a estimativa das frequências cardíaca e respiratória são realizadas em um aplicativo web. Este é o terceiro relatório do grupo: o primeiro tratou da caracterização de amplificadores operacionais e o segundo, do projeto e da medição dos filtros usados aqui. O relatório registra também o que não funcionou, as tentativas de correção e os erros cometidos ao longo do projeto.
+
+% ===================================== OBJETIVOS ======================================
+\section{Objetivos}
+
+\noindent\textbf{Objetivo Geral:} Projetar, montar em placa e avaliar um estetoscópio digital para captação, filtragem, digitalização e transmissão sem fio de sons cardíacos (20\,Hz a 150\,Hz) e pulmonares (100\,Hz a 1000\,Hz).
+
+\vspace{8pt}
+\noindent\textbf{Objetivos Específicos:}
+\begin{itemize}
+ \item Projetar, montar e caracterizar experimentalmente os filtros ativos passa-altas (20\,Hz) e passa-baixas (1\,kHz) Butterworth de 4ª ordem (Sallen-Key), comparando medições e simulações com os valores nominais e reais dos componentes.
+ \item Implementar a captação acústica (campânula e microfone WM-61A), a amplificação e o condicionamento de nível DC para a faixa de entrada do conversor.
+ \item Integrar o circuito completo em uma placa de face simples com o microcontrolador ESP32-C3 Super Mini.
+ \item Transmitir as amostras via BLE e realizar o processamento digital em um aplicativo: filtragem por modo, reprodução, visualização e estimativa das frequências cardíaca e respiratória.
+ \item Verificar o projeto por simulação e avaliar o sistema com gravações reais de sons cardíacos e pulmonares e com o aparelho montado.
+\end{itemize}
+
+% ================================ MATERIAIS E MÉTODOS =================================
+\section{Materiais e métodos}
+
+A arquitetura do estetoscópio digital foi dividida em seis blocos funcionais: captação acústica, amplificação, filtragem passa-altas, filtragem passa-baixas, condicionamento de nível DC e conversão analógico-digital com transmissão sem fio, conforme o esquemático da Figura~\ref{fig:esquematico}. O processamento digital é feito no aplicativo.
+
+\begin{figure*}[t]
+\caption{Esquemático completo da placa do estetoscópio digital, do microfone ao ESP32-C3 Super Mini. Em verde, os 12 jumpers previstos no layout da placa de face simples.}
+\label{fig:esquematico}
+\centering
+\includegraphics[width=0.96\textwidth]{esquematico.png}
+\fonte{Elaboração própria, a partir do layout do cobre da placa [8].}
+\end{figure*}
+
+\subsection{1. Captação Acústica}
+
+O som captado no tórax por uma campânula de estetoscópio é convertido em sinal elétrico por um microfone de eletreto omnidirecional modelo WM-61A, conectado à placa pelo borne J1. O transdutor opera com tensão padrão de 2\,V (máxima de 10\,V), resposta de 20\,Hz a 20\,kHz e sensibilidade de \(-35 \pm 4\)\,dB (0\,dB = 1\,V/Pa), sendo polarizado a partir da linha de 3,3\,V do ESP32-C3 por um resistor de carga \(R_{\text{BIAS1}} = 2{,}2\)\,\kohm~[4].
+
+\subsection{2. Amplificação}
+
+O sinal do microfone é acoplado por \(C_1 = 1\)\,\uF{} (sem polaridade) e \(R_3 = 100\)\,\kohm{} à entrada de um amplificador não inversor (primeira metade do LM358 U3), cujo ganho é dado pela Equação~(\ref{eq:gpre}):
+\begin{equation}
+G = 1 + \frac{R_{F1}}{R_{G1}} = 1 + \frac{100\ \text{k}\Omega}{5{,}1\ \text{k}\Omega} = 20{,}6\ \text{V/V}
+\label{eq:gpre}
+\end{equation}
+
+O capacitor \(C_{F1} = 470\)\,pF em paralelo com \(R_{F1}\) limita a banda desse estágio em \(1/(2\pi R_{F1} C_{F1}) \approx 3{,}4\)\,kHz. A segunda metade do U3 foi prevista como estágio de ganho ajustável por trimpot (RV1); no guia de soldagem, o trimpot foi substituído por uma ponte de fio, de modo que esse estágio opera como seguidor de tensão e o ganho do bloco fica fixo em 20,6\,V/V. O capacitor eletrolítico \(C_{G1}\) também foi substituído por fio, e o nível DC resultante é bloqueado pelo primeiro capacitor do passa-altas.
+
+\subsection{3. Projeto dos Filtros Ativos -- Topologia Sallen-Key}
+
+Para abranger as faixas clínicas dos sons cardíacos e pulmonares e rejeitar ruídos fora da banda, projetou-se um estágio passa-faixa pela associação em cascata de um filtro passa-altas (U1) e um filtro passa-baixas (U2) ativos, com amplificadores operacionais LM358 alimentados por fonte simétrica de \pmV{12}. O gabarito de projeto é apresentado na Tabela~\ref{tab:gabarito}.
+
+\begin{table}[H]
+\caption{Gabarito de especificações dos filtros ativos passa-altas e passa-baixas.}
+\label{tab:gabarito}
+\centering
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xcc@{}}
+\toprule
+\textbf{Parâmetro} & \textbf{Passa-altas} & \textbf{Passa-baixas} \\
+\midrule
+Borda da faixa de passagem, \(f_p\) & 20\,Hz & 1\,kHz \\
+Variação máxima na passagem, \(A_{\max}\) & 3\,dB & 3\,dB \\
+Borda da faixa de bloqueio, \(f_s\) & 5\,Hz & 4\,kHz \\
+Atenuação mínima no bloqueio, \(A_{\min}\) & 40\,dB & 40\,dB \\
+\bottomrule
+\end{tabularx}
+\fonte{Elaboração própria.}
+\end{table}
+
+A atenuação de um filtro Butterworth de ordem \(n\) em relação à banda de passagem é dada pela Equação~(\ref{eq:aten})~[5]:
+\begin{equation}
+A(f) = 10\log\left[1 + \left(\frac{f}{f_c}\right)^{2n}\right]\ \text{dB}
+\label{eq:aten}
+\end{equation}
+
+No passa-baixas, em \(f = 4\)\,kHz \(= 4f_c\), a Equação~(\ref{eq:aten}) dá 24,1\,dB para \(n = 2\), 36,1\,dB para \(n = 3\) e 48,2\,dB para \(n = 4\). Apenas a 4ª ordem atende à atenuação mínima de 40\,dB. No passa-altas, em \(f = 5\)\,Hz \(= f_c/4\), o resultado é o mesmo, e também foi escolhida a 4ª ordem.
+
+Cada filtro foi implementado com duas células Sallen-Key de 2ª ordem em cascata. Cada célula contém um amplificador não inversor de ganho \(K\), dado pela Equação~(\ref{eq:k}), e, com componentes iguais (\(R_1 = R_2 = R\) e \(C_1 = C_2 = C\)), obedece às relações da Equação~(\ref{eq:sk})~[5]:
+\begin{equation}
+K = 1 + \frac{R_B}{R_A}
+\label{eq:k}
+\end{equation}
+\begin{equation}
+\omega_0 = \frac{1}{RC} \qquad Q = \frac{1}{3 - K} \qquad H_0 = K
+\label{eq:sk}
+\end{equation}
+
+Para a aproximação Butterworth com \(n = 4\), as duas células são projetadas na própria frequência de corte, com \(Q_1 = 0{,}541\) e \(Q_2 = 1{,}306\)~[6]. Pela Equação~(\ref{eq:sk}), \(K_1 = 1{,}152\) e \(K_2 = 2{,}234\). Com \(R_A = 10\)\,\kohm, obtiveram-se \(R_{B1} = 1{,}5\)\,\kohm{} e \(R_{B2} = 12{,}33\)\,\kohm, formado na placa por 10\,\kohm{} \(+\) 1\,\kohm{} \(+\) 1\,\kohm{} \(+\) 330\,\ohm{} em série. O ganho de cada filtro na banda é \(H_0 = K_1 K_2 = 2{,}57\)\,V/V (8,2\,dB), e a célula de \(Q\) baixo foi colocada primeiro.
+
+No passa-altas, para \(f_c = 20\)\,Hz e \(C = 100\)\,nF, \(R = 1/(\omega_0 C) = 79{,}6\)\,\kohm, aproximado para 82\,\kohm, o que leva a \(f_0 = 19{,}4\)\,Hz. No passa-baixas, para \(f_c = 1\)\,kHz e \(C = 100\)\,nF, \(R = 1{,}59\)\,\kohm, aproximado para 1,6\,\kohm, o que leva a \(f_0 = 995\)\,Hz. Com valores reais dos componentes, a frequência de cada célula é dada pela Equação~(\ref{eq:f0}):
+\begin{equation}
+f_0 = \frac{1}{2\pi\sqrt{R_1 R_2 C_1 C_2}}
+\label{eq:f0}
+\end{equation}
+
+O ganho de projeto da cadeia completa, do microfone à entrada do conversor, é \(20{,}6 \times 2{,}57 \times 2{,}57 \approx 136\)\,V/V, sem considerar a pequena atenuação do condicionamento.
+
+\subsection{4. Condicionamento e Conversão Analógico-Digital}
+
+Como a saída do LM358 (alimentado em \pmV{12}) oscila em torno de 0\,V e a entrada do microcontrolador só admite tensões positivas, empregou-se um circuito deslocador de nível DC e de proteção:
+\begin{itemize}
+ \item O capacitor eletrolítico \(C_{\text{OUT1}} = 10\)\,\uF{} bloqueia o nível DC anterior, e o resistor \(R_{\text{POL1}} = 47\)\,\kohm{} desloca o sinal para a referência \(V_{\text{REF}} = 1{,}65\)\,V (divisor de dois resistores de 10\,\kohm{} desacoplado por 1\,\uF).
+ \item O resistor série \(R_{S1} = 1\)\,\kohm{} e dois diodos grampeadores 1N4148 (\(D_1\) para 3,3\,V e \(D_2\) para GND) limitam a excursão do sinal.
+\end{itemize}
+
+\textbf{Projeto original, com conversor externo:} a placa foi projetada para um conversor A/D externo da família ADS1x15, encaixado no conector J3 e ligado ao ESP32-C3 por I\textsuperscript{2}C (IO6 e IO7), com o pino IO4 reservado ao sinal de dado pronto. O conversor previsto era o ADS1015, de 12 bits e até 3300 amostras por segundo, o que dá frequência de Nyquist de 1650\,Hz, acima da banda de 1\,kHz. Um conversor dedicado foi escolhido por três razões: a entrada diferencial entre AIN0 e \(V_{\text{REF}}\) cancela o nível de repouso; o ganho programável ajusta a faixa de medida à amplitude do sinal; e o conversor tem referência de tensão própria, independente da alimentação do microcontrolador. O módulo que o grupo tinha em mãos, porém, era um ADS1115: 16 bits, mas no máximo 860 amostras por segundo~[7], ou seja, banda de 430\,Hz, insuficiente para os sons pulmonares.
+
+\textbf{Versão final, com o conversor interno:} depois dos problemas na placa, descritos nos Resultados, o conversor externo foi dispensado. O sinal condicionado (ponto AIN0) vai por um fio (jumper JP4) ao pino IO4 do ESP32-C3 Super Mini (canal 4 do ADC1). O conversor interno opera com 12 bits, a 4000 amostras por segundo e com atenuação de 11\,dB, o que resulta em faixa de medida de 0 a cerca de 2,5\,V. Como o sinal repousa em 1,65\,V, a excursão positiva útil é de 0,85\,V. Com 4000 amostras por segundo, a frequência de Nyquist é de 2\,kHz, e as componentes acima de 3\,kHz, que rebateriam para a banda de até 1\,kHz, já chegam atenuadas em mais de 41\,dB pelo passa-baixas analógico.
+
+\subsection{5. Firmware e Protocolo de Comunicação}
+
+O firmware do ESP32-C3, escrito no ambiente Arduino com a biblioteca NimBLE, teve duas versões. A primeira lia o conversor externo por I\textsuperscript{2}C e reconhecia automaticamente se o módulo era um ADS1015 ou um ADS1115. A segunda, escrita quando o conversor externo foi dispensado, lê o conversor interno e mantém o mesmo formato de pacotes. Nas duas, o microcontrolador não filtra nem calcula nada. Na versão final, um temporizador de alta resolução dispara a cada 250\,\(\mu\)s, a tarefa principal lê o conversor e os valores crus são enviados por BLE e, simultaneamente, pela porta USB. Essa divisão mantém o firmware pequeno e permite ajustar filtros e análises no aplicativo sem regravar a placa.
+
+As amostras são agrupadas em pacotes de 120 valores de 16 bits precedidos por um contador de pacote, que permite ao aplicativo medir a perda de pacotes. O dispositivo anuncia-se com o nome \texttt{Ausculta-C3} e expõe um serviço BLE com duas características: DATA (notificação), com os pacotes de amostras, e INFO (leitura), com a taxa de amostragem, o número de bits, o número de amostras por pacote e a contagem de amostras não lidas no instante certo. O LED da placa indica a conexão.
+
+\subsection{6. Processamento Digital no Aplicativo}
+
+O aplicativo é uma página web publicada no GitHub Pages~[8], que acessa o dispositivo pela interface Web Bluetooth do navegador Chrome (Android ou computador) ou pelo cabo USB. Seleciona-se o que ouvir, e cada modo tem o seu filtro digital e uma única posição do microfone (Tabela~\ref{tab:modos}).
+
+\begin{table}[H]
+\caption{Modos do aplicativo: filtro digital e posição do microfone.}
+\label{tab:modos}
+\centering
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Modo} & \textbf{Filtro digital} & \textbf{Posição} \\
+\midrule
+Coração & 25 a 400\,Hz & Foco mitral \\
+Pulmão & 100 a 1000\,Hz & Frente, lado direito \\
+\bottomrule
+\end{tabularx}
+\fonte{Elaboração própria.}
+\end{table}
+
+Cada amostra recebida passa pelas seguintes etapas:
+\begin{itemize}
+ \item \textbf{Filtro do modo:} passa-faixa Butterworth de 4ª ordem. A faixa do coração é a do código de referência de segmentação de bulhas~[9][10]. No pulmão, a diretriz CORSA recomenda passa-altas de pelo menos 60\,Hz para atenuar sons cardíacos e musculares~[11]; adotou-se 100\,Hz.
+ \item \textbf{Envelope:} a cada 1/50 de segundo calcula-se o valor eficaz do sinal filtrado, pela Equação~(\ref{eq:env}), em que \(x_i\) são as \(M\) amostras do intervalo~[9].
+ \item \textbf{Espectrograma:} transformada de Fourier com janela de Hann de 32\,ms no pulmão e 64\,ms no coração, com 50\,\% de sobreposição~[11], exibida com a faixa esperada segundo a literatura e com a frequência de pico em destaque.
+ \item \textbf{Frequência cardíaca:} autocorrelação do logaritmo do envelope em janela de 10\,s, com busca do pico entre 0,4 e 1,5\,s (40 a 150 batimentos por minuto).
+ \item \textbf{Frequência respiratória:} espectro do logaritmo do envelope em janela de 12 a 30\,s; adota-se o maior pico entre 0,15 e 1\,Hz (9 a 60 respirações por minuto).
+\end{itemize}
+\begin{equation}
+e = \sqrt{\frac{1}{M}\sum_{i=1}^{M} x_i^{2}}
+\label{eq:env}
+\end{equation}
+
+O circuito analógico, a placa, a montagem e os testes com o aparelho foram feitos pelo grupo. O aplicativo, o firmware, a reconstrução do esquemático a partir do cobre, as simulações e os testes automatizados foram desenvolvidos com auxílio de um assistente de inteligência artificial, sob orientação e revisão do grupo, e estão disponíveis com o histórico de alterações em~[8].
+
+\subsection{7. Lista de Materiais e Construção da Placa}
+
+A Tabela~\ref{tab:materiais} lista os componentes da placa. O circuito foi montado em placa de circuito impresso de face simples, confeccionada a partir do layout do cobre desenhado pelo grupo (Figura~\ref{fig:construcao}). Como nem todas as ligações cabem em uma única face, o layout prevê 12 pontes de fio (jumpers), soldadas pelo lado do cobre. Os três LM358 foram montados em soquetes, com capacitores de desacoplamento de 100\,nF junto aos pinos 8 e 4 de cada um, e o ESP32-C3 é encaixado em duas barras de pinos fêmea. A Figura~\ref{fig:placa} mostra a placa montada.
+
+\begin{table}[H]
+\caption{Lista de componentes da placa do estetoscópio digital.}
+\label{tab:materiais}
+\centering
+\small
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}c>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Componente} & \textbf{Qtd.} & \textbf{Referência e função} \\
+\midrule
+Microfone WM-61A & 1 & J1; transdutor, com campânula \\
+LM358 (soquete DIP-8) & 3 & U3 (amplificação), U1 (passa-altas), U2 (passa-baixas) \\
+Resistor 2,2\,\kohm & 1 & RBIAS1; polarização do microfone \\
+Resistor 100\,\kohm & 2 & R3 e RF1; amplificação \\
+Resistor 5,1\,\kohm & 1 & RG1; amplificação \\
+Capacitor 470\,pF & 1 & CF1; limite de banda da amplificação \\
+Capacitor 1\,\uF & 2 & C1 (entrada) e CREF1 (\(V_{\text{REF}}\)) \\
+Capacitor 100\,nF poliéster & 8 & C11 a C42; filtros \\
+Resistor 82\,\kohm & 4 & R11 a R22; passa-altas \\
+Resistor 1,6\,\kohm & 4 & R31 a R42; passa-baixas \\
+Resistor 10\,\kohm & 8 & RA1 a RA4, RB21, RB41, R1 e R2 \\
+Resistor 1,5\,\kohm & 2 & RB1 e RB3 \\
+Resistor 1\,\kohm & 5 & RB22, RB23, RB42, RB43 e RS1 \\
+Resistor 330\,\ohm & 2 & RB24 e RB44 \\
+Resistor 47\,\kohm & 1 & RPOL1; polarização em 1,65\,V \\
+Capacitor 10\,\uF & 1 & COUT1; bloqueio de DC \\
+Diodo 1N4148 & 2 & D1 e D2; grampeamento \\
+Capacitor 100\,nF cerâmico & 6 & CD1 a CD6; desacoplamento \\
+Bornes e barras de pinos & 5 & J1 (2 vias), J2 (3 vias), J3, J4 e J5 \\
+ESP32-C3 Super Mini & 1 & Conversão A/D e envio por BLE/USB \\
+Fonte simétrica \pmV{12} & 1 & Alimentação dos LM358 \\
+\bottomrule
+\end{tabularx}
+\fonte{Elaboração própria.}
+\end{table}
+
+\begin{figure*}[t]
+\caption{Construção da placa: layout do cobre usado na confecção (preto = cobre), placa após a corrosão, lado da solda com os jumpers e placa com o ESP32-C3 Super Mini.}
+\label{fig:construcao}
+\centering
+\includegraphics[height=4.35cm]{layout_cobre.png}\hfill
+\includegraphics[height=4.35cm]{placa_corroida.jpg}\hfill
+\includegraphics[height=4.35cm]{placa_solda.jpg}\hfill
+\includegraphics[height=4.35cm]{placa_esp32.jpg}
+\fonte{Elaboração própria.}
+\end{figure*}
+
+\begin{figure}[H]
+\caption{Placa montada, lado dos componentes, com os blocos da cadeia de sinal marcados.}
+\label{fig:placa}
+\centering
+\includegraphics[width=0.6\columnwidth]{placa_blocos.jpg}
+\fonte{Elaboração própria.}
+\end{figure}
+
+\subsection{8. Procedimento Experimental}
+
+\textbf{Práticas anteriores:} o projeto se apoiou nas duas práticas da disciplina. Na primeira (Relatório 1), o grupo mediu as não idealidades de amplificadores operacionais (correntes de entrada, tensão de \textit{offset}, \textit{slew rate}, impedância de saída e rejeição de modo comum), que orientaram o projeto dos estágios de ganho. Na segunda (Relatório 2), projetou e mediu os dois filtros usados neste trabalho.
+
+\textbf{Caracterização dos filtros:} antes da confecção da placa, os dois filtros foram montados em protoboard (Figura~\ref{fig:bancada}), com os componentes passivos previamente medidos com multímetro. Com o gerador de funções aplicando uma senoide na entrada, as tensões de pico a pico \(V_{\text{in}}\) e \(V_{\text{out}}\) e o atraso \(\Delta t\) entre as duas ondas foram lidos com os cursores do osciloscópio em cada frequência, e o módulo e a fase foram calculados pelas Equações~(\ref{eq:gdb}) e~(\ref{eq:fase}).
+\begin{equation}
+G_{\text{dB}} = 20\log\frac{V_{\text{out}}}{V_{\text{in}}}
+\label{eq:gdb}
+\end{equation}
+\begin{equation}
+\varphi_{\text{atraso}} = 360^{\circ} \cdot f \cdot \Delta t
+\label{eq:fase}
+\end{equation}
+
+\begin{figure}[H]
+\caption{Filtro montado em protoboard para a caracterização com gerador de funções e osciloscópio.}
+\label{fig:bancada}
+\centering
+\includegraphics[width=0.62\columnwidth]{bancada_protoboard.jpg}
+\fonte{Elaboração própria.}
+\end{figure}
+
+\textbf{Verificação e simulação do projeto:} a associação em cascata dos dois filtros foi simulada no LTspice (Relatório 2). Depois, o esquemático da Figura~\ref{fig:esquematico} foi reconstruído a partir da imagem do layout do cobre (172 ilhas e 52 redes), cruzada com os nomes, os valores e os jumpers do guia de soldagem do grupo, e conferido por regras elétricas. O circuito completo, do microfone à entrada do conversor, foi simulado no ngspice~42 em três etapas (só o passa-altas, só o passa-baixas e a cadeia inteira), com um modelo simplificado do LM358 (ganho, banda, taxa de subida e saturação) e com o microfone representado por uma fonte ideal.
+
+\textbf{Teste de ponta a ponta em simulação:} 60 gravações públicas, feitas por terceiros com estetoscópios eletrônicos comerciais, foram aplicadas como tensão no microfone do circuito simulado: 25 gravações de pulmão de pessoas saudáveis da base ICBHI 2017~[12], com os ciclos respiratórios anotados por especialistas, e 35 gravações normais de coração da base PASCAL~[13], cuja frequência de referência foi calculada por dois métodos independentes que concordaram em até 8\,\%. A saída do circuito foi convertida em códigos de 12 bits a 4000 amostras por segundo (faixa de 0 a 2,5\,V, com ruído suposto de 3 códigos eficazes) e entregue ao aplicativo pela mesma função que recebe os pacotes do aparelho. Considerou-se acerto a frequência exibida a até 10\,\% da referência.
+
+\textbf{Testes com a placa montada:} em 26/11/2026, com a placa alimentada em \pmV{12}, um tom de 1000\,Hz foi reproduzido por um celular junto à campânula e a saída do circuito analógico foi observada no osciloscópio. Em seguida, a continuidade das trilhas foi conferida e os curtos encontrados foram corrigidos. Em 03/12/2026, o firmware foi compilado e gravado no ESP32-C3 (Arduino IDE 2.3.10, NimBLE-Arduino 2.6.0) e o módulo foi encaixado na placa para o teste do conjunto com o aplicativo.
+
+% ===================================== RESULTADOS =====================================
+\section{Resultados}
+
+\textbf{Filtros em protoboard:} a Tabela~\ref{tab:filtros} resume os parâmetros de cada filtro no projeto, no cálculo com os valores reais dos componentes e na medição. As Figuras~\ref{fig:resp_pa} e~\ref{fig:resp_pb} mostram os pontos medidos sobre as respostas calculadas.
+
+\begin{table}[H]
+\caption{Parâmetros dos filtros passa-altas (PA) e passa-baixas (PB): projeto, valores reais e medição.}
+\label{tab:filtros}
+\centering
+\small
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xccc@{}}
+\toprule
+\textbf{Parâmetro} & \textbf{Projeto} & \textbf{Reais} & \textbf{Medido} \\
+\midrule
+PA: ganho na banda & 2,57\,V/V & 2,57\,V/V & 2,53\,V/V \\
+PA: \(f_c\) & 19,4\,Hz & 18,7\,Hz & 10 a 20\,Hz \\
+PA: ganho em 20\,Hz & 5,64\,dB & 6,24\,dB & 6,19\,dB \\
+\midrule
+PB: ganho na banda & 2,57\,V/V & 2,63\,V/V & 2,53\,V/V \\
+PB: \(f_c\) & 993\,Hz & 1030\,Hz & 1,0 a 1,2\,kHz \\
+PB: ganho em 1\,kHz & 5,06\,dB & 5,74\,dB & 5,65\,dB \\
+PB: atenuação em 4\,kHz & 48,4\,dB & 48,8\,dB & 42,8\,dB \\
+\bottomrule
+\end{tabularx}
+\fonte{Elaboração própria.}
+\end{table}
+
+\begin{figure}[H]
+\caption{Resposta em frequência medida do passa-altas: módulo e fase.}
+\label{fig:resp_pa}
+\centering
+\includegraphics[width=0.74\columnwidth]{resposta_pa.png}
+\fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[H]
+\caption{Resposta em frequência medida do passa-baixas: módulo e fase.}
+\label{fig:resp_pb}
+\centering
+\includegraphics[width=0.74\columnwidth]{resposta_pb.png}
+\fonte{Elaboração própria.}
+\end{figure}
+
+\textbf{Simulações:} na simulação da cascata dos dois filtros no LTspice (Relatório 2), o módulo foi de 13,27\,dB em 19,33\,Hz e de 12,16\,dB em 1,059\,kHz, iguais aos valores calculados com amplificadores ideais (13,27\,dB e 12,13\,dB). No circuito da placa, a verificação de regras elétricas sobre a lista de ligações extraída do cobre não acusou erro de ligação. A Tabela~\ref{tab:spice} resume as simulações no ngspice, e a Figura~\ref{fig:spice} mostra os gráficos originais do programa para cada filtro e para a cadeia completa. A Figura~\ref{fig:spicetempo} mostra a cadeia no tempo. Com uma senoide de 10\,mV de pico a pico em 200\,Hz no microfone, as tensões simuladas foram de 0,21\,V na saída da amplificação, 0,53\,V na saída do passa-altas, 1,36\,V na saída do passa-baixas e 1,33\,V de pico a pico na entrada do conversor, em torno de 1,65\,V. Sorteando as tolerâncias dos componentes (resistores de \(\pm 5\)\,\% e capacitores de \(\pm 10\)\,\%), o ganho total ficou entre 122 e 144\,V/V, o corte inferior entre 17,5 e 22,2\,Hz e o corte superior entre 841 e 1144\,Hz (5º ao 95º percentil).
+
+\begin{table}[H]
+\caption{Resultados das simulações no ngspice 42.}
+\label{tab:spice}
+\centering
+\small
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xccc@{}}
+\toprule
+\textbf{Simulação} & \textbf{Ganho} & \textbf{Corte (\(-3\)\,dB)} & \textbf{Em 4\,kHz} \\
+\midrule
+Passa-altas (U1) & 2,57\,V/V & 19,4\,Hz & 0,0\,dB \\
+Passa-baixas (U2) & 2,57\,V/V & 993\,Hz & \(-48{,}4\)\,dB \\
+Microfone a AIN0 & 133\,V/V & 19,4 e 971\,Hz & \(-52{,}5\)\,dB \\
+\bottomrule
+\end{tabularx}
+\fonte{Elaboração própria.}
+\end{table}
+
+\begin{figure*}[t]
+\caption{Gráficos originais do ngspice (ganho em dB): só o passa-altas (esquerda), só o passa-baixas (centro) e cadeia completa, do microfone à entrada do conversor (direita).}
+\label{fig:spice}
+\centering
+\includegraphics[width=0.325\textwidth]{ngspice_pa_ganho.png}\hfill
+\includegraphics[width=0.325\textwidth]{ngspice_pb_ganho.png}\hfill
+\includegraphics[width=0.325\textwidth]{ngspice_cadeia_ganho.png}
+\fonte{Elaboração própria (ngspice 42).}
+\end{figure*}
+
+\begin{figure}[H]
+\caption{Cadeia completa no tempo, com 10\,mV de pico a pico em 200\,Hz no microfone: saídas da amplificação, do passa-altas, do passa-baixas e entrada do conversor (gráfico original do ngspice).}
+\label{fig:spicetempo}
+\centering
+\includegraphics[width=\columnwidth]{ngspice_cadeia_tempo.png}
+\fonte{Elaboração própria (ngspice 42).}
+\end{figure}
+
+\textbf{Teste de ponta a ponta em simulação:} a Tabela~\ref{tab:ponta} apresenta o número de gravações em que a frequência exibida pelo aplicativo ficou a até 10\,\% da referência, para três níveis de sinal no microfone. O erro mediano foi de 1,1\,\% no coração nos três níveis e, no pulmão, de 8,5\,\% com 1\,mV e de 3,3\,\% com 5 e 20\,mV.
+
+\begin{table}[H]
+\caption{Teste simulado de ponta a ponta: acertos (erro de até 10\,\%) e gravações com saturação, por nível de pico no microfone.}
+\label{tab:ponta}
+\centering
+\small
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Coração (35)}} & \multicolumn{2}{c}{\textbf{Pulmão (25)}} \\
+\textbf{Pico} & \textbf{Acertos} & \textbf{Satur.} & \textbf{Acertos} & \textbf{Satur.} \\
+\midrule
+1\,mV & 32 & 0 & 15 & 0 \\
+5\,mV & 32 & 3 & 18 & 0 \\
+20\,mV & 32 & 35 & 18 & 21 \\
+\bottomrule
+\end{tabularx}
+\fonte{Elaboração própria.}
+\end{table}
+
+\textbf{Placa montada, circuito analógico:} no teste de 26/11/2026 (Figura~\ref{fig:teste}), com o tom de 1000\,Hz junto à campânula, o osciloscópio mostrou uma senoide de 1,00\,kHz com 7,8\,V de pico a pico. O ponto do circuito em que a ponta de prova estava e o volume do tom não foram registrados.
+
+\textbf{Placa montada, integração:} a integração com o conversor e com o ESP32-C3 seguiu a sequência abaixo.
+\begin{enumerate}
+ \item Foram encontrados curtos entre trilhas e ilhas vizinhas, corrigidos um a um com retrabalho de solda e com fios. Ao final, o grupo havia soldado nove jumpers de fio na placa.
+ \item Com o conversor externo, o conjunto não funcionou: as trilhas do conector do conversor (J3) estavam em curto, e a solda entre elas não pôde ser removida sem danificar o cobre.
+ \item O conversor externo foi dispensado: o firmware foi reescrito para o conversor interno do ESP32-C3, e a ligação do sinal ao pino IO4 foi refeita para contornar o J3.
+ \item Em 03/12/2026, o ESP32-C3 funcionava sozinho, ligado ao computador, mas deixava de responder quando encaixado na placa, o que se repetiu em três tentativas.
+ \item A cada nova intervenção com o ferro de solda surgiam outros defeitos: as trilhas, muito finas, descolavam, e as ilhas se soltavam.
+\end{enumerate}
+Até a data da entrega, nenhum som foi registrado pelo conjunto formado pela placa, pelo ESP32-C3 e pelo aplicativo.
+
+\begin{figure}[H]
+\caption{Teste de 26/11/2026: tom de 1000\,Hz reproduzido junto à campânula (esquerda) e senoide de 1,00\,kHz observada no osciloscópio (direita).}
+\label{fig:teste}
+\centering
+\includegraphics[width=0.485\columnwidth]{teste_tom_1khz.jpg}\hfill
+\includegraphics[width=0.485\columnwidth]{teste_osciloscopio.jpg}
+\fonte{Elaboração própria.}
+\end{figure}
+
+% ================================ DISCUSSÃO E CONCLUSÃO ================================
+\section{Discussão e Conclusão}
+
+\textbf{Filtros analógicos:} os dois filtros Butterworth de 4ª ordem montados em protoboard apresentaram o comportamento esperado. As diferenças em relação ao projeto foram explicadas pelos valores reais dos componentes, principalmente pelos desvios dos capacitores: a frequência de corte calculada com esses valores foi de 18,7\,Hz no passa-altas, contra 19,4\,Hz do projeto, e de 1030\,Hz no passa-baixas, contra 993\,Hz. A frequência de corte medida ficou no intervalo previsto, o ganho medido perto do corte diferiu do calculado em menos de 0,1\,dB e o ganho na banda ficou a menos de 4\,\% do calculado. A célula de \(Q = 1{,}306\) é a mais sensível às tolerâncias. Os cortes previstos pela simulação com tolerâncias (17,5 a 22,2\,Hz e 841 a 1144\,Hz) contêm os valores obtidos em bancada.
+
+\textbf{Projeto e simulação:} a simulação do circuito da placa confirmou os ganhos e os cortes calculados (133\,V/V, de 19,4 a 971\,Hz) e indicou que o passa-baixas de 993\,Hz é suficiente como filtro \textit{anti-aliasing} para o conversor interno a 4000 amostras por segundo. No teste de ponta a ponta, o desempenho foi praticamente o mesmo com 5 e 20\,mV de pico no microfone; com 1\,mV, a leitura do pulmão piorou (15 de 25 acertos), o que indica sensibilidade ao nível do sinal. Esses números são uma previsão otimista: vêm de simulação, com gravações de terceiros, e não incluem o microfone real, o ruído real do conversor do ESP32-C3 nem o contato com a pele. Além disso, as pessoas saudáveis da base de pulmão são crianças e adolescentes, com frequência respiratória em geral mais alta que a de um adulto em repouso.
+
+\textbf{Placa montada:} a senoide observada em 26/11/2026 mostra que o circuito analógico da placa respondeu a um som na frequência aplicada, mas, sem o registro do ponto de medida e do nível do tom, o ganho real não pode ser obtido dessa observação. Se a medida tiver sido feita na saída dos filtros, 7,8\,V de pico a pico está muito acima da excursão que o conversor do ESP32-C3 consegue medir (cerca de 1,7\,V de pico a pico em torno de 1,65\,V), ou seja, esse nível saturaria a leitura. A causa de o ESP32-C3 deixar de responder na placa não foi medida. A hipótese mais provável é um curto entre o 3,3\,V e o GND na região do conector J3, cujos pinos 1 e 2 estão ligados a essas duas linhas: um curto ali desliga o módulo assim que ele é encaixado, e as fotos mostram solda espalhada nessa região.
+
+\textbf{Por que a placa não foi recuperada:} diante dos defeitos, o grupo avaliou duas saídas. A primeira, retirar os componentes da placa e remontar o circuito em protoboard, mostrou-se inviável: como as trilhas e as ilhas são muito finas, o cobre se soltava com o calor e os componentes não saíam inteiros. A segunda, comprar novamente todos os componentes, montar o circuito do zero e repetir os testes, não cabia no prazo restante. O grupo concluiu que não havia tempo hábil para corrigir a placa nem para refazer a montagem.
+
+\textbf{Erros e dificuldades:} os erros e as limitações identificados estão organizados por tópico.
+
+\vspace{4pt}
+\noindent\textit{\textbf{a) Escolha e compra de componentes}}
+\begin{itemize}
+ \item \textbf{Conversor A/D diferente do previsto.} A placa foi projetada para o ADS1015; o módulo disponível era um ADS1115 (marcação BOGI), cuja taxa máxima de 860 amostras por segundo~[7] não cobre a banda de 1\,kHz. O modelo deveria ter sido conferido antes do projeto da placa.
+\end{itemize}
+
+\noindent\textit{\textbf{b) Projeto do circuito}}
+\begin{itemize}
+ \item \textbf{Ganho alto para o conversor interno.} O circuito foi dimensionado para o conversor externo, com ganho programável. Com o conversor interno, o ganho total de 133\,V/V e a excursão positiva útil de 0,85\,V fazem o sinal saturar acima de cerca de 13\,mV de pico a pico no microfone. Reduzir o ganho do primeiro estágio (\(R_{G1}\) de 10\,\kohm, ganho de 11) amplia essa margem.
+ \item \textbf{Microfone alimentado pelo 3,3\,V do ESP32-C3 sem filtro.} Em simulação, 1\,mV de ruído nessa linha resulta em cerca de 0,13\,V na entrada do conversor. O ruído real não foi medido.
+ \item \textbf{Proteção insuficiente do pino.} A simulação indica tensões de \(-0{,}69\) a 3,98\,V no IO4 com sinal muito forte e ao ligar a fonte, fora da faixa de \(-0{,}3\) a 3,6\,V adotada como limite do pino~[14]. Um resistor de 1\,\kohm{} em série no JP4 ou diodos Schottky BAT85 corrigem o problema.
+ \item \textbf{Alimentação.} A placa depende de fonte simétrica de bancada, o que impede o uso portátil.
+\end{itemize}
+
+\noindent\textit{\textbf{c) Layout e confecção da placa}}
+\begin{itemize}
+ \item \textbf{Trilhas e ilhas finas e muito próximas.} Favoreceram os curtos na soldagem e não resistiram ao retrabalho: descolavam com o calor e impediram tanto a correção quanto a retirada dos componentes.
+ \item \textbf{Face simples com jumpers.} Nem todas as ligações couberam em uma face. A trilha do sinal (IO4) passa pelo conector J3, ao lado de um pino de GND, e os pinos de 3,3\,V e GND do J3 são vizinhos.
+\end{itemize}
+
+\noindent\textit{\textbf{d) Montagem e soldagem}}
+\begin{itemize}
+ \item \textbf{Pontes de solda.} Houve curtos entre ilhas vizinhas, principalmente nos conectores. A conferência de continuidade entre pinos vizinhos, com a placa desligada, deveria ter sido feita a cada etapa da soldagem e antes de encaixar o conversor e o ESP32-C3.
+\end{itemize}
+
+\noindent\textit{\textbf{e) Testes e medições}}
+\begin{itemize}
+ \item \textbf{Registro incompleto.} No teste com o osciloscópio não foram anotados o ponto de medida nem o nível do sinal, o que impediu obter o ganho real da placa.
+ \item \textbf{Caracterização dos filtros.} A frequência de corte não foi medida diretamente, e as medidas acima de 4\,kHz, com saída de poucos milivolts, ficaram limitadas pelo ruído do osciloscópio.
+\end{itemize}
+
+\noindent\textit{\textbf{f) Firmware e aplicativo}}
+\begin{itemize}
+ \item \textbf{Validação apenas em simulação.} As duas versões do firmware foram gravadas no ESP32-C3, mas o aplicativo e o firmware não foram testados com sinal do aparelho; as gravações usadas são de terceiros.
+\end{itemize}
+
+\noindent\textit{\textbf{g) Organização e prazo}}
+\begin{itemize}
+ \item \textbf{Circuito completo não testado em protoboard.} Só os filtros foram montados em protoboard; a amplificação, o condicionamento e o conversor foram direto para a placa, e os defeitos apareceram todos juntos.
+ \item \textbf{Integração tardia.} A integração entre a placa, o conversor, o ESP32-C3 e o aplicativo ficou para os últimos dias, sem margem para refazer a montagem.
+\end{itemize}
+
+\textbf{Conclusão:} o trabalho resultou no projeto completo de uma cadeia de aquisição de sons corporais, do microfone ao aplicativo, e na construção de uma placa que não chegou a funcionar integrada. O modelo teórico foi validado: os filtros analógicos atenderam ao gabarito em bancada, as simulações do circuito da placa não apontaram erro de ligação e reproduziram o ganho de 133\,V/V e a banda de 19,4 a 971\,Hz, e o processamento digital estimou, em simulação, as frequências cardíaca e respiratória de gravações reais com erro de até 10\,\% em 32 de 35 e em 18 de 25 casos. O firmware foi escrito para o conversor externo e depois adaptado para funcionar apenas com o ESP32-C3 Super Mini. Na placa, o circuito analógico respondeu no osciloscópio, mas os curtos, o defeito nas trilhas do conversor e os danos causados pelos sucessivos retrabalhos impediram a integração, e não houve tempo hábil para remontar o circuito. O objetivo de validar o sistema com sons captados pelo próprio aparelho, portanto, não foi atingido. O sistema é um projeto acadêmico, não é um dispositivo médico e não deve ser usado para diagnóstico. Em uma nova versão, o grupo validaria o circuito completo em protoboard antes de confeccionar a placa, usaria trilhas e ilhas mais largas e conferiria a continuidade a cada etapa da soldagem; no circuito, reduziria o ganho, filtraria a alimentação do microfone e protegeria o pino do conversor.
+
+% ===================================== REFERÊNCIAS =====================================
+\section{Referências}
+
+\begin{enumerate}[label={[\arabic*]},leftmargin=0.75cm,itemsep=2pt]
+\raggedright
+ \item V. H. D. Rizzo, F. L. Bertotti e F. B. de Moraes, ``Sistema de aquisição e processamento digital de sinais para sons corporais,'' in \textit{Anais do XXIV Congresso Brasileiro de Engenharia Biomédica (CBEB)}, 2014, pp. 2576--2579.
+ \item S. Leng, R. S. Tan, K. T. C. Chai, C. Wang, D. Ghista e L. Zhong, ``The electronic stethoscope,'' \textit{BioMedical Engineering OnLine}, vol. 14, n. 1, p. 66, jul. 2015.
+ \item A. S. Sedra e K. C. Smith, \textit{Microelectronic Circuits}, 7. ed. New York: Oxford University Press, 2014.
+ \item Panasonic, ``WM-61A/WM-61B omnidirectional back electret condenser microphone cartridge,'' folha de dados.
+ \item R. F. Kozan, Slides da aula 8 -- Filtros ativos. EEE025 -- Instrumentação Biomédica, Universidade Federal de Minas Gerais, 2026.
+ \item D. G. Lopes, \textit{Butterworth Filter Table}, ResearchGate, 2011. Disponível em: \url{https://www.researchgate.net/figure/Butterworth-Filter-Table_fig15_264896983}.
+ \item Texas Instruments, ``ADS1113, ADS1114, ADS1115: ultra-small, low-power, I\textsuperscript{2}C-compatible, 860-SPS, 16-bit ADCs,'' folha de dados SBAS444.
+ \item Grupo 2 -- EEE025, \textit{estetoscopio-esp32}: aplicativo, firmware, esquemático, simulações e testes do estetoscópio digital, 2026. Disponível em: \url{https://github.com/DaviAzvd/estetoscopio-esp32}.
+ \item D. B. Springer, L. Tarassenko e G. D. Clifford, ``Logistic regression-HSMM-based heart sound segmentation,'' \textit{IEEE Transactions on Biomedical Engineering}, vol. 63, n. 4, pp. 822--832, 2016.
+ \item D. Springer, \textit{Logistic Regression-HSMM-based Heart Sound Segmentation} (software), PhysioNet, 2019. doi: 10.13026/vnt9-kf93.
+ \item A. R. A. Sovijärvi, J. Vanderschoot e J. E. Earis (eds.), ``Standardization of computerized respiratory sound analysis (CORSA),'' \textit{European Respiratory Review}, vol. 10, n. 77, pp. 585--649, 2000.
+ \item B. M. Rocha et al., ``An open access database for the evaluation of respiratory sound classification algorithms,'' \textit{Physiological Measurement}, vol. 40, 035001, 2019.
+ \item P. Bentley, G. Nordehn, M. Coimbra e S. Mannor, \textit{The PASCAL Classifying Heart Sounds Challenge 2011}. Disponível em: \url{http://www.peterjbentley.com/heartchallenge}.
+ \item Espressif Systems, \textit{ESP32-C3 Series Datasheet}, folha de dados.
+\end{enumerate}
+
+\end{document}
